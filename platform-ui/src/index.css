@@ -5,29 +5,30 @@
 @layer base {
   html {
     scroll-behavior: smooth;
-    background-color: #07090D;
-    color: #F3F5F9;
+    background-color: #F7F8FB;
+    color: #0B101D;
     font-family: 'Inter', 'Noto Sans Sinhala', system-ui, sans-serif;
   }
 
   body {
     overflow-x: hidden;
-    background-color: #07090D;
+    background-color: #F7F8FB;
+    color: #0B101D;
   }
 
   ::-webkit-scrollbar {
-    width: 5px;
-    height: 5px;
+    width: 6px;
+    height: 6px;
   }
   ::-webkit-scrollbar-track {
-    background: #090C12;
+    background: #F1F4F9;
   }
   ::-webkit-scrollbar-thumb {
-    background: rgba(255, 255, 255, 0.12);
+    background: rgba(15, 23, 42, 0.16);
     border-radius: 999px;
   }
   ::-webkit-scrollbar-thumb:hover {
-    background: rgba(255, 255, 255, 0.24);
+    background: rgba(15, 23, 42, 0.28);
   }
 }
 
@@ -36,74 +37,88 @@
   font-variant-numeric: tabular-nums;
 }
 
+/* Apple Vision / Porsche Studio Frosted Pearl Glass */
 .glass-studio {
-  background: rgba(10, 13, 20, 0.72);
-  backdrop-filter: blur(20px);
-  -webkit-backdrop-filter: blur(20px);
-  border: 1px solid rgba(255, 255, 255, 0.08);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08), 0 12px 32px rgba(0, 0, 0, 0.48);
+  background: rgba(255, 255, 255, 0.88);
+  backdrop-filter: blur(24px) saturate(180%);
+  -webkit-backdrop-filter: blur(24px) saturate(180%);
+  border: 1px solid rgba(255, 255, 255, 0.92);
+  box-shadow:
+    0 0 0 1px rgba(15, 23, 42, 0.08),
+    0 18px 42px -12px rgba(15, 23, 42, 0.18),
+    0 4px 12px -2px rgba(15, 23, 42, 0.06);
 }
 
 .glass-capsule {
-  background: rgba(10, 13, 20, 0.65);
-  backdrop-filter: blur(20px);
-  -webkit-backdrop-filter: blur(20px);
-  border: 1px solid rgba(255, 255, 255, 0.08);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08), 0 10px 28px rgba(0, 0, 0, 0.42);
+  background: rgba(255, 255, 255, 0.86);
+  backdrop-filter: blur(22px) saturate(180%);
+  -webkit-backdrop-filter: blur(22px) saturate(180%);
+  border: 1px solid rgba(255, 255, 255, 0.92);
+  box-shadow:
+    0 0 0 1px rgba(15, 23, 42, 0.08),
+    0 12px 30px -8px rgba(15, 23, 42, 0.16),
+    0 2px 6px rgba(15, 23, 42, 0.05);
 }
 
 .control-well {
-  background: #121620;
-  border: 1px solid rgba(255, 255, 255, 0.07);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.04);
+  background: #F3F5F9;
+  border: 1px solid rgba(15, 23, 42, 0.07);
+  box-shadow: inset 0 1px 2px rgba(15, 23, 42, 0.03);
 }
 
 .studio-card {
-  background: #121620;
-  border: 1px solid rgba(255, 255, 255, 0.07);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.04);
-  transition: border-color 0.18s ease, background 0.18s ease, transform 0.18s ease;
+  background: #FFFFFF;
+  border: 1px solid rgba(15, 23, 42, 0.09);
+  box-shadow: 0 2px 8px -2px rgba(15, 23, 42, 0.05);
+  transition: border-color 0.18s ease, background 0.18s ease, box-shadow 0.18s ease, transform 0.18s ease;
 }
 
 .studio-card:hover {
-  border-color: rgba(255, 255, 255, 0.16);
-  background: #151A26;
+  border-color: rgba(15, 23, 42, 0.22);
+  background: #FCFDFE;
+  box-shadow: 0 8px 20px -6px rgba(15, 23, 42, 0.09);
 }
 
 .studio-card-active {
-  background: radial-gradient(circle at top right, rgba(255, 61, 87, 0.1), rgba(18, 22, 32, 0.96) 72%);
-  border: 1px solid rgba(255, 61, 87, 0.75);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06), 0 0 24px -12px rgba(255, 61, 87, 0.55);
+  background: linear-gradient(135deg, #FFF4F6 0%, #FFFFFF 68%);
+  border: 1.5px solid #E11D48;
+  box-shadow:
+    0 8px 24px -10px rgba(225, 29, 72, 0.25),
+    0 0 0 3px rgba(225, 29, 72, 0.08);
 }
 
 .cta-crimson {
-  background: linear-gradient(135deg, #FF3D57 0%, #E11D48 100%);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.24), 0 8px 24px -6px rgba(255, 61, 87, 0.52);
+  background: linear-gradient(135deg, #FF3355 0%, #E11D48 100%);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.28),
+    0 10px 24px -6px rgba(225, 29, 72, 0.42);
   transition: transform 0.16s ease, box-shadow 0.18s ease, filter 0.18s ease;
 }
 
 .cta-crimson:hover {
-  filter: brightness(1.06);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.3), 0 12px 30px -6px rgba(255, 61, 87, 0.68);
+  filter: brightness(1.04);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.35),
+    0 14px 28px -6px rgba(225, 29, 72, 0.52);
 }
 
 .cta-crimson:active {
   transform: scale(0.985);
 }
 
-/* Precision hardware-style studio fader */
+/* Precision Light-Studio Hardware Fader */
 input[type='range'].studio-slider {
   -webkit-appearance: none;
   appearance: none;
   width: 100%;
-  height: 4px;
+  height: 5px;
   border-radius: 999px;
   background: linear-gradient(
     90deg,
-    #FF3D57 0%,
-    #FF6B7D var(--slider-pct, 50%),
-    rgba(255, 255, 255, 0.1) var(--slider-pct, 50%),
-    rgba(255, 255, 255, 0.1) 100%
+    #E11D48 0%,
+    #FF4D6A var(--slider-pct, 50%),
+    #DCE2EC var(--slider-pct, 50%),
+    #DCE2EC 100%
   );
   outline: none;
   cursor: pointer;
@@ -112,39 +127,39 @@ input[type='range'].studio-slider {
 input[type='range'].studio-slider::-webkit-slider-thumb {
   -webkit-appearance: none;
   appearance: none;
-  width: 16px;
-  height: 16px;
+  width: 18px;
+  height: 18px;
   border-radius: 50%;
-  background: #F8FAFC;
-  border: 1.5px solid rgba(11, 14, 20, 0.22);
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.65), 0 0 0 1px rgba(255, 255, 255, 0.2);
+  background: #FFFFFF;
+  border: 2px solid #E11D48;
+  box-shadow: 0 2px 8px rgba(15, 23, 42, 0.22), 0 0 0 2px rgba(255, 255, 255, 0.9);
   transition: transform 0.14s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.14s ease;
 }
 
 input[type='range'].studio-slider::-webkit-slider-thumb:hover,
 input[type='range'].studio-slider:active::-webkit-slider-thumb {
-  transform: scale(1.16);
-  box-shadow: 0 3px 12px rgba(0, 0, 0, 0.78), 0 0 0 3px rgba(255, 61, 87, 0.22);
+  transform: scale(1.15);
+  box-shadow: 0 4px 12px rgba(225, 29, 72, 0.3), 0 0 0 4px rgba(225, 29, 72, 0.14);
 }
 
 input[type='range'].studio-slider::-moz-range-thumb {
-  width: 16px;
-  height: 16px;
+  width: 18px;
+  height: 18px;
   border-radius: 50%;
-  background: #F8FAFC;
-  border: 1.5px solid rgba(11, 14, 20, 0.22);
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.65);
+  background: #FFFFFF;
+  border: 2px solid #E11D48;
+  box-shadow: 0 2px 8px rgba(15, 23, 42, 0.22);
   transition: transform 0.14s ease;
 }
 
 @keyframes beamSway {
   0%, 100% {
     transform: rotate(-10deg) scaleY(1);
-    opacity: 0.34;
+    opacity: 0.38;
   }
   50% {
     transform: rotate(10deg) scaleY(1.06);
-    opacity: 0.54;
+    opacity: 0.62;
   }
 }
 

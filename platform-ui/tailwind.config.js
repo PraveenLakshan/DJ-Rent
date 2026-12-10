@@ -4,12 +4,12 @@ export default {
   theme: {
     extend: {
       colors: {
-        obsidian: '#07090D',
-        carbon: '#11151E',
-        'carbon-soft': '#161B26',
-        crimson: '#FF3D57',
-        champagne: '#E5B96F',
-        electric: '#22D3EE',
+        obsidian: '#0B101D',
+        pearl: '#F7F8FB',
+        alabaster: '#EFF2F7',
+        crimson: '#E11D48',
+        champagne: '#B4781E',
+        electric: '#0284C7',
       },
       fontFamily: {
         display: ['"Syne"', '"Plus Jakarta Sans"', '"Noto Sans Sinhala"', 'sans-serif'],
@@ -18,9 +18,10 @@ export default {
         mono: ['"JetBrains Mono"', 'ui-monospace', 'monospace'],
       },
       boxShadow: {
-        'crimson-glow': '0 0 28px -6px rgba(255, 61, 87, 0.5)',
-        'gold-glow': '0 0 24px -6px rgba(229, 185, 111, 0.4)',
-        'cyan-glow': '0 0 20px -6px rgba(34, 211, 238, 0.4)',
+        'crimson-glow': '0 10px 26px -6px rgba(225, 29, 72, 0.38)',
+        'gold-glow': '0 10px 24px -6px rgba(180, 120, 30, 0.25)',
+        'cyan-glow': '0 10px 22px -6px rgba(2, 132, 199, 0.22)',
+        'luxury-card': '0 10px 34px -10px rgba(15, 23, 42, 0.07), 0 2px 6px -1px rgba(15, 23, 42, 0.04)',
       },
     },
   },

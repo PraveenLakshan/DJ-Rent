@@ -48,10 +48,10 @@ const SFX_PADS: Array<{
   color: string;
   Icon: React.FC<{ className?: string }>;
 }> = [
-  { id: 'spark', label: { en: 'Spark Burst', si: 'ස්පාක් FX' }, color: '#E5B96F', Icon: Flame },
-  { id: 'laser', label: { en: 'Laser Sweep', si: 'ලේසර්' }, color: '#2EE6A6', Icon: Sparkles },
-  { id: 'cheer', label: { en: 'Crowd Roar', si: 'ප්‍රේක්ෂක හඬ' }, color: '#22D3EE', Icon: Users },
-  { id: 'drop', label: { en: 'Bass Drop', si: 'බේස් ඩ්‍රොප්' }, color: '#FF3D57', Icon: Zap },
+  { id: 'spark', label: { en: 'Spark Burst', si: 'ස්පාක් FX' }, color: '#D97706', Icon: Flame },
+  { id: 'laser', label: { en: 'Laser Sweep', si: 'ලේසර්' }, color: '#059669', Icon: Sparkles },
+  { id: 'cheer', label: { en: 'Crowd Roar', si: 'ප්‍රේක්ෂක හඬ' }, color: '#0284C7', Icon: Users },
+  { id: 'drop', label: { en: 'Bass Drop', si: 'බේස් ඩ්‍රොප්' }, color: '#E11D48', Icon: Zap },
 ];
 
 export const SoundFxPopover: React.FC<SoundFxPopoverProps> = ({
@@ -68,7 +68,6 @@ export const SoundFxPopover: React.FC<SoundFxPopoverProps> = ({
 }) => {
   const [levels, setLevels] = useState<number[]>([8, 12, 10, 14, 10, 8, 12, 9]);
 
-  // Live FFT Level Meter inside the Sound FX Deck
   useEffect(() => {
     let raf = 0;
     const tick = () => {
@@ -90,18 +89,18 @@ export const SoundFxPopover: React.FC<SoundFxPopoverProps> = ({
   }, []);
 
   return (
-    <div className="glass-studio w-[min(370px,calc(100vw-2rem))] rounded-2xl border border-[#E5B96F]/30 p-4 shadow-2xl">
+    <div className="glass-studio w-[min(370px,calc(100vw-2rem))] rounded-2xl p-4">
       {/* Header */}
       <div className="mb-3 flex items-center justify-between gap-2">
         <div className="flex items-center gap-2">
-          <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-[#E5B96F]/15 text-[#E5B96F]">
+          <span className="flex h-8 w-8 items-center justify-center rounded-xl border border-rose-200 bg-rose-50 text-[#E11D48]">
             <Music2 className="h-4 w-4" />
           </span>
           <div>
-            <span className="block font-heading text-xs font-extrabold text-white">
+            <span className="block font-heading text-xs font-extrabold text-[#0B101D]">
               {lang === 'si' ? 'ලයිව් සවුන්ඩ් සහ FX ඩෙක්' : 'Live Concert Sound & FX'}
             </span>
-            <span className="tabular-nums-mono block text-[10px] text-[#22D3EE]">
+            <span className="tabular-nums-mono block text-[10px] font-semibold text-sky-700">
               {t(RIG_ACOUSTIC_BADGES[soundRig], lang)}
             </span>
           </div>
@@ -109,21 +108,21 @@ export const SoundFxPopover: React.FC<SoundFxPopoverProps> = ({
         <button
           type="button"
           onClick={onClose}
-          className="rounded-lg p-1 text-slate-400 hover:bg-white/10 hover:text-white"
+          className="rounded-lg p-1 text-slate-400 transition hover:bg-slate-100 hover:text-[#0B101D]"
         >
           <X className="h-3.5 w-3.5" />
         </button>
       </div>
 
       {/* Play / Pause + Master Volume Deck */}
-      <div className="flex items-center gap-3 rounded-xl border border-white/[0.08] bg-[#07090D] p-3">
+      <div className="control-well flex items-center gap-3 rounded-xl p-3">
         <button
           type="button"
           onClick={onTogglePlay}
           className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl transition ${
             playing
-              ? 'bg-[#FF3D57] text-white shadow-crimson-glow'
-              : 'bg-[#E5B96F] text-[#07090D] shadow-gold-glow hover:brightness-110'
+              ? 'cta-crimson text-white'
+              : 'bg-[#0B101D] text-white shadow-md hover:bg-slate-800'
           }`}
           aria-label={playing ? 'Pause live audio' : 'Play live audio'}
         >
@@ -132,15 +131,15 @@ export const SoundFxPopover: React.FC<SoundFxPopoverProps> = ({
 
         <div className="min-w-0 flex-1">
           <div className="mb-1.5 flex items-center justify-between text-[11px]">
-            <span className="flex items-center gap-1.5 font-semibold text-slate-200">
+            <span className="flex items-center gap-1.5 font-bold text-[#0B101D]">
               {volume === 0 ? (
-                <VolumeX className="h-3.5 w-3.5 text-slate-500" />
+                <VolumeX className="h-3.5 w-3.5 text-slate-400" />
               ) : (
-                <Volume2 className="h-3.5 w-3.5 text-[#E5B96F]" />
+                <Volume2 className="h-3.5 w-3.5 text-[#E11D48]" />
               )}
               <span>{playing ? 'Audio-Reactive 3D Live' : 'Tap Play to Audition'}</span>
             </span>
-            <span className="tabular-nums-mono text-[10px] text-slate-400">
+            <span className="tabular-nums-mono text-[10px] font-semibold text-slate-500">
               {Math.round(volume * 100)}%
             </span>
           </div>
@@ -157,14 +156,14 @@ export const SoundFxPopover: React.FC<SoundFxPopoverProps> = ({
         </div>
 
         {/* Real-Time FFT Output Level Meter */}
-        <div className="flex h-9 items-end gap-0.5 rounded-lg border border-white/[0.06] bg-[#0B0F18] px-1.5 py-1">
+        <div className="flex h-9 items-end gap-0.5 rounded-lg border border-slate-200 bg-white px-1.5 py-1 shadow-inner">
           {levels.map((lvl, idx) => (
             <span
               key={idx}
               className="w-1 rounded-full transition-[height] duration-75"
               style={{
                 height: `${lvl}%`,
-                backgroundColor: lvl > 75 ? '#FF3D57' : lvl > 45 ? '#E5B96F' : '#22D3EE',
+                backgroundColor: lvl > 75 ? '#E11D48' : lvl > 45 ? '#D97706' : '#0284C7',
               }}
             />
           ))}
@@ -184,14 +183,14 @@ export const SoundFxPopover: React.FC<SoundFxPopoverProps> = ({
                 key={tr.id}
                 type="button"
                 onClick={() => onSelectTrack(tr.id)}
-                className={`rounded-xl border px-2.5 py-2 text-left transition ${
+                className={`rounded-xl px-2.5 py-2 text-left transition ${
                   active
-                    ? 'border-[#E5B96F] bg-[#E5B96F]/15 text-white'
-                    : 'border-white/[0.07] bg-[#0A0E16] text-slate-300 hover:border-white/20'
+                    ? 'studio-card-active text-[#0B101D]'
+                    : 'studio-card text-slate-700'
                 }`}
               >
-                <span className="block text-[11px] font-bold">{t(tr.label, lang)}</span>
-                <span className="tabular-nums-mono block text-[9.5px] text-slate-400">
+                <span className="block text-[11px] font-bold text-[#0B101D]">{t(tr.label, lang)}</span>
+                <span className="tabular-nums-mono block text-[9.5px] text-slate-500">
                   {tr.tag} · {tr.bpm} BPM
                 </span>
               </button>
@@ -200,11 +199,11 @@ export const SoundFxPopover: React.FC<SoundFxPopoverProps> = ({
         </div>
       </div>
 
-      {/* Interactive Concert SFX Pads (Fire Audio + Synchronized 3D Stage Reaction) */}
+      {/* Interactive Concert SFX Pads */}
       <div className="mt-3">
         <span className="mb-1.5 flex items-center justify-between text-[10px] font-bold uppercase tracking-wider text-slate-400">
           <span>{lang === 'si' ? 'සජීවී ස්ටේජ් FX බොත්තම්' : 'Live Stage FX Triggers'}</span>
-          <span className="flex items-center gap-1 text-[9.5px] text-[#22D3EE]">
+          <span className="flex items-center gap-1 text-[9.5px] font-semibold text-sky-700">
             <Radio className="h-3 w-3" />
             Audio + 3D Sync
           </span>
@@ -215,15 +214,15 @@ export const SoundFxPopover: React.FC<SoundFxPopoverProps> = ({
               key={id}
               type="button"
               onClick={() => onTriggerSfx(id)}
-              className="group flex items-center gap-2 rounded-xl border border-white/[0.09] bg-[#0A0E16] px-3 py-2.5 text-left transition hover:border-white/25 hover:bg-[#131926] active:scale-[0.97]"
+              className="studio-card group flex items-center gap-2 rounded-xl px-3 py-2.5 text-left active:scale-[0.97]"
             >
               <span
                 className="flex h-6 w-6 shrink-0 items-center justify-center rounded-lg"
-                style={{ backgroundColor: `${color}22`, color }}
+                style={{ backgroundColor: `${color}18`, color }}
               >
                 <Icon className="h-3.5 w-3.5" />
               </span>
-              <span className="text-[11px] font-bold text-slate-100">{t(label, lang)}</span>
+              <span className="text-[11px] font-bold text-[#0B101D]">{t(label, lang)}</span>
             </button>
           ))}
         </div>

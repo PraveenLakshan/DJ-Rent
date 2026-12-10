@@ -69,7 +69,7 @@ export const Stage2DCanvas = forwardRef<StageCanvasHandle, Stage2DCanvasProps>(
         rafId = requestAnimationFrame(renderFrame);
       };
 
-      /** Architectural Luxury Backdrop tailored cleanly per Venue & Day/Night */
+      /** Well-Lit Architectural Indoor & Outdoor Venue Backdrops (Zero Pitch-Black Voids!) */
       const drawVenueBackdrop = (
         g: CanvasRenderingContext2D,
         w: number,
@@ -82,63 +82,78 @@ export const Stage2DCanvas = forwardRef<StageCanvasHandle, Stage2DCanvasProps>(
         const cx = w / 2;
 
         if (venue === 'hotel') {
-          // 5-Star Luxury Ballroom
+          // === 5-STAR LUXURY INDOOR BALLROOM (Warm Cream Wainscot, Gold Moldings & Chandeliers) ===
           const bg = g.createLinearGradient(0, 0, 0, floorY);
-          bg.addColorStop(0, night ? '#120A07' : '#261A12');
-          bg.addColorStop(0.65, night ? '#1E120C' : '#3B291D');
-          bg.addColorStop(1, night ? '#140C08' : '#261A12');
+          bg.addColorStop(0, night ? '#271C13' : '#57422E');
+          bg.addColorStop(0.55, night ? '#3A2A1C' : '#70573F');
+          bg.addColorStop(1, night ? '#2A1E14' : '#54402D');
           g.fillStyle = bg;
           g.fillRect(0, 0, w, floorY);
 
-          // Fluted Architectural Wall Columns + Warm Champagne Uplights
-          const colPositions = [0.06, 0.16, 0.84, 0.94];
-          for (const f of colPositions) {
+          // Wainscot Wall Molding Frames across Ballroom Rear Wall
+          const panelCount = 5;
+          const pGap = w * 0.03;
+          const pW = (w - pGap * (panelCount + 1)) / panelCount;
+          for (let i = 0; i < panelCount; i++) {
+            const px = pGap + i * (pW + pGap);
+            const py = floorY * 0.18;
+            const ph = floorY * 0.72;
+            g.fillStyle = night ? 'rgba(78, 58, 40, 0.42)' : 'rgba(148, 118, 88, 0.35)';
+            g.strokeStyle = 'rgba(240, 196, 117, 0.42)';
+            g.lineWidth = 1.2;
+            g.fillRect(px, py, pW, ph);
+            g.strokeRect(px, py, pW, ph);
+          }
+
+          // Fluted Marble Columns + Glowing Wall Sconces
+          for (const f of [0.06, 0.19, 0.81, 0.94]) {
             const x = w * f;
             const colW = Math.max(18, w * 0.024);
             const colGrad = g.createLinearGradient(x - colW / 2, 0, x + colW / 2, 0);
-            colGrad.addColorStop(0, '#0E0906');
-            colGrad.addColorStop(0.5, '#2A1D15');
-            colGrad.addColorStop(1, '#0E0906');
+            colGrad.addColorStop(0, night ? '#261B13' : '#574331');
+            colGrad.addColorStop(0.5, night ? '#5E4834' : '#9E8267');
+            colGrad.addColorStop(1, night ? '#261B13' : '#574331');
             g.fillStyle = colGrad;
             g.fillRect(x - colW / 2, 0, colW, floorY);
 
-            // Warm Champagne Gold Wall Wash
-            const wash = g.createRadialGradient(x, floorY * 0.35, 2, x, floorY * 0.35, w * 0.09);
-            wash.addColorStop(0, 'rgba(229, 185, 111, 0.28)');
-            wash.addColorStop(1, 'rgba(229, 185, 111, 0)');
+            const wash = g.createRadialGradient(x, floorY * 0.42, 3, x, floorY * 0.42, w * 0.09);
+            wash.addColorStop(0, 'rgba(255, 224, 156, 0.48)');
+            wash.addColorStop(1, 'rgba(255, 210, 130, 0)');
             g.fillStyle = wash;
             g.fillRect(x - w * 0.09, 0, w * 0.18, floorY);
 
-            // Gold trim strip
-            g.fillStyle = 'rgba(229, 185, 111, 0.45)';
-            g.fillRect(x - colW / 2, floorY - 8, colW, 3);
+            g.fillStyle = '#FFEAB8';
+            g.fillRect(x - 3, floorY * 0.39, 6, 18);
+            g.fillStyle = '#F0C475';
+            g.fillRect(x - colW * 0.65, floorY - 8, colW * 1.3, 4);
           }
 
-          // 3 Suspended Crystal-Gold Chandeliers in Upper Hall
-          for (const cf of [0.22, 0.5, 0.78]) {
+          // 3 Sparkling Crystal-Gold Chandeliers
+          for (const cf of [0.23, 0.5, 0.77]) {
             const chx = w * cf;
-            const chy = Math.max(36, h * 0.11);
-            const halo = g.createRadialGradient(chx, chy, 4, chx, chy, Math.min(110, w * 0.12));
-            halo.addColorStop(0, 'rgba(255, 224, 158, 0.42)');
-            halo.addColorStop(0.45, 'rgba(229, 185, 111, 0.12)');
-            halo.addColorStop(1, 'rgba(229, 185, 111, 0)');
+            const chy = Math.max(42, h * 0.125);
+            const rad = Math.min(115, w * 0.12);
+            const halo = g.createRadialGradient(chx, chy, 4, chx, chy, rad);
+            halo.addColorStop(0, 'rgba(255, 234, 178, 0.65)');
+            halo.addColorStop(0.45, 'rgba(240, 196, 117, 0.18)');
+            halo.addColorStop(1, 'rgba(240, 196, 117, 0)');
             g.fillStyle = halo;
             g.beginPath();
-            g.arc(chx, chy, Math.min(110, w * 0.12), 0, Math.PI * 2);
+            g.arc(chx, chy, rad, 0, Math.PI * 2);
             g.fill();
 
-            g.strokeStyle = 'rgba(229, 185, 111, 0.75)';
-            g.lineWidth = 1.5;
+            g.strokeStyle = '#F0C475';
+            g.lineWidth = 1.6;
             g.beginPath();
             g.moveTo(chx, 0);
-            g.lineTo(chx, chy - 8);
+            g.lineTo(chx, chy - 10);
             g.stroke();
 
             for (let tierIdx = 0; tierIdx < 3; tierIdx++) {
-              const rw = (34 - tierIdx * 10) * Math.min(1, w / 900);
-              const ry = chy - 6 + tierIdx * 8;
-              g.strokeStyle = 'rgba(255, 219, 145, 0.85)';
-              g.lineWidth = 2;
+              const rw = (36 - tierIdx * 10) * Math.min(1.05, w / 860);
+              const ry = chy - 8 + tierIdx * 8;
+              g.strokeStyle = '#FFE4A3';
+              g.lineWidth = 2.2;
               g.beginPath();
               g.moveTo(chx - rw, ry);
               g.lineTo(chx + rw, ry);
@@ -146,94 +161,92 @@ export const Stage2DCanvas = forwardRef<StageCanvasHandle, Stage2DCanvasProps>(
             }
           }
 
-          // Polished Dark Marble Floor
+          // Polished Warm Emperador Marble Floor
           const fl = g.createLinearGradient(0, floorY, 0, h);
-          fl.addColorStop(0, '#160F0B');
-          fl.addColorStop(1, '#070504');
+          fl.addColorStop(0, night ? '#2D2016' : '#4E3B2B');
+          fl.addColorStop(1, night ? '#150F0A' : '#2B2017');
           g.fillStyle = fl;
           g.fillRect(0, floorY, w, h - floorY);
         } else if (venue === 'outdoor') {
-          // Luxury Tropical Coastal Resort / Open-Air Festival
+          // === LUXURY OUTDOOR COASTAL RESORT / FESTIVAL LAWN (Day & Night!) ===
           const sky = g.createLinearGradient(0, 0, 0, floorY);
           if (night) {
-            sky.addColorStop(0, '#040814');
-            sky.addColorStop(0.55, '#0B1633');
-            sky.addColorStop(1, '#1A2D52');
+            sky.addColorStop(0, '#0D1D3E');
+            sky.addColorStop(0.55, '#193366');
+            sky.addColorStop(1, '#2D528C');
           } else {
-            // Cinematic Golden-Hour Sunset
-            sky.addColorStop(0, '#1A2B52');
-            sky.addColorStop(0.52, '#4F4C75');
-            sky.addColorStop(0.84, '#CE7D56');
-            sky.addColorStop(1, '#EAB278');
+            sky.addColorStop(0, '#3B7DD8');
+            sky.addColorStop(0.58, '#82BBF7');
+            sky.addColorStop(1, '#FFEAD0');
           }
           g.fillStyle = sky;
           g.fillRect(0, 0, w, floorY);
 
           if (night) {
-            // Crisp Stars
-            g.fillStyle = 'rgba(235, 245, 255, 0.75)';
-            for (let i = 0; i < 65; i++) {
-              const sx = ((i * 197 + 43) % 1000) / 1000 * w;
-              const sy = ((i * 113 + 19) % 1000) / 1000 * (floorY * 0.68);
-              const r = i % 5 === 0 ? 1.5 : 0.9;
+            g.fillStyle = 'rgba(240, 248, 255, 0.85)';
+            for (let i = 0; i < 70; i++) {
+              const sx = (((i * 197 + 43) % 1000) / 1000) * w;
+              const sy = (((i * 113 + 19) % 1000) / 1000) * (floorY * 0.68);
+              const r = i % 5 === 0 ? 1.6 : 1.0;
               g.beginPath();
               g.arc(sx, sy, r, 0, Math.PI * 2);
               g.fill();
             }
           } else {
-            // Soft Golden-Hour Sun Disc & Horizon Glow
-            const sx = w * 0.72;
-            const sy = floorY * 0.74;
-            const sunG = g.createRadialGradient(sx, sy, 6, sx, sy, w * 0.28);
-            sunG.addColorStop(0, 'rgba(255, 244, 214, 0.92)');
-            sunG.addColorStop(0.22, 'rgba(255, 190, 118, 0.48)');
-            sunG.addColorStop(1, 'rgba(255, 160, 96, 0)');
+            const sx = w * 0.75;
+            const sy = floorY * 0.34;
+            const sunG = g.createRadialGradient(sx, sy, 8, sx, sy, w * 0.26);
+            sunG.addColorStop(0, 'rgba(255, 252, 235, 0.96)');
+            sunG.addColorStop(0.25, 'rgba(255, 224, 166, 0.5)');
+            sunG.addColorStop(1, 'rgba(255, 210, 150, 0)');
             g.fillStyle = sunG;
             g.fillRect(0, 0, w, floorY);
           }
 
-          // Distant Ocean Horizon Line
-          g.fillStyle = night ? 'rgba(9, 22, 46, 0.82)' : 'rgba(42, 65, 98, 0.55)';
-          g.fillRect(0, floorY - 14, w, 14);
+          // Coastal Ocean Shimmer + Resort Stone Balustrade
+          g.fillStyle = night ? '#142F59' : '#3C84C6';
+          g.fillRect(0, floorY - 22, w, 14);
+          g.fillStyle = night ? '#46536B' : '#EBF0F7';
+          g.fillRect(0, floorY - 8, w, 8);
 
-          // Warm Festoon Light Catena Arching Across Top-Left & Top-Right
-          g.strokeStyle = 'rgba(255,255,255,0.16)';
-          g.lineWidth = 1;
+          // Festoon String Lights
+          g.strokeStyle = night ? 'rgba(255,255,255,0.22)' : 'rgba(30,41,59,0.22)';
+          g.lineWidth = 1.1;
           g.beginPath();
-          g.moveTo(0, h * 0.14);
-          g.quadraticCurveTo(cx, h * 0.22, w, h * 0.14);
+          g.moveTo(0, h * 0.13);
+          g.quadraticCurveTo(cx, h * 0.21, w, h * 0.13);
           g.stroke();
           for (let i = 1; i < 16; i++) {
             const u = i / 16;
             const bx = u * w;
-            const by = (1 - u) * (1 - u) * (h * 0.14) + 2 * (1 - u) * u * (h * 0.22) + u * u * (h * 0.14);
+            const by = (1 - u) * (1 - u) * (h * 0.13) + 2 * (1 - u) * u * (h * 0.21) + u * u * (h * 0.13);
             const bg = g.createRadialGradient(bx, by, 1, bx, by, 9);
-            bg.addColorStop(0, '#FFF1C9');
-            bg.addColorStop(0.4, 'rgba(255, 210, 130, 0.55)');
-            bg.addColorStop(1, 'rgba(255, 210, 130, 0)');
+            bg.addColorStop(0, '#FFF5D6');
+            bg.addColorStop(0.45, 'rgba(255, 214, 130, 0.6)');
+            bg.addColorStop(1, 'rgba(255, 214, 130, 0)');
             g.fillStyle = bg;
             g.beginPath();
             g.arc(bx, by, 9, 0, Math.PI * 2);
             g.fill();
           }
 
-          // Tasteful Silhouetted Palms Framed Strictly at Far Outer Edges
+          // Sunlit / Uplit Tropical Palms on Outer Flanks
           const drawPalm = (px: number, lean: number, scale: number) => {
-            const baseY = floorY;
+            const baseY = floorY - 6;
             const topX = px + lean;
-            const topY = floorY - h * 0.42 * scale;
-            g.strokeStyle = night ? '#080E14' : '#1E1A18';
-            g.lineWidth = Math.max(4, 7 * scale);
+            const topY = floorY - h * 0.44 * scale;
+            g.strokeStyle = night ? '#2E2620' : '#6B533E';
+            g.lineWidth = Math.max(5, 7.5 * scale);
             g.beginPath();
             g.moveTo(px, baseY);
             g.quadraticCurveTo(px + lean * 0.35, (baseY + topY) / 2, topX, topY);
             g.stroke();
 
-            g.strokeStyle = night ? '#091519' : '#19291E';
-            g.lineWidth = Math.max(2, 3.2 * scale);
+            g.strokeStyle = night ? '#1E4632' : '#2E733F';
+            g.lineWidth = Math.max(2.2, 3.5 * scale);
             for (let a = 0; a < 7; a++) {
               const ang = -Math.PI * 0.92 + (a / 6) * Math.PI * 1.1;
-              const len = (36 + (a % 2) * 14) * scale;
+              const len = (38 + (a % 2) * 14) * scale;
               g.beginPath();
               g.moveTo(topX, topY);
               g.quadraticCurveTo(
@@ -245,67 +258,59 @@ export const Stage2DCanvas = forwardRef<StageCanvasHandle, Stage2DCanvasProps>(
               g.stroke();
             }
           };
-          drawPalm(w * 0.04, 18, 1.0);
-          drawPalm(w * 0.96, -18, 1.05);
+          drawPalm(w * 0.055, 18, 1.0);
+          drawPalm(w * 0.945, -18, 1.04);
 
-          // Landscaped Dark Emerald Lawn Floor
+          // Lush Emerald Lawn Floor
           const lawn = g.createLinearGradient(0, floorY, 0, h);
-          lawn.addColorStop(0, night ? '#0B1610' : '#1D3220');
-          lawn.addColorStop(1, night ? '#050907' : '#0E1910');
+          lawn.addColorStop(0, night ? '#152D1E' : '#31633A');
+          lawn.addColorStop(1, night ? '#0B1710' : '#1E3F24');
           g.fillStyle = lawn;
           g.fillRect(0, floorY, w, h - floorY);
         } else {
-          // Modern Architectural Concert Arena / Obsidian Porsche Studio
+          // === MODERN ARCHITECTURAL INDOOR KEYNOTE / CONCERT HALL (Well-Lit Slate & Platinum!) ===
           const bg = g.createLinearGradient(0, 0, 0, floorY);
-          bg.addColorStop(0, '#04060B');
-          bg.addColorStop(0.6, '#090D18');
-          bg.addColorStop(1, '#0D1322');
+          bg.addColorStop(0, night ? '#101A2E' : '#27395A');
+          bg.addColorStop(0.58, night ? '#182642' : '#364D75');
+          bg.addColorStop(1, night ? '#1E3052' : '#435E8C');
           g.fillStyle = bg;
           g.fillRect(0, 0, w, floorY);
 
-          // Subtle Architectural Blueprint Micro-Grid
-          g.strokeStyle = 'rgba(148, 163, 184, 0.045)';
-          g.lineWidth = 1;
-          const step = 34;
-          g.beginPath();
-          for (let x = 0; x <= w; x += step) {
-            g.moveTo(x, 0);
-            g.lineTo(x, floorY);
+          // Architectural Acoustic Wall Slats
+          g.fillStyle = night ? 'rgba(35, 52, 84, 0.42)' : 'rgba(255, 255, 255, 0.08)';
+          const slatStep = Math.max(28, w / 28);
+          for (let x = slatStep; x < w; x += slatStep) {
+            g.fillRect(x, floorY * 0.16, slatStep * 0.52, floorY * 0.84);
           }
-          for (let y = 0; y <= floorY; y += step) {
-            g.moveTo(0, y);
-            g.lineTo(w, y);
-          }
-          g.stroke();
 
-          // Architectural Curved Arena Ceiling Ribs
-          g.strokeStyle = 'rgba(255, 255, 255, 0.045)';
-          g.lineWidth = 2;
+          // Curved Overhead Architectural Portal Arches with Glowing Linear Coves
           for (let i = 0; i < 3; i++) {
-            const ry = h * (0.04 + i * 0.06);
+            const ry = h * (0.045 + i * 0.055);
+            g.strokeStyle = 'rgba(142, 197, 255, 0.28)';
+            g.lineWidth = 2.2;
             g.beginPath();
-            g.moveTo(w * 0.04, floorY * 0.35);
-            g.quadraticCurveTo(cx, ry, w * 0.96, floorY * 0.35);
+            g.moveTo(w * 0.03, floorY * 0.36);
+            g.quadraticCurveTo(cx, ry, w * 0.97, floorY * 0.36);
             g.stroke();
           }
 
-          // Vertical Glowing Side Acoustic Fin Accents
+          // Vertical Color-Synced Side Light Blades
           for (const side of [-1, 1]) {
             for (let k = 0; k < 2; k++) {
-              const fx = cx + side * w * (0.43 + k * 0.045);
-              g.fillStyle = rgba(accent, 0.22 - k * 0.07);
-              g.fillRect(fx, floorY * 0.26, 2, floorY * 0.56);
+              const fx = cx + side * w * (0.42 + k * 0.045);
+              g.fillStyle = rgba(accent, 0.42 - k * 0.12);
+              g.fillRect(fx, floorY * 0.24, 2.5, floorY * 0.62);
             }
           }
 
-          // Glossy Dark Epoxy Arena Floor with Subtle Perspective Lines
+          // Glossy Satin-Slate Studio Floor
           const fl = g.createLinearGradient(0, floorY, 0, h);
-          fl.addColorStop(0, '#0C111D');
-          fl.addColorStop(1, '#05070B');
+          fl.addColorStop(0, night ? '#182338' : '#2D3F61');
+          fl.addColorStop(1, night ? '#0D1422' : '#1B273E');
           g.fillStyle = fl;
           g.fillRect(0, floorY, w, h - floorY);
 
-          g.strokeStyle = 'rgba(148, 163, 184, 0.06)';
+          g.strokeStyle = 'rgba(148, 163, 184, 0.12)';
           g.lineWidth = 1;
           g.beginPath();
           for (let i = -5; i <= 5; i++) {
@@ -315,10 +320,9 @@ export const Stage2DCanvas = forwardRef<StageCanvasHandle, Stage2DCanvasProps>(
           g.stroke();
         }
 
-        // Horizon Floor Divider Hairline
         const hLine = g.createLinearGradient(0, 0, w, 0);
         hLine.addColorStop(0, 'rgba(255,255,255,0)');
-        hLine.addColorStop(0.5, rgba(accent, 0.35));
+        hLine.addColorStop(0.5, rgba(accent, 0.5));
         hLine.addColorStop(1, 'rgba(255,255,255,0)');
         g.fillStyle = hLine;
         g.fillRect(0, floorY - 0.5, w, 1.5);
@@ -337,6 +341,7 @@ export const Stage2DCanvas = forwardRef<StageCanvasHandle, Stage2DCanvasProps>(
         const night = activeTier >= 3 ? cfg.night : true;
         const accent = cfg.color;
         const cx = w / 2;
+        const isWeddingPlan = cfg.presetId === 'Wedding';
 
         const stageH = 0.84 * ppm;
         const stageW = cfg.stW * ppm;
@@ -350,40 +355,49 @@ export const Stage2DCanvas = forwardRef<StageCanvasHandle, Stage2DCanvasProps>(
         const towerW = Math.max(10, 0.36 * ppm);
 
         // 1. Atmospheric Stage Halo Glow
-        if (night) {
-          const haloR = Math.max(stageW * 0.68, 190);
-          const halo = g.createRadialGradient(
-            cx,
-            stageTopY - cfg.ledH * 0.5 * ppm,
-            8,
-            cx,
-            stageTopY - cfg.ledH * 0.5 * ppm,
-            haloR,
-          );
-          halo.addColorStop(0, rgba(accent, 0.32));
-          halo.addColorStop(0.5, rgba(accent, 0.08));
-          halo.addColorStop(1, 'rgba(0,0,0,0)');
-          g.fillStyle = halo;
-          g.fillRect(0, 0, w, floorY);
-        }
+        const haloR = Math.max(stageW * 0.68, 190);
+        const halo = g.createRadialGradient(
+          cx,
+          stageTopY - cfg.ledH * 0.5 * ppm,
+          8,
+          cx,
+          stageTopY - cfg.ledH * 0.5 * ppm,
+          haloR,
+        );
+        halo.addColorStop(0, rgba(accent, night ? 0.36 : 0.18));
+        halo.addColorStop(0.5, rgba(accent, night ? 0.1 : 0.04));
+        halo.addColorStop(1, 'rgba(0,0,0,0)');
+        g.fillStyle = halo;
+        g.fillRect(0, 0, w, floorY);
 
-        // 2. Flagship Matte-Black Touring Concert Truss + Slim Roof Fascia Canopy
+        // 2. Touring Box Truss + Bespoke Concert Arched Crown when presetId === 'Concert'
         if (hasTruss) {
           const spanHalf = stageW / 2 + 0.9 * ppm;
           const leftX = cx - spanHalf;
           const rightX = cx + spanHalf;
           const towerLX = cx - stageW / 2 - 0.16 * ppm;
           const towerRX = cx + stageW / 2 + 0.16 * ppm;
+          const trussStroke = isWeddingPlan ? '#D6B172' : '#4D5B78';
+
+          if (cfg.presetId === 'Concert') {
+            // Arched Stadium Festival Roof Crown
+            g.strokeStyle = '#64748B';
+            g.lineWidth = 3;
+            g.beginPath();
+            g.moveTo(leftX, trussY - 4);
+            g.quadraticCurveTo(cx, trussY - 1.35 * ppm, rightX, trussY - 4);
+            g.stroke();
+          }
 
           for (const tx of [towerLX, towerRX]) {
-            g.fillStyle = '#0D111A';
+            g.fillStyle = isWeddingPlan ? '#2B2117' : '#121826';
             g.fillRect(tx - towerW / 2, trussY, towerW, floorY - trussY);
-            g.strokeStyle = '#333D52';
+            g.strokeStyle = trussStroke;
             g.lineWidth = 1.6;
             g.strokeRect(tx - towerW / 2, trussY, towerW, floorY - trussY);
 
             const segs = Math.max(6, Math.round((floorY - trussY) / Math.max(14, towerW * 1.4)));
-            g.strokeStyle = 'rgba(148, 163, 184, 0.34)';
+            g.strokeStyle = isWeddingPlan ? 'rgba(240,196,117,0.4)' : 'rgba(148, 163, 184, 0.38)';
             g.lineWidth = 1;
             g.beginPath();
             for (let i = 0; i < segs; i++) {
@@ -393,16 +407,14 @@ export const Stage2DCanvas = forwardRef<StageCanvasHandle, Stage2DCanvasProps>(
               g.lineTo(tx + (i % 2 === 0 ? towerW / 2 : -towerW / 2), y1);
             }
             g.stroke();
-            // Machined Corner Junction Block + Baseplate
-            g.fillStyle = '#1E2534';
+            g.fillStyle = isWeddingPlan ? '#8C6D3F' : '#242E42';
             g.fillRect(tx - towerW * 0.65, trussY - 2, towerW * 1.3, trussH + 4);
             g.fillRect(tx - towerW * 0.95, floorY - 6, towerW * 1.9, 6);
           }
 
-          // Matte-Black Horizontal Box Truss Span
-          g.fillStyle = 'rgba(11, 14, 22, 0.86)';
+          g.fillStyle = isWeddingPlan ? 'rgba(38, 28, 19, 0.9)' : 'rgba(16, 22, 34, 0.9)';
           g.fillRect(leftX, trussY, spanHalf * 2, trussH);
-          g.strokeStyle = '#3B465E';
+          g.strokeStyle = trussStroke;
           g.lineWidth = 2;
           g.beginPath();
           g.moveTo(leftX, trussY);
@@ -412,7 +424,7 @@ export const Stage2DCanvas = forwardRef<StageCanvasHandle, Stage2DCanvasProps>(
           g.stroke();
 
           const bays = Math.max(8, Math.round(cfg.stW * 1.8));
-          g.strokeStyle = 'rgba(148, 163, 184, 0.35)';
+          g.strokeStyle = isWeddingPlan ? 'rgba(240,196,117,0.4)' : 'rgba(148, 163, 184, 0.38)';
           g.lineWidth = 1;
           g.beginPath();
           for (let i = 0; i < bays; i++) {
@@ -423,25 +435,52 @@ export const Stage2DCanvas = forwardRef<StageCanvasHandle, Stage2DCanvasProps>(
           }
           g.stroke();
 
-          // Architectural Concert Roof Fascia Cap + Glowing Accent Trim
-          g.fillStyle = '#090C12';
+          g.fillStyle = isWeddingPlan ? '#221911' : '#0D121D';
           g.fillRect(leftX - 4, trussY - 7, spanHalf * 2 + 8, 7);
-          g.fillStyle = rgba(accent, 0.9);
-          g.fillRect(leftX - 2, trussY - 2, spanHalf * 2 + 4, 2);
+          g.fillStyle = rgba(accent, 0.92);
+          g.fillRect(leftX - 2, trussY - 2, spanHalf * 2 + 4, 2.2);
         }
 
-        // Flanking Architectural LED Totem Pillars
-        if (cfg.lights === 'moving' || cfg.lights === 'full') {
+        // 2B. Bespoke 4-Plan Flanking Stage Architecture!
+        const flankX = Math.min(stageW / 2 - 0.45 * ppm, Math.max((cfg.ledW / 2 + 0.72) * ppm, 2.3 * ppm));
+        const wingH = Math.max(2.6, cfg.ledH) * ppm;
+        if (cfg.presetId === 'Wedding') {
           for (const side of [-1, 1]) {
-            const tx = cx + side * Math.min(stageW / 2 - 0.5 * ppm, Math.max((cfg.ledW / 2 + 0.65) * ppm, 2.2 * ppm));
-            const th = 2.6 * ppm;
-            g.fillStyle = '#0D111A';
-            g.fillRect(tx - 4.5, stageTopY - th, 9, th);
-            g.fillStyle = accent;
-            g.shadowColor = accent;
-            g.shadowBlur = 12;
-            g.fillRect(tx - 1.5, stageTopY - th + 6, 3, th - 12);
-            g.shadowBlur = 0;
+            const px = cx + side * flankX;
+            const colW = 0.52 * ppm;
+            g.fillStyle = '#F5EFE4';
+            g.strokeStyle = '#E5B96F';
+            g.lineWidth = 1.6;
+            g.fillRect(px - colW / 2, stageTopY - wingH, colW, wingH);
+            g.strokeRect(px - colW / 2, stageTopY - wingH, colW, wingH);
+            // Fairy light strands
+            g.fillStyle = '#FFEAB8';
+            g.fillRect(px - 1, stageTopY - wingH + 6, 2, wingH - 12);
+          }
+        } else if (cfg.presetId === 'Corporate') {
+          for (const side of [-1, 1]) {
+            const px = cx + side * flankX;
+            const wW = 0.75 * ppm;
+            g.fillStyle = '#24344D';
+            g.strokeStyle = '#7DD3FC';
+            g.lineWidth = 1.5;
+            g.fillRect(px - wW / 2, stageTopY - wingH, wW, wingH);
+            g.strokeRect(px - wW / 2, stageTopY - wingH, wW, wingH);
+            g.fillStyle = '#38BDF8';
+            g.fillRect(px - 1.5, stageTopY - wingH + 8, 3, wingH - 16);
+          }
+        } else if (cfg.presetId === 'DJNight') {
+          for (const side of [-1, 1]) {
+            for (let b = 0; b < 3; b++) {
+              const bx = cx + side * (flankX - 0.15 * ppm + b * 0.28 * ppm);
+              const bh = (2.5 - b * 0.34) * ppm;
+              g.strokeStyle = b % 2 === 0 ? accent : '#22D3EE';
+              g.lineWidth = 3.2;
+              g.beginPath();
+              g.moveTo(bx, stageTopY);
+              g.lineTo(bx + side * 0.22 * ppm, stageTopY - bh);
+              g.stroke();
+            }
           }
         }
 
@@ -453,10 +492,10 @@ export const Stage2DCanvas = forwardRef<StageCanvasHandle, Stage2DCanvasProps>(
           const ledY = stageTopY - ledH - 0.15 * ppm;
 
           g.save();
-          g.shadowColor = 'rgba(0,0,0,0.82)';
-          g.shadowBlur = 24;
-          g.fillStyle = '#070A10';
-          g.strokeStyle = 'rgba(255,255,255,0.18)';
+          g.shadowColor = 'rgba(0,0,0,0.65)';
+          g.shadowBlur = 22;
+          g.fillStyle = '#0A0F1A';
+          g.strokeStyle = isWeddingPlan ? 'rgba(240,196,117,0.45)' : 'rgba(255,255,255,0.24)';
           g.lineWidth = 2;
           g.fillRect(ledX - 4, ledY - 4, ledW + 8, ledH + 8);
           g.strokeRect(ledX - 4, ledY - 4, ledW + 8, ledH + 8);
@@ -468,9 +507,9 @@ export const Stage2DCanvas = forwardRef<StageCanvasHandle, Stage2DCanvasProps>(
           g.clip();
 
           const screenBg = g.createRadialGradient(cx, ledY + ledH * 0.82, 6, cx, ledY + ledH * 0.5, ledW * 0.72);
-          screenBg.addColorStop(0, rgba(accent, 0.34));
-          screenBg.addColorStop(0.5, '#090E1A');
-          screenBg.addColorStop(1, '#04060B');
+          screenBg.addColorStop(0, rgba(accent, 0.38));
+          screenBg.addColorStop(0.5, isWeddingPlan ? '#1B130B' : '#0B1222');
+          screenBg.addColorStop(1, '#050811');
           g.fillStyle = screenBg;
           g.fillRect(ledX, ledY, ledW, ledH);
 
@@ -488,6 +527,18 @@ export const Stage2DCanvas = forwardRef<StageCanvasHandle, Stage2DCanvasProps>(
             const sc = Math.max(ledW / mw, ledH / mh);
             g.drawImage(media.element, ledX + (ledW - mw * sc) / 2, ledY + (ledH - mh * sc) / 2, mw * sc, mh * sc);
           } else if (cfg.ledMode === 'waves') {
+            if (isWeddingPlan) {
+              g.strokeStyle = rgba(accent, 0.35);
+              g.lineWidth = 1.6;
+              const rr = ledH * 0.32;
+              g.beginPath();
+              g.arc(cx - rr * 0.25, ledY + ledH * 0.42, rr, 0, Math.PI * 2);
+              g.stroke();
+              g.beginPath();
+              g.arc(cx + rr * 0.25, ledY + ledH * 0.42, rr, 0, Math.PI * 2);
+              g.stroke();
+            }
+
             for (let k = 0; k < 5; k++) {
               g.beginPath();
               g.moveTo(ledX, ledY + ledH);
@@ -501,8 +552,8 @@ export const Stage2DCanvas = forwardRef<StageCanvasHandle, Stage2DCanvasProps>(
               g.lineTo(ledX + ledW, ledY + ledH);
               g.closePath();
               const wg = g.createLinearGradient(0, ledY + ledH * 0.45, 0, ledY + ledH);
-              wg.addColorStop(0, rgba(accent, 0.36 - k * 0.04));
-              wg.addColorStop(1, rgba(accent, 0.02));
+              wg.addColorStop(0, rgba(accent, 0.4 - k * 0.04));
+              wg.addColorStop(1, rgba(accent, 0.03));
               g.fillStyle = wg;
               g.fill();
             }
@@ -520,9 +571,9 @@ export const Stage2DCanvas = forwardRef<StageCanvasHandle, Stage2DCanvasProps>(
               const x = ledX + i * bw + barPad;
               const yTop = baselineY - barH;
               const bg = g.createLinearGradient(0, yTop, 0, baselineY);
-              bg.addColorStop(0, 'rgba(255,255,255,0.92)');
-              bg.addColorStop(0.24, rgba(accent, 0.88));
-              bg.addColorStop(1, rgba(accent, 0.14));
+              bg.addColorStop(0, 'rgba(255,255,255,0.94)');
+              bg.addColorStop(0.24, rgba(accent, 0.9));
+              bg.addColorStop(1, rgba(accent, 0.16));
               g.fillStyle = bg;
               g.beginPath();
               g.roundRect(x, yTop, barThick, barH, barThick / 2);
@@ -530,10 +581,9 @@ export const Stage2DCanvas = forwardRef<StageCanvasHandle, Stage2DCanvasProps>(
             }
           }
 
-          // Subtle 0.5m Modular Panel Grid
           const cols = Math.round(cfg.ledW / 0.5);
           const rows = Math.round(cfg.ledH / 0.5);
-          g.strokeStyle = 'rgba(0,0,0,0.26)';
+          g.strokeStyle = 'rgba(0,0,0,0.24)';
           g.lineWidth = 0.8;
           g.beginPath();
           for (let i = 1; i < cols; i++) {
@@ -548,11 +598,10 @@ export const Stage2DCanvas = forwardRef<StageCanvasHandle, Stage2DCanvasProps>(
           }
           g.stroke();
 
-          // Title Typography
           if (cfg.title.trim()) {
             const scrim = g.createRadialGradient(cx, ledY + ledH * 0.34, 8, cx, ledY + ledH * 0.34, ledW * 0.45);
-            scrim.addColorStop(0, 'rgba(5,7,12,0.72)');
-            scrim.addColorStop(1, 'rgba(5,7,12,0)');
+            scrim.addColorStop(0, 'rgba(5,7,14,0.68)');
+            scrim.addColorStop(1, 'rgba(5,7,14,0)');
             g.fillStyle = scrim;
             g.fillRect(ledX, ledY, ledW, ledH * 0.62);
 
@@ -564,7 +613,7 @@ export const Stage2DCanvas = forwardRef<StageCanvasHandle, Stage2DCanvasProps>(
             }
             g.textAlign = 'center';
             g.textBaseline = 'middle';
-            g.shadowColor = rgba(accent, 0.72);
+            g.shadowColor = rgba(accent, 0.75);
             g.shadowBlur = 14;
             g.fillStyle = '#FFFFFF';
             g.fillText(cfg.title, cx, ledY + ledH * 0.34);
@@ -573,19 +622,19 @@ export const Stage2DCanvas = forwardRef<StageCanvasHandle, Stage2DCanvasProps>(
             const ruleW = Math.min(ledW * 0.34, g.measureText(cfg.title).width * 0.6);
             const rGrad = g.createLinearGradient(cx - ruleW / 2, 0, cx + ruleW / 2, 0);
             rGrad.addColorStop(0, 'rgba(255,255,255,0)');
-            rGrad.addColorStop(0.5, rgba(accent, 0.95));
+            rGrad.addColorStop(0.5, rgba(accent, 0.96));
             rGrad.addColorStop(1, 'rgba(255,255,255,0)');
             g.fillStyle = rGrad;
             g.fillRect(cx - ruleW / 2, ledY + ledH * 0.45, ruleW, 2);
           }
 
-          g.strokeStyle = rgba(accent, 0.45);
+          g.strokeStyle = rgba(accent, 0.48);
           g.lineWidth = 2;
           g.strokeRect(ledX + 1, ledY + 1, ledW - 2, ledH - 2);
           g.restore();
         }
 
-        // 4. Feathered Volumetric God-Ray Beams
+        // 4. Volumetric God-Ray Beams
         if (lightSpec.fixtureCount > 0) {
           g.save();
           g.globalCompositeOperation = 'screen';
@@ -603,8 +652,8 @@ export const Stage2DCanvas = forwardRef<StageCanvasHandle, Stage2DCanvasProps>(
             const innerSpread = outerSpread * 0.36;
 
             const bGrad = g.createLinearGradient(fx, beamTopY, fx + sway, stageTopY);
-            bGrad.addColorStop(0, beamCol(night ? 0.28 : 0.1));
-            bGrad.addColorStop(0.55, beamCol(night ? 0.1 : 0.04));
+            bGrad.addColorStop(0, beamCol(night ? 0.3 : 0.14));
+            bGrad.addColorStop(0.55, beamCol(night ? 0.11 : 0.05));
             bGrad.addColorStop(1, 'rgba(0,0,0,0)');
             g.fillStyle = bGrad;
             g.beginPath();
@@ -616,8 +665,8 @@ export const Stage2DCanvas = forwardRef<StageCanvasHandle, Stage2DCanvasProps>(
             g.fill();
 
             const cGrad = g.createLinearGradient(fx, beamTopY, fx + sway, stageTopY);
-            cGrad.addColorStop(0, night ? 'rgba(255,255,255,0.44)' : 'rgba(255,255,255,0.16)');
-            cGrad.addColorStop(0.4, beamCol(night ? 0.2 : 0.06));
+            cGrad.addColorStop(0, night ? 'rgba(255,255,255,0.46)' : 'rgba(255,255,255,0.2)');
+            cGrad.addColorStop(0.4, beamCol(night ? 0.22 : 0.08));
             cGrad.addColorStop(1, 'rgba(0,0,0,0)');
             g.fillStyle = cGrad;
             g.beginPath();
@@ -629,21 +678,20 @@ export const Stage2DCanvas = forwardRef<StageCanvasHandle, Stage2DCanvasProps>(
             g.fill();
 
             const flare = g.createRadialGradient(fx, beamTopY + 4, 1, fx, beamTopY + 4, 14);
-            flare.addColorStop(0, 'rgba(255,255,255,0.92)');
-            flare.addColorStop(0.35, beamCol(0.5));
+            flare.addColorStop(0, 'rgba(255,255,255,0.94)');
+            flare.addColorStop(0.35, beamCol(0.55));
             flare.addColorStop(1, 'rgba(0,0,0,0)');
             g.fillStyle = flare;
             g.beginPath();
             g.arc(fx, beamTopY + 4, 14, 0, Math.PI * 2);
             g.fill();
 
-            g.fillStyle = '#0F131D';
+            g.fillStyle = '#151C2B';
             g.fillRect(fx - 6, beamTopY - 3, 12, 8);
           }
           g.restore();
         }
 
-        // Lasers
         if (cfg.extras.includes('laser') && night) {
           g.save();
           g.globalCompositeOperation = 'screen';
@@ -651,7 +699,7 @@ export const Stage2DCanvas = forwardRef<StageCanvasHandle, Stage2DCanvasProps>(
           for (let i = -4; i <= 4; i++) {
             const tx = cx + i * (stageW * 0.13);
             const lg = g.createLinearGradient(cx, oy, tx, stageTopY);
-            lg.addColorStop(0, 'rgba(53,255,159,0.72)');
+            lg.addColorStop(0, 'rgba(53,255,159,0.75)');
             lg.addColorStop(1, 'rgba(53,255,159,0)');
             g.strokeStyle = lg;
             g.lineWidth = 1.8;
@@ -663,14 +711,20 @@ export const Stage2DCanvas = forwardRef<StageCanvasHandle, Stage2DCanvasProps>(
           g.restore();
         }
 
-        // 5. Multi-Tier Obsidian Stage Deck + Dual LED Channels + Entry Steps
+        // 5. Stage Platform (Pearl-Marble for Wedding vs Obsidian/Titanium!)
         const deckGrad = g.createLinearGradient(0, stageTopY, 0, floorY);
-        deckGrad.addColorStop(0, '#1B2232');
-        deckGrad.addColorStop(0.16, '#0E121C');
-        deckGrad.addColorStop(1, '#07090F');
+        if (isWeddingPlan) {
+          deckGrad.addColorStop(0, '#EFE7D8');
+          deckGrad.addColorStop(0.22, '#3B2D20');
+          deckGrad.addColorStop(1, '#1E160F');
+        } else {
+          deckGrad.addColorStop(0, '#232D42');
+          deckGrad.addColorStop(0.18, '#131A28');
+          deckGrad.addColorStop(1, '#0B0F18');
+        }
         g.fillStyle = deckGrad;
         g.fillRect(cx - stageW / 2, stageTopY, stageW, stageH);
-        g.strokeStyle = 'rgba(255,255,255,0.14)';
+        g.strokeStyle = isWeddingPlan ? 'rgba(240,196,117,0.45)' : 'rgba(255,255,255,0.18)';
         g.lineWidth = 1.2;
         g.strokeRect(cx - stageW / 2, stageTopY, stageW, stageH);
 
@@ -686,14 +740,14 @@ export const Stage2DCanvas = forwardRef<StageCanvasHandle, Stage2DCanvasProps>(
           const sx = side === -1 ? cx - stageW / 2 - 0.65 * ppm : cx + stageW / 2;
           for (let st = 0; st < 3; st++) {
             const sh = stageH * ((3 - st) / 3);
-            g.fillStyle = '#0D111A';
+            g.fillStyle = isWeddingPlan ? '#2B2016' : '#121826';
             g.fillRect(sx, floorY - sh, 0.62 * ppm, sh);
-            g.fillStyle = rgba(accent, 0.72);
+            g.fillStyle = rgba(accent, 0.78);
             g.fillRect(sx, floorY - sh, 0.62 * ppm, 2);
           }
         }
 
-        // 6. Monolithic Obsidian DJ Console + Monitors + Toggleable DJ Artist
+        // 6. Monolithic DJ Console + Monitors + Toggleable DJ Artist
         if (cfg.booth !== 'none') {
           const bW = 3.3 * ppm;
           const bH = 1.06 * ppm;
@@ -701,7 +755,7 @@ export const Stage2DCanvas = forwardRef<StageCanvasHandle, Stage2DCanvasProps>(
           const bY = stageTopY - bH;
 
           if (showDjRef.current) {
-            g.fillStyle = '#121622';
+            g.fillStyle = '#1B2334';
             g.beginPath();
             g.roundRect(cx - 0.28 * ppm, bY - 0.48 * ppm, 0.56 * ppm, 0.5 * ppm, 8);
             g.fill();
@@ -710,33 +764,31 @@ export const Stage2DCanvas = forwardRef<StageCanvasHandle, Stage2DCanvasProps>(
             g.fill();
           }
 
-          g.fillStyle = '#080B12';
-          g.strokeStyle = cfg.booth === 'pro' ? rgba(accent, 0.85) : '#333F56';
+          g.fillStyle = isWeddingPlan ? '#F2EAE0' : '#0E131F';
+          g.strokeStyle = cfg.booth === 'pro' ? rgba(accent, 0.9) : isWeddingPlan ? '#D6B172' : '#404E6B';
           g.lineWidth = 1.6;
           g.fillRect(bX, bY, bW, bH);
           g.strokeRect(bX, bY, bW, bH);
 
           const pad = Math.max(5, 0.12 * ppm);
           const fGrad = g.createLinearGradient(bX, bY, bX, bY + bH);
-          fGrad.addColorStop(0, cfg.booth === 'pro' ? rgba(accent, 0.72) : rgba(accent, 0.22));
-          fGrad.addColorStop(1, '#090D16');
+          fGrad.addColorStop(0, cfg.booth === 'pro' ? rgba(accent, 0.75) : rgba(accent, 0.28));
+          fGrad.addColorStop(1, isWeddingPlan ? '#2D2116' : '#0B101B');
           g.fillStyle = fGrad;
           g.fillRect(bX + pad, bY + pad, bW - pad * 2, bH - pad * 2);
 
-          // Studio Monitors on booth edges
           for (const side of [-1, 1]) {
             const mx = cx + side * 1.42 * ppm;
-            g.fillStyle = '#111622';
+            g.fillStyle = '#171F30';
             g.fillRect(mx - 0.14 * ppm, bY - 0.36 * ppm, 0.28 * ppm, 0.36 * ppm);
-            g.fillStyle = '#22D3EE';
+            g.fillStyle = '#38BDF8';
             g.fillRect(mx - 2, bY - 0.3 * ppm, 4, 2);
           }
 
-          // Floor Wedge Monitors
           for (const side of [-1, 1]) {
             const mx = cx + side * 2.25 * ppm;
-            g.fillStyle = '#0F141F';
-            g.strokeStyle = '#2B354A';
+            g.fillStyle = '#151D2C';
+            g.strokeStyle = '#384661';
             g.lineWidth = 1;
             g.beginPath();
             g.moveTo(mx - 0.32 * ppm, stageTopY);
@@ -749,7 +801,7 @@ export const Stage2DCanvas = forwardRef<StageCanvasHandle, Stage2DCanvasProps>(
           }
         }
 
-        // 7. Stealth Tour-Grade Flown Line Arrays & Dual-18 Ground Subwoofers
+        // 7. Flown Line Arrays & Ground Subwoofers
         if (soundSpec.stacksPerSide > 0) {
           for (const side of [-1, 1]) {
             const subW = 0.96 * ppm;
@@ -762,14 +814,14 @@ export const Stage2DCanvas = forwardRef<StageCanvasHandle, Stage2DCanvasProps>(
                     ? cx - stageW / 2 - 0.85 * ppm - (c + 1) * (subW + 4)
                     : cx + stageW / 2 + 0.85 * ppm + c * (subW + 4);
                 const sy = floorY - (r + 1) * (subH + 2);
-                g.fillStyle = '#0A0D13';
-                g.strokeStyle = '#252E40';
+                g.fillStyle = '#111723';
+                g.strokeStyle = '#334059';
                 g.lineWidth = 1.2;
                 g.fillRect(sx, sy, subW, subH);
                 g.strokeRect(sx, sy, subW, subH);
-                g.fillStyle = '#141925';
+                g.fillStyle = '#1B2334';
                 g.fillRect(sx + 4, sy + 4, subW - 8, subH - 8);
-                g.fillStyle = '#22D3EE';
+                g.fillStyle = '#38BDF8';
                 g.fillRect(sx + subW - 8, sy + 6, 3, 2);
               }
             }
@@ -778,7 +830,7 @@ export const Stage2DCanvas = forwardRef<StageCanvasHandle, Stage2DCanvasProps>(
               const hangCount = cfg.sound === 'l' ? 6 : 4;
               const hangX = cx + side * (stageW / 2 + 0.68 * ppm);
               const topY = trussY + trussH + 8;
-              g.strokeStyle = '#526077';
+              g.strokeStyle = '#64748B';
               g.lineWidth = 2;
               g.beginPath();
               g.moveTo(hangX, trussY + trussH);
@@ -789,12 +841,12 @@ export const Stage2DCanvas = forwardRef<StageCanvasHandle, Stage2DCanvasProps>(
               const cabH = 0.27 * ppm;
               for (let k = 0; k < hangCount; k++) {
                 const cy = topY + k * (cabH + 2.5);
-                g.fillStyle = '#0C1018';
-                g.strokeStyle = '#2F394D';
+                g.fillStyle = '#141B29';
+                g.strokeStyle = '#3B4863';
                 g.lineWidth = 1;
                 g.fillRect(hangX - cabW / 2, cy, cabW, cabH);
                 g.strokeRect(hangX - cabW / 2, cy, cabW, cabH);
-                g.fillStyle = '#475569';
+                g.fillStyle = '#64748B';
                 g.fillRect(hangX - cabW / 2 + 2, cy + 2, 2, cabH - 4);
                 g.fillRect(hangX + cabW / 2 - 4, cy + 2, 2, cabH - 4);
               }
@@ -803,7 +855,6 @@ export const Stage2DCanvas = forwardRef<StageCanvasHandle, Stage2DCanvasProps>(
         }
       };
 
-      /** Clean, Atmospheric Stylized Crowd Silhouettes strictly below stage deck */
       const drawClean2DCrowd = (
         g: CanvasRenderingContext2D,
         w: number,
@@ -815,7 +866,6 @@ export const Stage2DCanvas = forwardRef<StageCanvasHandle, Stage2DCanvasProps>(
       ) => {
         if (crowdCount <= 0) return;
 
-        // Strictly stays below floorY so the stage deck, subs & DJ booth are 100% unobstructed!
         const bandH = h - floorY;
         if (bandH < 44) return;
 
@@ -831,21 +881,18 @@ export const Stage2DCanvas = forwardRef<StageCanvasHandle, Stage2DCanvasProps>(
           const bodyH = 44 * figScale;
 
           for (let i = 0; i < perRow; i++) {
-            const frac = (i + 0.5 + ((row * 0.37 + Math.sin(i * 3.1) * 0.14))) / perRow;
+            const frac = (i + 0.5 + (row * 0.37 + Math.sin(i * 3.1) * 0.14)) / perRow;
             const px = Math.max(16, Math.min(w - 16, frac * w));
             const hVar = 0.88 + ((i * 37 + row * 19) % 10) * 0.024;
             const bob = Math.sin(timeSec * 2.4 + i * 0.9 + row) * 1.4;
             const topHeadY = rowBaseY - bodyH * hVar - headR * 2.1 + bob;
-            // Safety clamp: never overlap above floorY + 6
             if (topHeadY < floorY + 6) continue;
 
-            // Subtle stage rim highlight on shoulders & head
-            const fillCol = row === 0 ? '#111622' : '#090C14';
+            const fillCol = row === 0 ? '#1C2538' : '#121826';
             g.fillStyle = fillCol;
-            g.strokeStyle = rgba(accent, row === 0 ? 0.24 : 0.14);
+            g.strokeStyle = rgba(accent, row === 0 ? 0.34 : 0.2);
             g.lineWidth = 1;
 
-            // Sculpted shoulders + torso arc
             g.beginPath();
             g.roundRect(
               px - (shoulderW * hVar) / 2,
@@ -857,17 +904,10 @@ export const Stage2DCanvas = forwardRef<StageCanvasHandle, Stage2DCanvasProps>(
             g.fill();
             g.stroke();
 
-            // Head
             g.beginPath();
             g.arc(px, topHeadY + headR, headR * hVar, 0, Math.PI * 2);
             g.fill();
             g.stroke();
-
-            // Occasional subtle warm smartphone screen glow
-            if ((i + row * 5) % 9 === 0) {
-              g.fillStyle = 'rgba(219, 238, 255, 0.78)';
-              g.fillRect(px + shoulderW * 0.34, topHeadY + 2, 4, 6.5);
-            }
           }
         }
       };
@@ -876,7 +916,7 @@ export const Stage2DCanvas = forwardRef<StageCanvasHandle, Stage2DCanvasProps>(
         const cfg = configRef.current;
         const activeTier = tierRef.current;
         const night = activeTier >= 3 ? cfg.night : true;
-        const venue: VenueId = activeTier >= 3 ? cfg.venue : 'hall';
+        const venue: VenueId = cfg.venue;
 
         const soundSpec = SOUND_OPTIONS[cfg.sound];
         const sideWingM = soundSpec.stacksPerSide > 0 ? soundSpec.stacksPerSide * 1.15 + 1.8 : 1.2;
@@ -890,21 +930,18 @@ export const Stage2DCanvas = forwardRef<StageCanvasHandle, Stage2DCanvasProps>(
         const ppm = Math.min((w - padX * 2) / totalWorldW, (floorY - padTop) / totalWorldH);
         const cx = w / 2;
 
-        // 1. Cohesive Architectural Luxury Venue Backdrop
         drawVenueBackdrop(ctx, w, h, floorY, venue, night, cfg.color);
 
-        // Soft grounding contact shadow beneath stage deck
         const stageW = cfg.stW * ppm;
         const contactG = ctx.createRadialGradient(cx, floorY + 2, 10, cx, floorY + 2, stageW * 0.76);
-        contactG.addColorStop(0, 'rgba(0,0,0,0.72)');
-        contactG.addColorStop(0.6, 'rgba(0,0,0,0.28)');
+        contactG.addColorStop(0, 'rgba(0,0,0,0.58)');
+        contactG.addColorStop(0.6, 'rgba(0,0,0,0.22)');
         contactG.addColorStop(1, 'rgba(0,0,0,0)');
         ctx.fillStyle = contactG;
         ctx.beginPath();
         ctx.ellipse(cx, floorY + 2, stageW * 0.78, Math.max(18, 0.9 * ppm), 0, 0, Math.PI * 2);
         ctx.fill();
 
-        // Render Stage Rig into Offscreen Buffer for Real-Time Mirrored Floor Reflection
         const bufW = Math.max(1, Math.floor(w));
         const bufH = Math.max(1, Math.floor(floorY));
         if (stageBuf.width !== bufW || stageBuf.height !== bufH) {
@@ -914,7 +951,6 @@ export const Stage2DCanvas = forwardRef<StageCanvasHandle, Stage2DCanvasProps>(
         sctx.clearRect(0, 0, bufW, bufH);
         drawStageRig(sctx, bufW, bufH, ppm, timeSec);
 
-        // 2. Soft Mirror Reflection on Glossy Studio / Ballroom Floor
         if (venue !== 'outdoor') {
           ctx.save();
           ctx.beginPath();
@@ -922,15 +958,14 @@ export const Stage2DCanvas = forwardRef<StageCanvasHandle, Stage2DCanvasProps>(
           ctx.clip();
           ctx.translate(0, floorY * 2);
           ctx.scale(1, -0.5);
-          ctx.globalAlpha = night ? 0.34 : 0.18;
+          ctx.globalAlpha = night ? 0.32 : 0.18;
           ctx.drawImage(stageBuf, 0, 0);
           ctx.restore();
         }
 
-        // Stamp Main Stage Rig
         ctx.drawImage(stageBuf, 0, 0);
 
-        // 3. Architectural CAD Dimension Callouts (Electric Cyan)
+        // Crisp Frosted Light-Studio Dimension Callout Pill
         const stageTopY = floorY - 0.84 * ppm;
         if (cfg.ledW > 0) {
           const ledW = cfg.ledW * ppm;
@@ -939,8 +974,8 @@ export const Stage2DCanvas = forwardRef<StageCanvasHandle, Stage2DCanvasProps>(
           const ledY = stageTopY - ledH - 0.15 * ppm;
           const arrowY = ledY - 18;
 
-          ctx.strokeStyle = 'rgba(34,211,238,0.82)';
-          ctx.lineWidth = 1.1;
+          ctx.strokeStyle = 'rgba(125, 211, 252, 0.85)';
+          ctx.lineWidth = 1.2;
           ctx.beginPath();
           ctx.moveTo(ledX, arrowY);
           ctx.lineTo(ledX + ledW, arrowY);
@@ -951,33 +986,33 @@ export const Stage2DCanvas = forwardRef<StageCanvasHandle, Stage2DCanvasProps>(
           ctx.stroke();
 
           const label = `${cfg.ledW.toFixed(1)}m × ${cfg.ledH.toFixed(1)}m · P${cfg.pitch}`;
-          ctx.font = '600 11px "JetBrains Mono", monospace';
+          ctx.font = '700 11px "JetBrains Mono", monospace';
           const tw = ctx.measureText(label).width + 18;
-          ctx.fillStyle = 'rgba(7, 15, 24, 0.9)';
-          ctx.strokeStyle = 'rgba(34,211,238,0.65)';
+          ctx.fillStyle = 'rgba(255, 255, 255, 0.92)';
+          ctx.strokeStyle = 'rgba(14, 165, 233, 0.5)';
           ctx.beginPath();
           ctx.roundRect(cx - tw / 2, arrowY - 11, tw, 22, 11);
           ctx.fill();
           ctx.stroke();
-          ctx.fillStyle = '#22D3EE';
+          ctx.fillStyle = '#0369A1';
           ctx.textAlign = 'center';
           ctx.textBaseline = 'middle';
           ctx.fillText(label, cx, arrowY);
         }
 
-        // 4. Clean Non-Obstructive Audience Silhouettes Below Stage Deck
         drawClean2DCrowd(ctx, w, h, floorY, cfg.crowd, cfg.color, timeSec);
       };
 
+      /** Crisp Luxury Light-Mode Architectural CAD Top-Down Floorplan! */
       const drawTopFloorplan = (w: number, h: number) => {
         const cfg = configRef.current;
-        const accent = cfg.color;
 
-        ctx.fillStyle = '#06090F';
+        // Clean Light-Studio Drafting Sheet
+        ctx.fillStyle = '#F7F9FC';
         ctx.fillRect(0, 0, w, h);
 
         const step = 28;
-        ctx.strokeStyle = 'rgba(34,211,238,0.055)';
+        ctx.strokeStyle = 'rgba(15, 23, 42, 0.055)';
         ctx.lineWidth = 1;
         ctx.beginPath();
         for (let x = 0; x <= w; x += step) {
@@ -1004,15 +1039,16 @@ export const Stage2DCanvas = forwardRef<StageCanvasHandle, Stage2DCanvasProps>(
         const stageW = cfg.stW * ppm;
         const stageD = stageDepthM * ppm;
 
+        // 90° Cobalt Acoustic Dispersion Cones
         if (soundSpec.stacksPerSide > 0) {
           const throwR = (cfg.sound === 'l' ? 11.5 : cfg.sound === 'm' ? 8.8 : 6.2) * ppm;
           for (const side of [-1, 1]) {
             const ox = cx + side * (stageW / 2 + 0.85 * ppm);
             const oy = stageTopY + stageD * 0.78;
             const arcGrad = ctx.createRadialGradient(ox, oy, 4, ox, oy, throwR);
-            arcGrad.addColorStop(0, 'rgba(34, 211, 238, 0.22)');
-            arcGrad.addColorStop(0.65, 'rgba(34, 211, 238, 0.06)');
-            arcGrad.addColorStop(1, 'rgba(34, 211, 238, 0)');
+            arcGrad.addColorStop(0, 'rgba(2, 132, 199, 0.22)');
+            arcGrad.addColorStop(0.65, 'rgba(2, 132, 199, 0.06)');
+            arcGrad.addColorStop(1, 'rgba(2, 132, 199, 0)');
             ctx.fillStyle = arcGrad;
             ctx.beginPath();
             ctx.moveTo(ox, oy);
@@ -1022,9 +1058,10 @@ export const Stage2DCanvas = forwardRef<StageCanvasHandle, Stage2DCanvasProps>(
           }
         }
 
-        ctx.fillStyle = '#111724';
-        ctx.strokeStyle = 'rgba(255,255,255,0.4)';
-        ctx.lineWidth = 1.8;
+        // Stage Platform Footprint
+        ctx.fillStyle = '#FFFFFF';
+        ctx.strokeStyle = '#0F172A';
+        ctx.lineWidth = 2;
         ctx.fillRect(cx - stageW / 2, stageTopY, stageW, stageD);
         ctx.strokeRect(cx - stageW / 2, stageTopY, stageW, stageD);
 
@@ -1033,10 +1070,10 @@ export const Stage2DCanvas = forwardRef<StageCanvasHandle, Stage2DCanvasProps>(
           const ledThick = Math.max(8, 0.34 * ppm);
           const lx = cx - ledW / 2;
           const ly = stageTopY + 0.35 * ppm;
-          ctx.fillStyle = rgba(accent, 0.9);
+          ctx.fillStyle = '#E11D48';
           ctx.fillRect(lx, ly, ledW, ledThick);
           const panels = Math.round(cfg.ledW / 0.5);
-          ctx.strokeStyle = '#06090F';
+          ctx.strokeStyle = '#FFFFFF';
           ctx.lineWidth = 1;
           for (let i = 1; i < panels; i++) {
             const tx = lx + (i / panels) * ledW;
@@ -1046,26 +1083,26 @@ export const Stage2DCanvas = forwardRef<StageCanvasHandle, Stage2DCanvasProps>(
             ctx.stroke();
           }
 
-          ctx.font = '600 10px "JetBrains Mono", monospace';
-          ctx.fillStyle = '#22D3EE';
+          ctx.font = '700 10.5px "JetBrains Mono", monospace';
+          ctx.fillStyle = '#0369A1';
           ctx.textAlign = 'center';
-          ctx.fillText(`LED WALL · ${cfg.ledW.toFixed(1)}m × ${cfg.ledH.toFixed(1)}m (${panels} WIDE)`, cx, stageTopY - 12);
+          ctx.fillText(`LED WALL · ${cfg.ledW.toFixed(1)}m × ${cfg.ledH.toFixed(1)}m (${panels} CABINETS)`, cx, stageTopY - 12);
         }
 
         if (cfg.booth !== 'none') {
           const bW = 3.2 * ppm;
           const bD = 1.18 * ppm;
           const by = stageTopY + stageD * 0.44;
-          ctx.fillStyle = '#090D15';
-          ctx.strokeStyle = cfg.booth === 'pro' ? accent : '#64748B';
+          ctx.fillStyle = '#F1F5F9';
+          ctx.strokeStyle = cfg.booth === 'pro' ? '#E11D48' : '#334155';
           ctx.lineWidth = 1.8;
           ctx.fillRect(cx - bW / 2, by, bW, bD);
           ctx.strokeRect(cx - bW / 2, by, bW, bD);
-          ctx.fillStyle = '#CBD5E1';
-          ctx.font = '600 8.5px "JetBrains Mono", monospace';
+          ctx.fillStyle = '#0F172A';
+          ctx.font = '700 8.5px "JetBrains Mono", monospace';
           ctx.textAlign = 'center';
           ctx.textBaseline = 'middle';
-          ctx.fillText(cfg.booth === 'pro' ? 'PRO DJ' : 'DJ', cx, by + bD / 2);
+          ctx.fillText(cfg.booth === 'pro' ? 'PRO DJ' : 'DJ BOOTH', cx, by + bD / 2);
         }
 
         const lightSpec = LIGHTING_OPTIONS[cfg.lights];
@@ -1073,7 +1110,7 @@ export const Stage2DCanvas = forwardRef<StageCanvasHandle, Stage2DCanvasProps>(
           const trussY = stageTopY + stageD * 0.8;
           ctx.save();
           ctx.setLineDash([6, 4]);
-          ctx.strokeStyle = '#94A3B8';
+          ctx.strokeStyle = '#64748B';
           ctx.lineWidth = 1.6;
           ctx.beginPath();
           ctx.moveTo(cx - stageW / 2 - 0.5 * ppm, trussY);
@@ -1092,9 +1129,9 @@ export const Stage2DCanvas = forwardRef<StageCanvasHandle, Stage2DCanvasProps>(
                 side === -1
                   ? cx - stageW / 2 - 0.8 * ppm - (c + 1) * (sw + 3)
                   : cx + stageW / 2 + 0.8 * ppm + c * (sw + 3);
-              ctx.fillStyle = '#121928';
-              ctx.strokeStyle = '#22D3EE';
-              ctx.lineWidth = 1.4;
+              ctx.fillStyle = '#E0F2FE';
+              ctx.strokeStyle = '#0284C7';
+              ctx.lineWidth = 1.5;
               ctx.fillRect(sx, sy, sw, sd);
               ctx.strokeRect(sx, sy, sw, sd);
             }
@@ -1104,8 +1141,10 @@ export const Stage2DCanvas = forwardRef<StageCanvasHandle, Stage2DCanvasProps>(
         const crowdTop = stageTopY + stageD + 1.4 * ppm;
         const crowdW = Math.min(w - padX * 2, (cfg.stW + 4) * ppm);
         const crowdH = Math.max(48, h - crowdTop - padY * 0.85);
-        ctx.strokeStyle = 'rgba(255,255,255,0.12)';
-        ctx.setLineDash([4, 4]);
+        ctx.fillStyle = 'rgba(255,255,255,0.7)';
+        ctx.strokeStyle = '#CBD5E1';
+        ctx.setLineDash([5, 4]);
+        ctx.fillRect(cx - crowdW / 2, crowdTop, crowdW, crowdH);
         ctx.strokeRect(cx - crowdW / 2, crowdTop, crowdW, crowdH);
         ctx.setLineDash([]);
 
@@ -1117,27 +1156,28 @@ export const Stage2DCanvas = forwardRef<StageCanvasHandle, Stage2DCanvasProps>(
             const dx = cx - crowdW / 2 + 12 + (c / Math.max(1, cols - 1)) * (crowdW - 24);
             const dy = crowdTop + 14 + r * 14;
             if (dy < crowdTop + crowdH - 12) {
-              ctx.fillStyle = 'rgba(226,232,240,0.58)';
+              ctx.fillStyle = '#475569';
               ctx.beginPath();
-              ctx.arc(dx, dy, 3.1, 0, Math.PI * 2);
+              ctx.arc(dx, dy, 3.0, 0, Math.PI * 2);
               ctx.fill();
             }
           }
         }
 
-        const fohW = 116;
+        const fohW = 128;
         const fohY = crowdTop + crowdH + 10;
-        ctx.fillStyle = '#0D1622';
-        ctx.strokeStyle = 'rgba(34,211,238,0.45)';
+        ctx.fillStyle = '#FFFFFF';
+        ctx.strokeStyle = '#0284C7';
+        ctx.lineWidth = 1.4;
         ctx.beginPath();
-        ctx.roundRect(cx - fohW / 2, fohY, fohW, 20, 6);
+        ctx.roundRect(cx - fohW / 2, fohY, fohW, 22, 6);
         ctx.fill();
         ctx.stroke();
-        ctx.font = '600 9.5px "JetBrains Mono", monospace';
-        ctx.fillStyle = '#22D3EE';
+        ctx.font = '700 9.5px "JetBrains Mono", monospace';
+        ctx.fillStyle = '#0369A1';
         ctx.textAlign = 'center';
         ctx.textBaseline = 'middle';
-        ctx.fillText(`FOH · ${cfg.crowd} GUESTS`, cx, fohY + 10);
+        ctx.fillText(`FOH · ${cfg.crowd} GUESTS`, cx, fohY + 11);
       };
 
       const renderFrame = (ts: number) => {

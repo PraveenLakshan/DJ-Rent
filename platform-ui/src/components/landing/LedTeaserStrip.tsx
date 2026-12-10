@@ -10,7 +10,7 @@ interface LedTeaserStripProps {
 
 const SAMPLE_PROMPTS = [
   { text: 'Nimal & Kamani', color: '#E5B96F' },
-  { text: 'Annual Gala 2027', color: '#22D3EE' },
+  { text: 'Annual Gala 2027', color: '#38BDF8' },
   { text: 'COLOMBO NIGHTS', color: '#FF3D57' },
 ];
 
@@ -21,17 +21,17 @@ export const LedTeaserStrip: React.FC<LedTeaserStripProps> = ({ lang, onLaunchWi
   const bars = [38, 65, 82, 48, 92, 60, 74, 88, 52, 95, 70, 56, 86, 62, 78, 44, 68, 84, 50, 72, 90, 58, 76, 42];
 
   return (
-    <section className="relative border-b border-white/[0.06] bg-[#090C12] py-14 sm:py-20">
+    <section className="relative border-b border-slate-200/80 bg-[#FFFFFF] py-14 sm:py-20">
       <div className="mx-auto max-w-[1320px] px-4 sm:px-6">
-        <div className="grid grid-cols-1 items-center gap-8 rounded-3xl border border-white/[0.08] bg-[#11151E] p-6 sm:p-8 lg:grid-cols-[1fr_1.2fr] lg:gap-12 lg:p-10">
-          {/* Left Controls */}
+        <div className="grid grid-cols-1 items-center gap-8 rounded-3xl border border-slate-200/90 bg-gradient-to-br from-[#F9FAFC] to-[#F1F4F9] p-6 shadow-luxury-card sm:p-8 lg:grid-cols-[1fr_1.2fr] lg:gap-12 lg:p-10">
+          {/* Left Light Studio Controls */}
           <div>
-            <div className="mb-3 inline-flex items-center gap-1.5 rounded-full border border-[#22D3EE]/30 bg-[#22D3EE]/10 px-3 py-1 text-[11px] font-semibold uppercase tracking-[0.16em] text-[#22D3EE]">
+            <div className="mb-3 inline-flex items-center gap-1.5 rounded-full border border-sky-200 bg-sky-50 px-3 py-1 text-[11px] font-bold uppercase tracking-[0.16em] text-sky-700">
               <MonitorPlay className="h-3.5 w-3.5" />
               <span>{t(UI_COPY.teaser.badge, lang)}</span>
             </div>
 
-            <h2 className="font-display text-2xl font-extrabold leading-tight tracking-tight text-white sm:text-3xl">
+            <h2 className="font-display text-2xl font-extrabold leading-tight tracking-tight text-[#0B101D] sm:text-3xl">
               {t(UI_COPY.teaser.headline, lang)}
             </h2>
 
@@ -42,7 +42,7 @@ export const LedTeaserStrip: React.FC<LedTeaserStripProps> = ({ lang, onLaunchWi
                 value={ledText}
                 onChange={(e) => setLedText(e.target.value)}
                 placeholder={t(UI_COPY.teaser.placeholder, lang)}
-                className="w-full rounded-2xl border border-white/[0.12] bg-[#07090D] px-4 py-3.5 text-base font-medium text-white placeholder-slate-500 outline-none transition focus:border-[#FF3D57] focus:ring-2 focus:ring-[#FF3D57]/25"
+                className="w-full rounded-2xl border border-slate-200 bg-white px-4 py-3.5 text-base font-semibold text-[#0B101D] placeholder-slate-400 shadow-sm outline-none transition focus:border-[#E11D48] focus:ring-4 focus:ring-[#E11D48]/10"
               />
 
               {/* Sample Quick Presets */}
@@ -55,10 +55,10 @@ export const LedTeaserStrip: React.FC<LedTeaserStripProps> = ({ lang, onLaunchWi
                       setLedText(item.text);
                       setAccentColor(item.color);
                     }}
-                    className="flex items-center gap-1.5 rounded-full border border-white/[0.08] bg-[#0B0E15] px-3 py-1 text-xs font-medium text-slate-300 transition hover:border-white/25 hover:text-white"
+                    className="flex items-center gap-1.5 rounded-full border border-slate-200 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 shadow-sm transition hover:border-slate-300 hover:text-[#0B101D]"
                   >
                     <span
-                      className="h-2 w-2 rounded-full"
+                      className="h-2.5 w-2.5 rounded-full ring-2 ring-slate-100"
                       style={{ backgroundColor: item.color }}
                     />
                     {item.text}
@@ -70,7 +70,7 @@ export const LedTeaserStrip: React.FC<LedTeaserStripProps> = ({ lang, onLaunchWi
             <button
               type="button"
               onClick={() => onLaunchWithLedText(ledText.trim() || 'LIVE STAGE', accentColor)}
-              className="mt-6 inline-flex w-full items-center justify-center gap-2 rounded-2xl bg-[#FF3D57] px-6 py-3.5 text-sm font-bold text-white shadow-crimson-glow transition hover:bg-[#ff5168] sm:w-auto"
+              className="cta-crimson mt-6 inline-flex w-full items-center justify-center gap-2 rounded-2xl px-6 py-3.5 text-sm font-bold text-white sm:w-auto"
             >
               <Sparkles className="h-4 w-4" />
               <span>{t(UI_COPY.teaser.openBtn, lang)}</span>
@@ -78,26 +78,24 @@ export const LedTeaserStrip: React.FC<LedTeaserStripProps> = ({ lang, onLaunchWi
             </button>
           </div>
 
-          {/* Right Live Glowing 10m LED Stage Card */}
-          <div className="relative overflow-hidden rounded-2xl border border-white/[0.1] bg-[#06080C] p-4 sm:p-6">
-            {/* Ambient Stage Glow */}
+          {/* Right Framed Cinema LED Stage Theater Card */}
+          <div className="relative overflow-hidden rounded-2xl border border-slate-300/80 bg-[#0D1322] p-4 shadow-2xl sm:p-6">
             <div
-              className="pointer-events-none absolute -top-12 left-1/2 h-48 w-[85%] -translate-x-1/2 rounded-full opacity-35 blur-3xl transition-colors duration-500"
+              className="pointer-events-none absolute -top-12 left-1/2 h-48 w-[85%] -translate-x-1/2 rounded-full opacity-40 blur-3xl transition-colors duration-500"
               style={{ backgroundColor: accentColor }}
             />
 
             {/* Top Telemetry Bar */}
             <div className="relative mb-3 flex items-center justify-between text-[11px]">
-              <span className="tabular-nums-mono rounded-full border border-[#22D3EE]/30 bg-[#22D3EE]/10 px-2.5 py-0.5 font-semibold text-[#22D3EE]">
+              <span className="tabular-nums-mono rounded-full border border-sky-400/35 bg-sky-400/15 px-2.5 py-0.5 font-semibold text-sky-300">
                 10.0m × 4.0m · P2.9
               </span>
-              <span className="tabular-nums-mono text-slate-400">3448 × 1379 px · 160 Panels</span>
+              <span className="tabular-nums-mono text-slate-300">3448 × 1379 px · 160 Panels</span>
             </div>
 
             {/* Truss & LED Screen */}
-            <div className="relative mx-auto overflow-hidden rounded-xl border-2 border-[#1E2534] bg-[#040609] shadow-2xl">
-              {/* Overhead Truss Strip */}
-              <div className="flex h-3 items-center justify-around border-b border-white/10 bg-[#151A25] px-4">
+            <div className="relative mx-auto overflow-hidden rounded-xl border-2 border-[#273147] bg-[#070B14] shadow-2xl">
+              <div className="flex h-3.5 items-center justify-around border-b border-white/10 bg-[#182032] px-4">
                 {[0, 1, 2, 3, 4, 5].map((i) => (
                   <span
                     key={i}
@@ -110,10 +108,8 @@ export const LedTeaserStrip: React.FC<LedTeaserStripProps> = ({ lang, onLaunchWi
                 ))}
               </div>
 
-              {/* LED Wall Surface */}
               <div className="relative flex h-44 items-center justify-center overflow-hidden px-4 sm:h-52">
-                {/* Equalizer Background Bars */}
-                <div className="absolute inset-x-3 bottom-0 flex h-32 items-end justify-between gap-1 opacity-45">
+                <div className="absolute inset-x-3 bottom-0 flex h-32 items-end justify-between gap-1 opacity-55">
                   {bars.map((h, i) => (
                     <div
                       key={i}
@@ -128,17 +124,15 @@ export const LedTeaserStrip: React.FC<LedTeaserStripProps> = ({ lang, onLaunchWi
                   ))}
                 </div>
 
-                {/* Fine Pixel Cabinet Grid Overlay */}
                 <div
-                  className="pointer-events-none absolute inset-0 opacity-35"
+                  className="pointer-events-none absolute inset-0 opacity-30"
                   style={{
                     backgroundImage:
-                      'linear-gradient(rgba(0,0,0,0.65) 1px, transparent 1px), linear-gradient(90deg, rgba(0,0,0,0.65) 1px, transparent 1px)',
+                      'linear-gradient(rgba(0,0,0,0.6) 1px, transparent 1px), linear-gradient(90deg, rgba(0,0,0,0.6) 1px, transparent 1px)',
                     backgroundSize: '18px 18px',
                   }}
                 />
 
-                {/* Live Typed Event Text */}
                 <div className="relative z-10 text-center">
                   <p
                     className="break-words font-display text-2xl font-extrabold tracking-tight text-white sm:text-4xl"
@@ -151,16 +145,15 @@ export const LedTeaserStrip: React.FC<LedTeaserStripProps> = ({ lang, onLaunchWi
                 </div>
               </div>
 
-              {/* Stage Deck + Mini DJ Booth Silhouette */}
-              <div className="relative h-9 border-t border-white/10 bg-[#0D1119]">
+              <div className="relative h-9 border-t border-white/10 bg-[#121828]">
                 <div
-                  className="mx-auto -mt-3.5 h-6 w-28 rounded-t-md border border-white/15 bg-[#121722] shadow-lg"
+                  className="mx-auto -mt-3.5 h-6 w-28 rounded-t-md border border-white/20 bg-[#192136] shadow-lg"
                   style={{
                     boxShadow: `0 -2px 16px -4px ${accentColor}`,
                   }}
                 >
                   <div
-                    className="mx-2 mt-1.5 h-2.5 rounded-sm opacity-80"
+                    className="mx-2 mt-1.5 h-2.5 rounded-sm opacity-85"
                     style={{ backgroundColor: accentColor }}
                   />
                 </div>

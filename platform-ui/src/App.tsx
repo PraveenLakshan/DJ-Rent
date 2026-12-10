@@ -46,7 +46,6 @@ export const App: React.FC = () => {
     toastTimerRef.current = window.setTimeout(() => setToastMsg(null), 2400);
   }, []);
 
-  // Hydrate state if opened from a shareable #studio?... link
   useEffect(() => {
     const parsed = decodeConfigFromHash(window.location.hash);
     if (parsed.lang) setLang(parsed.lang);
@@ -59,7 +58,6 @@ export const App: React.FC = () => {
     }
   }, []);
 
-  // Persist language choice
   useEffect(() => {
     document.documentElement.lang = lang;
     try {
@@ -94,7 +92,6 @@ export const App: React.FC = () => {
     }
   };
 
-  // Seamless Landing -> Stage Studio pre-populated transitions
   const handleQuickLaunch = (presetId: EventPresetId, guests: number) => {
     const base = EVENT_PRESETS[presetId];
     setConfig({
@@ -148,7 +145,7 @@ export const App: React.FC = () => {
   const shareUrl = useMemo(() => encodeConfigToHash(config, tier, lang), [config, tier, lang]);
 
   return (
-    <div className="min-h-screen bg-[#07090D] text-[#EEF2F9]">
+    <div className="min-h-screen bg-[#F7F8FB] text-[#0B101D]">
       <Navbar
         lang={lang}
         onLangChange={setLang}
@@ -157,10 +154,10 @@ export const App: React.FC = () => {
           setTier(nextTier);
           showToast(
             nextTier === 1
-              ? 'Previewing Tier 1: 2D Blueprint'
+              ? 'Previewing Tier 1: 2D Architectural Studio'
               : nextTier === 2
-                ? 'Previewing Tier 2: Real-Time 3D'
-                : 'Previewing Tier 3: Pro 3D (Venues, Day/Night & DMX FX)',
+                ? 'Previewing Tier 2: Real-Time 3D Studio'
+                : 'Previewing Tier 3: Pro 3D (Indoor/Outdoor Venues, Day/Night & Live Sound)',
           );
         }}
         activeView={activeView}
@@ -205,14 +202,13 @@ export const App: React.FC = () => {
         onExportPdf={() => pdfExporterRef.current?.()}
       />
 
-      {/* Toast Notification */}
+      {/* Crisp Light-Studio Floating Toast */}
       {toastMsg && (
-        <div className="glass-studio fixed bottom-20 left-1/2 z-[80] -translate-x-1/2 rounded-full border border-[#FF3D57]/50 px-5 py-2.5 text-xs font-semibold text-white shadow-crimson-glow lg:bottom-8">
+        <div className="glass-studio fixed bottom-20 left-1/2 z-[80] -translate-x-1/2 rounded-full px-5 py-2.5 text-xs font-bold text-[#0B101D] lg:bottom-8">
+          <span className="mr-2 inline-block h-2 w-2 rounded-full bg-[#E11D48]" />
           {toastMsg}
         </div>
       )}
     </div>
   );
 };
-
-export default App;
