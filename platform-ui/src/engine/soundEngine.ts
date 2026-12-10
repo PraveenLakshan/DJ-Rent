@@ -69,16 +69,94 @@ class StageSoundEngine {
   private stepIdx = 0;
   private stepTimer: number | null = null;
   private noiseBuffer: AudioBuffer | null = null;
+  private mobileSessionUnlocked = false;
+  private unlockAudioEl: HTMLAudioElement | null = null;
+
+  /**
+   * Unlocks iOS/mobile playback audio session so Web Audio plays reliably
+   * even on mobile Safari when the hardware silent switch is enabled.
+   */
+  private unlockMobileAudioSession() {
+    if (typeof window === 'undefined') return;
+    try {
+      const nav = navigator as unknown as { audioSession?: { type: string } };
+      if (nav.audioSession && nav.audioSession.type !== 'playback') {
+        nav.audioSession.type = 'playback';
+      }
+    } catch {
+      // Ignore unsupported audioSession API
+    }
+
+    if (this.mobileSessionUnlocked) return;
+    try {
+      // 44-byte minimal silent WAV (1 sample, 8kHz mono PCM)
+      const silentWav =
+        'data:audio/wav;base64,UklGRigAAABXQVZFZm10IBIAAAABAAEARKwAAIhYAQACABAAAABkYXRhAgAAAAEA';
+      if (!this.unlockAudioEl) {
+        const audio = document.createElement('audio');
+        audio.setAttribute('playsinline', '');
+        audio.setAttribute('webkit-playsinline', '');
+        audio.preload = 'auto';
+        audio.volume = 0.01;
+        audio.src = silentWav;
+        this.unlockAudioEl = audio;
+      }
+      const p = this.unlockAudioEl.play();
+      if (p && typeof p.then === 'function') {
+        p.then(() => {
+          this.mobileSessionUnlocked = true;
+        }).catch(() => {
+          // Non-fatal: Web Audio may still work directly
+        });
+      } else {
+        this.mobileSessionUnlocked = true;
+      }
+    } catch {
+      // Ignore HTMLAudio fallback errors
+    }
+  }
+
+  private primeContextBuffer(ctx: AudioContext) {
+    try {
+      const silentBuf = ctx.createBuffer(1, 1, ctx.sampleRate);
+      const src = ctx.createBufferSource();
+      src.buffer = silentBuf;
+      src.connect(ctx.destination);
+      src.start(0);
+    } catch {
+      // Ignore priming errors
+    }
+  }
 
   private async ensureReadyContext(): Promise<AudioContext | null> {
     if (typeof window === 'undefined') return null;
+
+    this.unlockMobileAudioSession();
+
+    if (this.ctx && this.ctx.state === 'closed') {
+      this.ctx = null;
+      this.lowShelf = null;
+      this.highShelf = null;
+      this.reverbGain = null;
+      this.masterGain = null;
+      this.analyser = null;
+      this.noiseBuffer = null;
+    }
+
+    let resumePromise: Promise<void> | null = null;
+
     if (!this.ctx) {
       const AudioCtx =
         window.AudioContext ||
         (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
       if (!AudioCtx) return null;
+
       const ctx = new AudioCtx();
-      this.ctx = ctx;
+      // Trigger resume & silent buffer synchronously inside the user gesture before heavy work
+      if (ctx.state !== 'running') {
+        resumePromise = ctx.resume().catch(() => {});
+      }
+      this.primeContextBuffer(ctx);
 
       const lowShelf = ctx.createBiquadFilter();
       lowShelf.type = 'lowshelf';
@@ -104,20 +182,25 @@ class StageSoundEngine {
       analyser.smoothingTimeConstant = 0.74;
       this.freqData = new Uint8Array(new ArrayBuffer(analyser.frequencyBinCount));
 
-      // Procedural Concert Hall Reverb Impulse
-      const convolver = ctx.createConvolver();
-      convolver.buffer = this.createHallImpulse(ctx, 1.35, 2.5);
-      const reverbGain = ctx.createGain();
-      reverbGain.gain.value = 0.22;
-
       lowShelf.connect(highShelf);
       highShelf.connect(compressor);
-      highShelf.connect(convolver);
-      convolver.connect(reverbGain);
-      reverbGain.connect(compressor);
       compressor.connect(masterGain);
       masterGain.connect(analyser);
       analyser.connect(ctx.destination);
+
+      // Procedural Concert Hall Reverb Impulse (non-fatal if mobile device rejects Convolver)
+      let reverbGain: GainNode | null = null;
+      try {
+        const convolver = ctx.createConvolver();
+        convolver.buffer = this.createHallImpulse(ctx, 1.35, 2.5);
+        reverbGain = ctx.createGain();
+        reverbGain.gain.value = 0.22;
+        highShelf.connect(convolver);
+        convolver.connect(reverbGain);
+        reverbGain.connect(compressor);
+      } catch {
+        reverbGain = null;
+      }
 
       this.lowShelf = lowShelf;
       this.highShelf = highShelf;
@@ -125,10 +208,18 @@ class StageSoundEngine {
       this.masterGain = masterGain;
       this.analyser = analyser;
       this.noiseBuffer = this.createNoiseBuffer(ctx, 2.2);
+      this.ctx = ctx;
       this.applyRigProfile(this.soundRig);
+    } else if (this.ctx.state !== 'running') {
+      resumePromise = this.ctx.resume().catch(() => {});
+      this.primeContextBuffer(this.ctx);
     }
 
-    if (this.ctx.state === 'suspended') {
+    if (resumePromise) {
+      await resumePromise;
+    }
+
+    if (this.ctx && this.ctx.state !== 'running') {
       try {
         await this.ctx.resume();
       } catch {
@@ -162,32 +253,34 @@ class StageSoundEngine {
 
   public applyRigProfile(rig: SoundId) {
     this.soundRig = rig;
-    if (!this.ctx || !this.lowShelf || !this.highShelf || !this.reverbGain) return;
+    if (!this.ctx || !this.lowShelf || !this.highShelf) return;
     const now = this.ctx.currentTime;
     if (rig === 'none') {
       // Still clearly audible in audition mode, just dry monitor level
       this.lowShelf.gain.setValueAtTime(-3, now);
       this.highShelf.gain.setValueAtTime(-2, now);
-      this.reverbGain.gain.setValueAtTime(0.06, now);
+      this.reverbGain?.gain.setValueAtTime(0.06, now);
     } else if (rig === 's') {
       this.lowShelf.gain.setValueAtTime(0, now);
       this.highShelf.gain.setValueAtTime(2.0, now);
-      this.reverbGain.gain.setValueAtTime(0.14, now);
+      this.reverbGain?.gain.setValueAtTime(0.14, now);
     } else if (rig === 'm') {
       this.lowShelf.gain.setValueAtTime(3.8, now);
       this.highShelf.gain.setValueAtTime(2.5, now);
-      this.reverbGain.gain.setValueAtTime(0.24, now);
+      this.reverbGain?.gain.setValueAtTime(0.24, now);
     } else {
       this.lowShelf.gain.setValueAtTime(7.2, now);
       this.highShelf.gain.setValueAtTime(3.6, now);
-      this.reverbGain.gain.setValueAtTime(0.36, now);
+      this.reverbGain?.gain.setValueAtTime(0.36, now);
     }
   }
 
   public setVolume(v: number) {
     this.volume = Math.max(0, Math.min(1, v));
     if (this.ctx && this.masterGain) {
-      this.masterGain.gain.setValueAtTime(this.volume, this.ctx.currentTime);
+      const now = this.ctx.currentTime;
+      this.masterGain.gain.cancelScheduledValues(now);
+      this.masterGain.gain.setValueAtTime(this.volume, now);
     }
   }
 
@@ -205,13 +298,18 @@ class StageSoundEngine {
   public async start(track?: SoundTrackId): Promise<boolean> {
     if (track) this.track = track;
     const ctx = await this.ensureReadyContext();
-    if (!ctx) return false;
+    if (!ctx || ctx.state !== 'running') {
+      this.stop();
+      return false;
+    }
     if (this.masterGain) {
-      this.masterGain.gain.setValueAtTime(this.volume, ctx.currentTime);
+      const now = ctx.currentTime;
+      this.masterGain.gain.cancelScheduledValues(now);
+      this.masterGain.gain.setValueAtTime(this.volume, now);
     }
     this.playing = true;
     this.restartScheduler();
-    return ctx.state === 'running';
+    return true;
   }
 
   public stop() {
@@ -241,7 +339,13 @@ class StageSoundEngine {
   private triggerStep(step: number) {
     const ctx = this.ctx;
     const dest = this.lowShelf;
-    if (!ctx || !dest || ctx.state !== 'running') return;
+    if (!ctx || !dest) return;
+    if (ctx.state !== 'running') {
+      if (this.playing && ctx.state !== 'closed') {
+        ctx.resume().catch(() => {});
+      }
+      return;
+    }
     const now = ctx.currentTime + 0.015;
 
     if (this.track === 'wedding') {

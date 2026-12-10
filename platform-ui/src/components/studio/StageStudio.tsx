@@ -209,6 +209,9 @@ export const StageStudio: React.FC<StageStudioProps> = ({
   const [audioPlaying, setAudioPlaying] = useState(false);
   const [audioTrack, setAudioTrack] = useState<SoundTrackId>('baila');
   const [audioVolume, setAudioVolume] = useState(0.85);
+  const [isDesktop, setIsDesktop] = useState<boolean>(() =>
+    typeof window !== 'undefined' ? window.matchMedia('(min-width: 1024px)').matches : true,
+  );
   const [mobileCamBarOpen, setMobileCamBarOpen] = useState(false);
   const [desktopBreakdownOpen, setDesktopBreakdownOpen] = useState(false);
   const [mobileBreakdownOpen, setMobileBreakdownOpen] = useState(false);
@@ -243,6 +246,15 @@ export const StageStudio: React.FC<StageStudioProps> = ({
   }, [config.sound]);
 
   useEffect(() => {
+    if (typeof window === 'undefined') return;
+    const mq = window.matchMedia('(min-width: 1024px)');
+    const sync = () => setIsDesktop(mq.matches);
+    sync();
+    mq.addEventListener('change', sync);
+    return () => mq.removeEventListener('change', sync);
+  }, []);
+
+  useEffect(() => {
     return () => {
       stageSoundEngine.stop();
     };
@@ -267,6 +279,25 @@ export const StageStudio: React.FC<StageStudioProps> = ({
     [lang, onTierChange, onToast],
   );
 
+  const startAudioWithProfile = async (trackToPlay: SoundTrackId, showPlayingToast = true) => {
+    const effectiveVolume = audioVolume > 0 ? audioVolume : 0.85;
+    if (audioVolume <= 0) {
+      setAudioVolume(effectiveVolume);
+    }
+    stageSoundEngine.setVolume(effectiveVolume);
+    stageSoundEngine.applyRigProfile(config.sound);
+    const ok = await stageSoundEngine.start(trackToPlay);
+    setAudioPlaying(ok);
+    if (ok) {
+      if (showPlayingToast) {
+        onToast(lang === 'si' ? 'ලයිව් සවුන්ඩ් සක්‍රීයයි' : 'Live Concert Audio Playing');
+      }
+    } else {
+      onToast(lang === 'si' ? 'ශබ්දය සක්‍රීය කිරීමට නැවත Play ඔබන්න' : 'Tap Play again to enable audio');
+    }
+    return ok;
+  };
+
   const handleToggleAudio = async () => {
     if (tier < 3) {
       notifyLockedTier(
@@ -281,13 +312,7 @@ export const StageStudio: React.FC<StageStudioProps> = ({
       stageSoundEngine.stop();
       setAudioPlaying(false);
     } else {
-      stageSoundEngine.setVolume(audioVolume);
-      stageSoundEngine.applyRigProfile(config.sound);
-      const ok = await stageSoundEngine.start(audioTrack);
-      setAudioPlaying(ok);
-      if (ok) {
-        onToast(lang === 'si' ? 'ලයිව් සවුන්ඩ් සක්‍රීයයි' : 'Live Concert Audio Playing');
-      }
+      await startAudioWithProfile(audioTrack, true);
     }
   };
 
@@ -295,10 +320,7 @@ export const StageStudio: React.FC<StageStudioProps> = ({
     setAudioTrack(tr);
     stageSoundEngine.setTrack(tr);
     if (tier >= 3) {
-      stageSoundEngine.setVolume(audioVolume);
-      stageSoundEngine.applyRigProfile(config.sound);
-      const ok = await stageSoundEngine.start(tr);
-      setAudioPlaying(ok);
+      await startAudioWithProfile(tr, false);
     }
   };
 
@@ -307,7 +329,11 @@ export const StageStudio: React.FC<StageStudioProps> = ({
       notifyLockedTier(3);
       return;
     }
-    stageSoundEngine.setVolume(audioVolume);
+    const effectiveVolume = audioVolume > 0 ? audioVolume : 0.85;
+    if (audioVolume <= 0) {
+      setAudioVolume(effectiveVolume);
+    }
+    stageSoundEngine.setVolume(effectiveVolume);
     await stageSoundEngine.triggerSfx(fx);
     stage3DRef.current?.triggerFxBurst(fx);
   };
@@ -958,13 +984,13 @@ export const StageStudio: React.FC<StageStudioProps> = ({
               )}
             </button>
 
-            {telemetryOpen && <div className="mt-2 flex justify-end">{renderTelemetryPopover()}</div>}
+            {isDesktop && telemetryOpen && <div className="mt-2 flex justify-end">{renderTelemetryPopover()}</div>}
           </div>
 
           {/* DESKTOP BOTTOM-CENTER UNIFIED PEARL-GLASS DOCK */}
           <div className="absolute bottom-5 left-1/2 z-20 hidden -translate-x-1/2 flex-col items-center gap-2.5 lg:flex">
-            {mediaPopoverOpen && renderMediaPopover()}
-            {soundPopoverOpen && tier >= 3 && (
+            {isDesktop && mediaPopoverOpen && renderMediaPopover()}
+            {isDesktop && soundPopoverOpen && tier >= 3 && (
               <SoundFxPopover
                 lang={lang}
                 soundRig={config.sound}
@@ -1153,19 +1179,47 @@ export const StageStudio: React.FC<StageStudioProps> = ({
 
             <button
               type="button"
+              onClick={() => void handleToggleAudio()}
+              className={`flex shrink-0 touch-manipulation items-center gap-1.5 rounded-full border px-3 py-1.5 text-[11px] font-bold active:scale-95 ${
+                audioPlaying
+                  ? 'border-emerald-300 bg-emerald-50 text-emerald-800'
+                  : tier < 3
+                    ? 'border-slate-200 bg-slate-50 text-slate-400'
+                    : 'border-rose-200 bg-rose-50/70 text-[#0B101D]'
+              }`}
+            >
+              {tier < 3 ? (
+                <Lock className="h-3 w-3" />
+              ) : audioPlaying ? (
+                <span className="relative flex h-2 w-2 items-center justify-center">
+                  <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-500 opacity-75" />
+                  <span className="relative inline-flex h-2 w-2 rounded-full bg-emerald-500" />
+                </span>
+              ) : (
+                <Volume2 className="h-3 w-3 text-[#E11D48]" />
+              )}
+              <span>{audioPlaying ? 'Sound On' : 'Play Sound'}</span>
+            </button>
+
+            <button
+              type="button"
               onClick={() => {
                 if (tier < 3) {
                   notifyLockedTier(3);
                   return;
                 }
-                setSoundPopoverOpen((v) => !v);
+                const nextOpen = !soundPopoverOpen;
+                setSoundPopoverOpen(nextOpen);
                 setMediaPopoverOpen(false);
                 setTelemetryOpen(false);
                 setMobileCamBarOpen(false);
+                if (nextOpen && !audioPlaying) {
+                  void startAudioWithProfile(audioTrack, false);
+                }
               }}
-              className={`flex shrink-0 items-center gap-1.5 rounded-full border px-3 py-1.5 text-[11px] font-bold ${
-                soundPopoverOpen || audioPlaying
-                  ? 'border-emerald-300 bg-emerald-50 text-emerald-800'
+              className={`flex shrink-0 touch-manipulation items-center gap-1.5 rounded-full border px-3 py-1.5 text-[11px] font-bold active:scale-95 ${
+                soundPopoverOpen
+                  ? 'border-slate-900 bg-[#0B101D] text-white'
                   : tier < 3
                     ? 'border-slate-200 bg-slate-50 text-slate-400'
                     : 'border-slate-200 bg-slate-50 text-slate-700'
@@ -1173,12 +1227,10 @@ export const StageStudio: React.FC<StageStudioProps> = ({
             >
               {tier < 3 ? (
                 <Lock className="h-3 w-3" />
-              ) : audioPlaying ? (
-                <span className="h-2 w-2 animate-pulse rounded-full bg-emerald-500" />
               ) : (
-                <Music2 className="h-3 w-3 text-[#E11D48]" />
+                <Music2 className={`h-3 w-3 ${soundPopoverOpen ? 'text-rose-400' : 'text-[#E11D48]'}`} />
               )}
-              <span>{audioPlaying ? 'Sound On' : 'Sound FX'}</span>
+              <span>Sound FX</span>
             </button>
 
             <button
@@ -1256,8 +1308,8 @@ export const StageStudio: React.FC<StageStudioProps> = ({
             </div>
           )}
 
-          {soundPopoverOpen && tier >= 3 && (
-            <div className="flex justify-center border-t border-slate-200 bg-slate-50 p-3">
+          {!isDesktop && soundPopoverOpen && tier >= 3 && (
+            <div className="flex max-h-[calc(100dvh-42vh-9.5rem)] items-start justify-center overflow-y-auto overscroll-contain border-t border-slate-200 bg-slate-50 p-3 pb-5">
               <SoundFxPopover
                 lang={lang}
                 soundRig={config.sound}
@@ -1276,14 +1328,14 @@ export const StageStudio: React.FC<StageStudioProps> = ({
             </div>
           )}
 
-          {mediaPopoverOpen && (
-            <div className="flex justify-center border-t border-slate-200 bg-slate-50 p-3">
+          {!isDesktop && mediaPopoverOpen && (
+            <div className="flex max-h-[calc(100dvh-42vh-9.5rem)] items-start justify-center overflow-y-auto overscroll-contain border-t border-slate-200 bg-slate-50 p-3 pb-5">
               {renderMediaPopover()}
             </div>
           )}
 
-          {telemetryOpen && (
-            <div className="flex justify-center border-t border-slate-200 bg-slate-50 p-3">
+          {!isDesktop && telemetryOpen && (
+            <div className="flex max-h-[calc(100dvh-42vh-9.5rem)] items-start justify-center overflow-y-auto overscroll-contain border-t border-slate-200 bg-slate-50 p-3 pb-5">
               {renderTelemetryPopover()}
             </div>
           )}

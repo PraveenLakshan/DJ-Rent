@@ -119,7 +119,7 @@ export const SoundFxPopover: React.FC<SoundFxPopoverProps> = ({
         <button
           type="button"
           onClick={onTogglePlay}
-          className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl transition ${
+          className={`flex h-10 w-10 shrink-0 touch-manipulation items-center justify-center rounded-xl transition active:scale-95 ${
             playing
               ? 'cta-crimson text-white'
               : 'bg-[#0B101D] text-white shadow-md hover:bg-slate-800'
@@ -137,7 +137,13 @@ export const SoundFxPopover: React.FC<SoundFxPopoverProps> = ({
               ) : (
                 <Volume2 className="h-3.5 w-3.5 text-[#E11D48]" />
               )}
-              <span>{playing ? 'Audio-Reactive 3D Live' : 'Tap Play to Audition'}</span>
+              <span>
+                {playing
+                  ? volume === 0
+                    ? 'Muted (0%)'
+                    : 'Audio-Reactive 3D Live'
+                  : 'Tap Play to Audition'}
+              </span>
             </span>
             <span className="tabular-nums-mono text-[10px] font-semibold text-slate-500">
               {Math.round(volume * 100)}%
@@ -150,7 +156,8 @@ export const SoundFxPopover: React.FC<SoundFxPopoverProps> = ({
             step={0.05}
             value={volume}
             onChange={(e) => onVolumeChange(Number(e.target.value))}
-            className="studio-slider"
+            onInput={(e) => onVolumeChange(Number((e.target as HTMLInputElement).value))}
+            className="studio-slider touch-manipulation"
             style={{ '--slider-pct': `${volume * 100}%` } as React.CSSProperties}
           />
         </div>
@@ -183,7 +190,7 @@ export const SoundFxPopover: React.FC<SoundFxPopoverProps> = ({
                 key={tr.id}
                 type="button"
                 onClick={() => onSelectTrack(tr.id)}
-                className={`rounded-xl px-2.5 py-2 text-left transition ${
+                className={`touch-manipulation rounded-xl px-2.5 py-2 text-left transition active:scale-[0.98] ${
                   active
                     ? 'studio-card-active text-[#0B101D]'
                     : 'studio-card text-slate-700'
@@ -214,7 +221,7 @@ export const SoundFxPopover: React.FC<SoundFxPopoverProps> = ({
               key={id}
               type="button"
               onClick={() => onTriggerSfx(id)}
-              className="studio-card group flex items-center gap-2 rounded-xl px-3 py-2.5 text-left active:scale-[0.97]"
+              className="studio-card group flex touch-manipulation items-center gap-2 rounded-xl px-3 py-2.5 text-left active:scale-[0.97]"
             >
               <span
                 className="flex h-6 w-6 shrink-0 items-center justify-center rounded-lg"
