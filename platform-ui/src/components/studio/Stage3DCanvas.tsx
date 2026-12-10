@@ -10,6 +10,7 @@ import { LIGHTING_OPTIONS, SOUND_OPTIONS } from '../../data/catalogue';
 import { SfxTriggerId, stageSoundEngine } from '../../engine/soundEngine';
 import {
   CameraPreset,
+  DanceFloorStyle,
   DemoTier,
   EventPresetId,
   StageConfig,
@@ -75,6 +76,7 @@ interface CrowdPersonSpec {
   speed: number;
   isFemale: boolean;
   hasSkirt: boolean;
+  hairKind: 'short' | 'long' | 'updo';
   onDanceFloor: boolean;
   danceStyle: DanceStyle;
   coupleCenterX?: number;
@@ -96,13 +98,166 @@ interface DjRig {
 
 interface HumanPartGeometries {
   leg: THREE.BufferGeometry;
+  shoe: THREE.BufferGeometry;
   skirt: THREE.BufferGeometry;
   torso: THREE.BufferGeometry;
   head: THREE.BufferGeometry;
   hairShort: THREE.BufferGeometry;
   hairLong: THREE.BufferGeometry;
+  hairUpdo: THREE.BufferGeometry;
   upperArm: THREE.BufferGeometry;
   forearm: THREE.BufferGeometry;
+}
+
+/** Procedural woven cloth + garment fold texture so suits & dresses look like real fabric, not shiny plastic */
+function createHumanFabricTexture(): THREE.CanvasTexture {
+  const c = document.createElement('canvas');
+  c.width = 128;
+  c.height = 128;
+  const ctx = c.getContext('2d')!;
+  const grad = ctx.createLinearGradient(0, 0, 0, 128);
+  grad.addColorStop(0, '#ffffff');
+  grad.addColorStop(0.5, '#f0f0f3');
+  grad.addColorStop(1, '#d8dae2');
+  ctx.fillStyle = grad;
+  ctx.fillRect(0, 0, 128, 128);
+
+  // Subtle vertical cloth drapery folds
+  for (let x = 0; x < 128; x += 8) {
+    const fg = ctx.createLinearGradient(x, 0, x + 8, 0);
+    fg.addColorStop(0, 'rgba(0,0,0,0.06)');
+    fg.addColorStop(0.5, 'rgba(255,255,255,0.05)');
+    fg.addColorStop(1, 'rgba(0,0,0,0.06)');
+    ctx.fillStyle = fg;
+    ctx.fillRect(x, 0, 8, 128);
+  }
+  // Micro textile weave grain
+  ctx.fillStyle = 'rgba(0,0,0,0.045)';
+  for (let y = 0; y < 128; y += 3) {
+    ctx.fillRect(0, y, 128, 1);
+  }
+  for (let x = 0; x < 128; x += 4) {
+    ctx.fillRect(x, 0, 1, 128);
+  }
+  // Subtle waist/belt shadow line
+  ctx.fillStyle = 'rgba(0,0,0,0.14)';
+  ctx.fillRect(0, 108, 128, 7);
+
+  const tex = new THREE.CanvasTexture(c);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  tex.wrapS = THREE.RepeatWrapping;
+  tex.wrapT = THREE.ClampToEdgeWrapping;
+  return tex;
+}
+
+/** Procedural hair strand texture to eliminate glossy plastic helmet reflections */
+function createHumanHairTexture(): THREE.CanvasTexture {
+  const c = document.createElement('canvas');
+  c.width = 128;
+  c.height = 128;
+  const ctx = c.getContext('2d')!;
+  ctx.fillStyle = '#dcdcdc';
+  ctx.fillRect(0, 0, 128, 128);
+  for (let x = 0; x < 128; x += 2) {
+    const shade = 175 + ((x * 37) % 65);
+    ctx.fillStyle = `rgb(${shade},${shade - 2},${shade - 4})`;
+    ctx.fillRect(x, 0, 1.5, 128);
+  }
+  // Natural soft specular band across crown
+  const shine = ctx.createLinearGradient(0, 18, 0, 62);
+  shine.addColorStop(0, 'rgba(255,255,255,0)');
+  shine.addColorStop(0.5, 'rgba(255,255,255,0.22)');
+  shine.addColorStop(1, 'rgba(255,255,255,0)');
+  ctx.fillStyle = shine;
+  ctx.fillRect(0, 18, 128, 44);
+
+  const tex = new THREE.CanvasTexture(c);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  tex.wrapS = THREE.RepeatWrapping;
+  tex.wrapT = THREE.ClampToEdgeWrapping;
+  return tex;
+}
+
+/** Subtle realistic skin + soft facial shading texture (face centered at u = 0.5 -> +Z after rotateY(PI)) */
+function createHumanHeadTexture(): THREE.CanvasTexture {
+  const c = document.createElement('canvas');
+  c.width = 256;
+  c.height = 128;
+  const ctx = c.getContext('2d')!;
+  const base = ctx.createLinearGradient(0, 0, 0, 128);
+  base.addColorStop(0, '#fcf4ee');
+  base.addColorStop(0.68, '#f5e7dc');
+  base.addColorStop(0.84, '#dfcabd'); // subtle under-jaw neck shadow
+  base.addColorStop(1, '#e8d5c8');
+  ctx.fillStyle = base;
+  ctx.fillRect(0, 0, 256, 128);
+
+  const cx = 128; // u = 0.5 -> front face (+Z)
+  // Soft warm cheeks
+  for (const side of [-1, 1]) {
+    const ch = ctx.createRadialGradient(cx + side * 20, 64, 2, cx + side * 20, 64, 15);
+    ch.addColorStop(0, 'rgba(204, 118, 102, 0.2)');
+    ch.addColorStop(1, 'rgba(204, 118, 102, 0)');
+    ctx.fillStyle = ch;
+    ctx.beginPath();
+    ctx.arc(cx + side * 20, 64, 15, 0, Math.PI * 2);
+    ctx.fill();
+  }
+  // Natural eyebrows
+  ctx.strokeStyle = 'rgba(42, 28, 22, 0.58)';
+  ctx.lineWidth = 2.4;
+  ctx.lineCap = 'round';
+  ctx.beginPath();
+  ctx.moveTo(cx - 21, 46);
+  ctx.quadraticCurveTo(cx - 13, 43, cx - 6, 46);
+  ctx.moveTo(cx + 6, 46);
+  ctx.quadraticCurveTo(cx + 13, 43, cx + 21, 46);
+  ctx.stroke();
+
+  // Subtle realistic shaded eyes
+  for (const side of [-1, 1]) {
+    const ex = cx + side * 13;
+    ctx.fillStyle = 'rgba(255, 252, 248, 0.72)';
+    ctx.beginPath();
+    ctx.ellipse(ex, 54, 6.2, 3.1, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = 'rgba(36, 24, 18, 0.78)';
+    ctx.beginPath();
+    ctx.arc(ex, 54, 2.7, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.strokeStyle = 'rgba(38, 25, 19, 0.55)';
+    ctx.lineWidth = 1.4;
+    ctx.beginPath();
+    ctx.arc(ex, 55, 6.2, Math.PI * 1.15, Math.PI * 1.85);
+    ctx.stroke();
+  }
+
+  // Subtle nose bridge highlight & under-nose contour
+  ctx.fillStyle = 'rgba(255, 250, 244, 0.25)';
+  ctx.fillRect(cx - 2, 50, 4, 14);
+  ctx.fillStyle = 'rgba(92, 62, 48, 0.24)';
+  ctx.beginPath();
+  ctx.ellipse(cx, 66, 4.5, 2.1, 0, 0, Math.PI * 2);
+  ctx.fill();
+
+  // Soft natural mouth / smile
+  ctx.strokeStyle = 'rgba(138, 72, 64, 0.58)';
+  ctx.lineWidth = 2.3;
+  ctx.beginPath();
+  ctx.moveTo(cx - 9, 76);
+  ctx.quadraticCurveTo(cx, 80, cx + 9, 76);
+  ctx.stroke();
+
+  // Subtle ear shading on left/right sides (u = 0.25 and u = 0.75)
+  ctx.fillStyle = 'rgba(115, 78, 60, 0.22)';
+  ctx.beginPath();
+  ctx.ellipse(64, 58, 5, 9, 0, 0, Math.PI * 2);
+  ctx.ellipse(192, 58, 5, 9, 0, 0, Math.PI * 2);
+  ctx.fill();
+
+  const tex = new THREE.CanvasTexture(c);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  return tex;
 }
 
 function disposeObjectTree(group: THREE.Object3D) {
@@ -129,118 +284,144 @@ function disposeObjectTree(group: THREE.Object3D) {
   }
 }
 
-/** Anatomically proportioned, smooth articulated human part geometries for GPU-instanced dancers & DJ */
+/** Anatomically proportioned, seamless articulated human geometries for GPU-instanced dancers & DJ */
 function createRealisticHumanPartGeometries(): HumanPartGeometries {
-  // 1. Leg (pivoted at hip y = 0, extending down to sole at y = -0.80)
+  // 1. Tailored Trouser / Leg (pivoted at hip y = 0, down to ankle y = -0.74)
   const legPts = [
-    new THREE.Vector2(0.0, -0.8),
-    new THREE.Vector2(0.056, -0.8),
-    new THREE.Vector2(0.058, -0.74), // shoe/ankle
-    new THREE.Vector2(0.046, -0.68),
-    new THREE.Vector2(0.06, -0.46), // calf
-    new THREE.Vector2(0.064, -0.34), // knee
-    new THREE.Vector2(0.082, -0.1), // thigh
-    new THREE.Vector2(0.072, 0.02), // hip ball overlap
-    new THREE.Vector2(0.0, 0.04),
+    new THREE.Vector2(0.0, -0.75),
+    new THREE.Vector2(0.052, -0.74), // ankle hem
+    new THREE.Vector2(0.056, -0.58),
+    new THREE.Vector2(0.064, -0.42), // calf
+    new THREE.Vector2(0.068, -0.32), // knee
+    new THREE.Vector2(0.086, -0.09), // thigh
+    new THREE.Vector2(0.078, 0.03), // hip seat overlap
+    new THREE.Vector2(0.0, 0.05),
   ];
-  const leg = new THREE.LatheGeometry(legPts, 10);
-  leg.scale(0.95, 1.0, 1.12);
+  const leg = new THREE.LatheGeometry(legPts, 12);
+  leg.scale(0.96, 1.0, 1.08);
   leg.computeVertexNormals();
 
-  // 2. Evening Gown / Saree Skirt (pivoted at waist y = 0, flaring down to y = -0.74)
+  // 1B. Sleek Dress Shoe / Heel (pivoted at leg hip space, positioned at ankle/sole y = -0.80..-0.72)
+  const shoe = new THREE.BoxGeometry(0.092, 0.072, 0.21);
+  shoe.translate(0, -0.768, 0.042);
+
+  // 2. Flowing Evening Gown / Saree Skirt (pivoted at waist y = 0, flaring smoothly to y = -0.76)
   const skirtPts = [
-    new THREE.Vector2(0.0, -0.74),
-    new THREE.Vector2(0.245, -0.74),
-    new THREE.Vector2(0.22, -0.52),
-    new THREE.Vector2(0.185, -0.26),
-    new THREE.Vector2(0.155, -0.06),
-    new THREE.Vector2(0.132, 0.03),
-    new THREE.Vector2(0.0, 0.04),
+    new THREE.Vector2(0.0, -0.76),
+    new THREE.Vector2(0.255, -0.76),
+    new THREE.Vector2(0.228, -0.52),
+    new THREE.Vector2(0.188, -0.26),
+    new THREE.Vector2(0.158, -0.06),
+    new THREE.Vector2(0.136, 0.03),
+    new THREE.Vector2(0.0, 0.05),
   ];
-  const skirt = new THREE.LatheGeometry(skirtPts, 14);
+  const skirt = new THREE.LatheGeometry(skirtPts, 16);
   skirt.scale(1.04, 1.0, 0.78);
   skirt.computeVertexNormals();
 
-  // 3. Sculpted Torso (pivoted at pelvis/waist y = 0 up to base of neck y = 0.56)
+  // 3. Sculpted Tailored Torso (broad natural shoulder yoke + tapered waist, y = 0..0.565)
   const torsoPts = [
     new THREE.Vector2(0.0, -0.04),
-    new THREE.Vector2(0.15, -0.02), // hips
-    new THREE.Vector2(0.132, 0.14), // natural waist
-    new THREE.Vector2(0.175, 0.34), // chest/ribcage
-    new THREE.Vector2(0.212, 0.48), // broad rounded shoulders
-    new THREE.Vector2(0.165, 0.545), // traps/collar
-    new THREE.Vector2(0.068, 0.565), // neckline
-    new THREE.Vector2(0.0, 0.565),
+    new THREE.Vector2(0.154, -0.02), // pelvis/hips
+    new THREE.Vector2(0.136, 0.14), // waist
+    new THREE.Vector2(0.182, 0.34), // ribcage/chest
+    new THREE.Vector2(0.218, 0.465), // broad natural shoulders
+    new THREE.Vector2(0.186, 0.535), // traps/collar shoulder blend
+    new THREE.Vector2(0.074, 0.568), // collar base
+    new THREE.Vector2(0.0, 0.568),
   ];
-  const torso = new THREE.LatheGeometry(torsoPts, 14);
-  torso.scale(1.04, 1.0, 0.66);
+  const torso = new THREE.LatheGeometry(torsoPts, 16);
+  torso.scale(1.04, 1.0, 0.68);
   torso.computeVertexNormals();
 
-  // 4. Sculpted Neck + Natural Oval Head (pivoted at neck base y = 0 up to crown y = 0.295)
+  // 4. Sculpted Neck + Natural Oval Head (rotateY(PI) puts seamless UV u=0.5 face toward +Z!)
   const headPts = [
-    new THREE.Vector2(0.0, -0.02),
-    new THREE.Vector2(0.056, -0.02),
-    new THREE.Vector2(0.052, 0.065), // neck
-    new THREE.Vector2(0.088, 0.115), // jaw/chin
-    new THREE.Vector2(0.106, 0.175), // cheekbones
-    new THREE.Vector2(0.108, 0.235), // temples
-    new THREE.Vector2(0.082, 0.28), // upper crown
+    new THREE.Vector2(0.0, -0.025),
+    new THREE.Vector2(0.058, -0.025),
+    new THREE.Vector2(0.054, 0.065), // neck
+    new THREE.Vector2(0.088, 0.118), // chin/jaw
+    new THREE.Vector2(0.106, 0.178), // cheekbones
+    new THREE.Vector2(0.107, 0.236), // temples
+    new THREE.Vector2(0.082, 0.282), // crown
     new THREE.Vector2(0.0, 0.298),
   ];
-  const head = new THREE.LatheGeometry(headPts, 14);
+  const head = new THREE.LatheGeometry(headPts, 16);
+  head.rotateY(Math.PI);
   head.scale(0.92, 1.0, 1.04);
   head.computeVertexNormals();
 
-  // 5. Short Styled Hair Cap (sits cleanly over head crown & back nape, local -Z is back!)
-  const hairShort = new THREE.SphereGeometry(0.114, 14, 10, 0, Math.PI * 2, 0, Math.PI * 0.64);
-  hairShort.scale(0.95, 1.02, 1.08);
-  hairShort.rotateX(-0.26);
-  hairShort.translate(0, 0.195, -0.012);
+  // 5. Realistic Short Styled Hair (wraps cleanly around crown, temples, and down the back nape!)
+  const hairShortPts = [
+    new THREE.Vector2(0.0, 0.085),
+    new THREE.Vector2(0.088, 0.088), // back nape hairline
+    new THREE.Vector2(0.114, 0.145),
+    new THREE.Vector2(0.117, 0.215),
+    new THREE.Vector2(0.112, 0.268),
+    new THREE.Vector2(0.082, 0.302),
+    new THREE.Vector2(0.0, 0.314),
+  ];
+  const hairShort = new THREE.LatheGeometry(hairShortPts, 16, Math.PI * 0.26, Math.PI * 1.48);
+  hairShort.scale(0.96, 1.0, 1.07);
+  hairShort.translate(0, 0.0, -0.008);
   hairShort.computeVertexNormals();
 
-  // 6. Long / Wavy Styled Hair (drapes smoothly over crown and down back of head/neck)
+  // 6. Layered Long Wavy Hair (flows naturally over crown, sides, and upper back)
   const hairLongPts = [
-    new THREE.Vector2(0.0, -0.05),
-    new THREE.Vector2(0.105, -0.04),
-    new THREE.Vector2(0.125, 0.06),
-    new THREE.Vector2(0.122, 0.17),
-    new THREE.Vector2(0.115, 0.245),
-    new THREE.Vector2(0.082, 0.295),
-    new THREE.Vector2(0.0, 0.312),
+    new THREE.Vector2(0.0, -0.07),
+    new THREE.Vector2(0.112, -0.05),
+    new THREE.Vector2(0.132, 0.045),
+    new THREE.Vector2(0.128, 0.16),
+    new THREE.Vector2(0.118, 0.245),
+    new THREE.Vector2(0.084, 0.298),
+    new THREE.Vector2(0.0, 0.314),
   ];
-  const hairLong = new THREE.LatheGeometry(hairLongPts, 14, Math.PI * 0.32, Math.PI * 1.36);
-  // phi in [0.32*PI, 1.68*PI] naturally leaves the face open at +Z and drapes hair over -Z (back) & sides!
-  hairLong.scale(0.98, 1.0, 1.06);
+  const hairLong = new THREE.LatheGeometry(hairLongPts, 16, Math.PI * 0.3, Math.PI * 1.4);
+  hairLong.scale(0.98, 1.0, 1.07);
   hairLong.translate(0, 0.0, -0.01);
   hairLong.computeVertexNormals();
 
-  // 7. Upper Arm (pivoted at shoulder joint y = 0, extending down to elbow y = -0.28)
+  // 6B. Sleek Ballroom / Wedding Updo Bun (chignon volume at back-crown!)
+  const hairUpdoPts = [
+    new THREE.Vector2(0.0, 0.095),
+    new THREE.Vector2(0.096, 0.105),
+    new THREE.Vector2(0.118, 0.165),
+    new THREE.Vector2(0.132, 0.215), // sculpted chignon fullness
+    new THREE.Vector2(0.118, 0.268),
+    new THREE.Vector2(0.084, 0.302),
+    new THREE.Vector2(0.0, 0.314),
+  ];
+  const hairUpdo = new THREE.LatheGeometry(hairUpdoPts, 16, Math.PI * 0.24, Math.PI * 1.52);
+  hairUpdo.scale(0.97, 1.02, 1.18);
+  hairUpdo.translate(0, 0.004, -0.022);
+  hairUpdo.computeVertexNormals();
+
+  // 7. Fuller Seamless Upper Arm (deltoid cap blends directly inside torso shoulder!)
   const upperArmPts = [
-    new THREE.Vector2(0.0, 0.042),
-    new THREE.Vector2(0.056, 0.025), // deltoid cap
-    new THREE.Vector2(0.052, -0.06),
-    new THREE.Vector2(0.045, -0.18),
-    new THREE.Vector2(0.041, -0.275), // elbow
+    new THREE.Vector2(0.0, 0.062),
+    new THREE.Vector2(0.066, 0.036), // fuller deltoid cap
+    new THREE.Vector2(0.06, -0.055),
+    new THREE.Vector2(0.051, -0.175),
+    new THREE.Vector2(0.045, -0.275), // elbow
     new THREE.Vector2(0.0, -0.295),
   ];
-  const upperArm = new THREE.LatheGeometry(upperArmPts, 10);
+  const upperArm = new THREE.LatheGeometry(upperArmPts, 12);
   upperArm.computeVertexNormals();
 
-  // 8. Forearm + Hand (pivoted at elbow y = 0, extending down to hand y = -0.29)
+  // 8. Natural Forearm + Sculpted Hand (pivoted at elbow y = 0, down to fingertips y = -0.30)
   const forearmPts = [
-    new THREE.Vector2(0.0, 0.028),
-    new THREE.Vector2(0.041, 0.015), // elbow overlap
-    new THREE.Vector2(0.039, -0.08),
-    new THREE.Vector2(0.03, -0.21), // wrist
-    new THREE.Vector2(0.036, -0.255), // hand palm
-    new THREE.Vector2(0.024, -0.295), // fingers
-    new THREE.Vector2(0.0, -0.305),
+    new THREE.Vector2(0.0, 0.034),
+    new THREE.Vector2(0.046, 0.018), // seamless elbow cap
+    new THREE.Vector2(0.043, -0.075),
+    new THREE.Vector2(0.033, -0.205), // wrist
+    new THREE.Vector2(0.04, -0.252), // palm
+    new THREE.Vector2(0.028, -0.295), // fingers
+    new THREE.Vector2(0.0, -0.308),
   ];
-  const forearm = new THREE.LatheGeometry(forearmPts, 10);
+  const forearm = new THREE.LatheGeometry(forearmPts, 12);
   forearm.scale(0.92, 1.0, 1.12);
   forearm.computeVertexNormals();
 
-  return { leg, skirt, torso, head, hairShort, hairLong, upperArm, forearm };
+  return { leg, shoe, skirt, torso, head, hairShort, hairLong, hairUpdo, upperArm, forearm };
 }
 
 /** Procedural PMREM studio/venue IBL matching each venue & Day/Night mood */
@@ -807,8 +988,14 @@ export const Stage3DCanvas = forwardRef<Stage3DHandle, Stage3DCanvasProps>(
       });
       ambientDustGroup.add(new THREE.Points(dustGeo, dustMat));
 
+      // Shared Procedural Human Textures (woven fabric, layered hair strands, realistic shaded face)
+      const humanFabricTex = createHumanFabricTexture();
+      const humanHairTex = createHumanHairTexture();
+      const humanHeadTex = createHumanHeadTexture();
+
       // Shared Accent Materials
       const stageNeonMat = new THREE.MeshBasicMaterial({ color: '#FF3D57', toneMapped: false });
+      const dfNeonMat = new THREE.MeshBasicMaterial({ color: '#E5B96F', toneMapped: false });
       const archFinGlowMat = new THREE.MeshBasicMaterial({
         color: '#FF3D57',
         transparent: true,
@@ -876,11 +1063,14 @@ export const Stage3DCanvas = forwardRef<Stage3DHandle, Stage3DCanvasProps>(
         specs: CrowdPersonSpec[];
         leftLeg: THREE.InstancedMesh;
         rightLeg: THREE.InstancedMesh;
+        leftShoe: THREE.InstancedMesh;
+        rightShoe: THREE.InstancedMesh;
         skirt: THREE.InstancedMesh;
         torso: THREE.InstancedMesh;
         head: THREE.InstancedMesh;
         hairShort: THREE.InstancedMesh;
         hairLong: THREE.InstancedMesh;
+        hairUpdo: THREE.InstancedMesh;
         leftUpperArm: THREE.InstancedMesh;
         rightUpperArm: THREE.InstancedMesh;
         leftForearm: THREE.InstancedMesh;
@@ -957,12 +1147,12 @@ export const Stage3DCanvas = forwardRef<Stage3DHandle, Stage3DCanvasProps>(
 
         const map: Record<CameraPreset, [[number, number, number], [number, number, number]]> = {
           front: [
-            [0, STAGE_HEIGHT + 2.55, heroDist],
-            [0, STAGE_HEIGHT + 2.15, -0.4],
+            [0, STAGE_HEIGHT + 3.25, heroDist + 0.65],
+            [0, STAGE_HEIGHT + 1.85, 0.55],
           ],
           crowd: [
-            [2.3, 2.05, heroDist - 1.0],
-            [0, STAGE_HEIGHT + 2.35, -1.0],
+            [2.4, 2.25, heroDist - 0.8],
+            [0, STAGE_HEIGHT + 2.15, -0.6],
           ],
           dj: [
             [0, STAGE_HEIGHT + 2.05, -0.92],
@@ -1547,51 +1737,54 @@ export const Stage3DCanvas = forwardRef<Stage3DHandle, Stage3DCanvasProps>(
         }
       };
 
-      const getDanceFloorBounds = (stageW: number, presetId: EventPresetId) => {
-        const dfW = Math.min(stageW + 0.8, Math.max(6.2, stageW * 0.92));
-        const dfD = 5.0;
-        const dfStartZ = presetId === 'Concert' ? STAGE_DEPTH / 2 + 1.42 : STAGE_DEPTH / 2 + 0.48;
+      const getDanceFloorBounds = (cfg: StageConfig) => {
+        const dfW = Math.max(4, Math.min(12, cfg.dfW || 7));
+        const dfD = Math.max(3, Math.min(7, cfg.dfD || 5));
+        const dfStartZ = cfg.presetId === 'Concert' ? STAGE_DEPTH / 2 + 1.42 : STAGE_DEPTH / 2 + 0.48;
         const dfCenterZ = dfStartZ + dfD / 2;
-        return { dfW, dfD, dfStartZ, dfEndZ: dfStartZ + dfD, dfCenterZ };
+        return { dfW, dfD, dfStartZ, dfEndZ: dfStartZ + dfD, dfCenterZ, enabled: cfg.dfStyle !== 'none' };
       };
 
       const drawDanceFloorTexture = (timeSec: number, beat: number, force = false) => {
+        const cfg = configRef.current;
+        if (cfg.dfStyle === 'none') return;
         const nowMs = performance.now();
         if (!force && nowMs - lastDfDrawMs < 40) return;
         lastDfDrawMs = nowMs;
 
-        const cfg = configRef.current;
         const w = dfCanvas.width;
         const h = dfCanvas.height;
-        const rgb = hexToRgbStr(cfg.color);
-        const cols = 8;
-        const rows = 6;
+        const accentHex = cfg.dfColor || cfg.color;
+        const rgb = hexToRgbStr(accentHex);
+        const cols = Math.max(4, Math.round(cfg.dfW));
+        const rows = Math.max(3, Math.round(cfg.dfD));
         const tw = w / cols;
         const th = h / rows;
+        const style: DanceFloorStyle = cfg.dfStyle;
 
-        if (cfg.presetId === 'Wedding') {
-          // Luxury Starlit Ivory & Champagne Acrylic Ballroom Dance Floor
-          const baseGrad = dfCtx.createRadialGradient(w * 0.5, h * 0.5, 24, w * 0.5, h * 0.5, w * 0.65);
-          baseGrad.addColorStop(0, '#FCF8F0');
-          baseGrad.addColorStop(0.65, '#F0E6D6');
-          baseGrad.addColorStop(1, '#DFD0B8');
+        if (style === 'starlight') {
+          // Luxury Starlit Ivory/Champagne Acrylic Floor (calibrated below bloom threshold so zero white glare!)
+          const baseGrad = dfCtx.createRadialGradient(w * 0.5, h * 0.5, 20, w * 0.5, h * 0.5, w * 0.68);
+          baseGrad.addColorStop(0, '#D4C7B2');
+          baseGrad.addColorStop(0.65, '#C4B399');
+          baseGrad.addColorStop(1, '#AE9A7C');
           dfCtx.fillStyle = baseGrad;
           dfCtx.fillRect(0, 0, w, h);
 
-          // Subtle Glossy Checkerboard Acrylic Panel Sheen
+          // Glossy Acrylic Panel Checkerboard Contrast
           for (let r = 0; r < rows; r++) {
             for (let c = 0; c < cols; c++) {
               const x = c * tw;
               const y = r * th;
               const alt = (r + c) % 2 === 0;
-              dfCtx.fillStyle = alt ? 'rgba(255, 252, 245, 0.34)' : 'rgba(218, 196, 162, 0.22)';
-              dfCtx.fillRect(x + 1.5, y + 1.5, tw - 3, th - 3);
+              dfCtx.fillStyle = alt ? 'rgba(244, 236, 222, 0.42)' : 'rgba(138, 114, 82, 0.24)';
+              dfCtx.fillRect(x + 2, y + 2, tw - 4, th - 4);
             }
           }
 
-          // Fine Champagne Gold Panel Grout Lines
-          dfCtx.strokeStyle = 'rgba(184, 146, 84, 0.36)';
-          dfCtx.lineWidth = 1.6;
+          // Crisp Champagne Bronze Panel Grout Seams
+          dfCtx.strokeStyle = 'rgba(116, 86, 44, 0.55)';
+          dfCtx.lineWidth = 2;
           dfCtx.beginPath();
           for (let c = 0; c <= cols; c++) {
             dfCtx.moveTo(c * tw, 0);
@@ -1603,68 +1796,115 @@ export const Stage3DCanvas = forwardRef<Stage3DHandle, Stage3DCanvasProps>(
           }
           dfCtx.stroke();
 
-          // Elegant Double Champagne Gold Inlay Frame + Center Crest Rings
-          dfCtx.strokeStyle = 'rgba(214, 169, 92, 0.78)';
-          dfCtx.lineWidth = 3;
+          // Double Gold Inlay Border + Subtle Center Monogram Ring
+          dfCtx.strokeStyle = `rgba(${rgb}, 0.88)`;
+          dfCtx.lineWidth = 4;
           dfCtx.strokeRect(14, 14, w - 28, h - 28);
-          dfCtx.strokeStyle = 'rgba(214, 169, 92, 0.42)';
-          dfCtx.lineWidth = 1.4;
+          dfCtx.strokeStyle = `rgba(${rgb}, 0.48)`;
+          dfCtx.lineWidth = 1.6;
           dfCtx.strokeRect(24, 24, w - 48, h - 48);
 
-          const crestR = h * 0.24;
-          dfCtx.strokeStyle = `rgba(${rgb}, ${0.42 + beat * 0.22})`;
-          dfCtx.lineWidth = 2.2;
+          const crestR = h * 0.23;
+          dfCtx.strokeStyle = `rgba(${rgb}, 0.72)`;
+          dfCtx.lineWidth = 2.6;
           dfCtx.beginPath();
-          dfCtx.arc(w * 0.5 - crestR * 0.2, h * 0.5, crestR, 0, Math.PI * 2);
+          dfCtx.arc(w * 0.5 - crestR * 0.18, h * 0.5, crestR, 0, Math.PI * 2);
           dfCtx.stroke();
           dfCtx.beginPath();
-          dfCtx.arc(w * 0.5 + crestR * 0.2, h * 0.5, crestR, 0, Math.PI * 2);
+          dfCtx.arc(w * 0.5 + crestR * 0.18, h * 0.5, crestR, 0, Math.PI * 2);
           dfCtx.stroke();
 
-          // Animated Twinkling Starlight LED Diodes embedded in Acrylic Tiles
-          for (let i = 0; i < 96; i++) {
+          if (cfg.title.trim()) {
+            dfCtx.save();
+            dfCtx.font = '700 22px "Plus Jakarta Sans", "Noto Sans Sinhala", sans-serif';
+            dfCtx.fillStyle = 'rgba(68, 48, 22, 0.62)';
+            dfCtx.textAlign = 'center';
+            dfCtx.textBaseline = 'middle';
+            dfCtx.fillText(cfg.title.slice(0, 20), w * 0.5, h * 0.5);
+            dfCtx.restore();
+          }
+
+          // Twinkling Starlight LED Pin-Lights
+          for (let i = 0; i < 88; i++) {
             const sx = (((i * 193 + 37) % 977) / 977) * (w - 40) + 20;
             const sy = (((i * 131 + 71) % 971) / 971) * (h - 40) + 20;
-            const twinkle = 0.28 + 0.72 * Math.pow(0.5 + 0.5 * Math.sin(timeSec * (2.2 + (i % 5) * 0.45) + i * 1.7), 2);
-            const rad = 1.6 + twinkle * (1.8 + beat * 1.2);
-            const sg = dfCtx.createRadialGradient(sx, sy, 0.4, sx, sy, rad * 2.6);
-            sg.addColorStop(0, `rgba(255, 250, 232, ${0.95 * twinkle})`);
-            sg.addColorStop(0.45, `rgba(255, 224, 150, ${0.5 * twinkle})`);
+            const twinkle = 0.25 + 0.75 * Math.pow(0.5 + 0.5 * Math.sin(timeSec * (2.3 + (i % 5) * 0.45) + i * 1.7), 2);
+            const rad = 1.6 + twinkle * (1.8 + beat * 1.1);
+            const sg = dfCtx.createRadialGradient(sx, sy, 0.3, sx, sy, rad * 2.5);
+            sg.addColorStop(0, `rgba(255, 250, 226, ${0.95 * twinkle})`);
+            sg.addColorStop(0.5, `rgba(${rgb}, ${0.55 * twinkle})`);
             sg.addColorStop(1, 'rgba(255, 224, 150, 0)');
             dfCtx.fillStyle = sg;
             dfCtx.beginPath();
-            dfCtx.arc(sx, sy, rad * 2.6, 0, Math.PI * 2);
+            dfCtx.arc(sx, sy, rad * 2.5, 0, Math.PI * 2);
             dfCtx.fill();
           }
-        } else if (cfg.presetId === 'Corporate') {
-          // Executive Architectural Slate-Glass Illuminated Dance Floor
-          dfCtx.fillStyle = '#0F182A';
+        } else if (style === 'checkered') {
+          // Classic Glossy Black & Pearl Marble Ballroom Checkered Dance Floor!
+          dfCtx.fillStyle = '#0D121D';
           dfCtx.fillRect(0, 0, w, h);
-
           for (let r = 0; r < rows; r++) {
             for (let c = 0; c < cols; c++) {
               const x = c * tw;
               const y = r * th;
-              const dist = Math.hypot((c + 0.5) / cols - 0.5, (r + 0.5) / rows - 0.5);
-              const pulse = 0.5 + 0.5 * Math.sin(timeSec * 1.8 - dist * 7.5);
-              const alt = (r + c) % 2 === 0;
-              dfCtx.fillStyle = alt ? '#162238' : '#121C30';
-              dfCtx.fillRect(x + 2, y + 2, tw - 4, th - 4);
-
-              dfCtx.strokeStyle = `rgba(${rgb}, ${0.18 + pulse * 0.22 + beat * 0.14})`;
-              dfCtx.lineWidth = 1.4;
-              dfCtx.strokeRect(x + 3.5, y + 3.5, tw - 7, th - 7);
+              const isLight = (r + c) % 2 === 0;
+              const g = dfCtx.createLinearGradient(x, y, x + tw, y + th);
+              if (isLight) {
+                g.addColorStop(0, '#DCD6CA');
+                g.addColorStop(0.5, '#C8C0B2');
+                g.addColorStop(1, '#B8AF9F');
+              } else {
+                g.addColorStop(0, '#1B2231');
+                g.addColorStop(0.5, '#121824');
+                g.addColorStop(1, '#0C1019');
+              }
+              dfCtx.fillStyle = g;
+              dfCtx.fillRect(x + 1.5, y + 1.5, tw - 3, th - 3);
+              // Subtle diagonal marble vein
+              dfCtx.strokeStyle = isLight ? 'rgba(130, 120, 108, 0.16)' : 'rgba(180, 195, 220, 0.1)';
+              dfCtx.lineWidth = 1;
+              dfCtx.beginPath();
+              dfCtx.moveTo(x + tw * 0.15, y + th * 0.8);
+              dfCtx.quadraticCurveTo(x + tw * 0.5, y + th * 0.45, x + tw * 0.88, y + th * 0.2);
+              dfCtx.stroke();
             }
           }
-
-          dfCtx.strokeStyle = `rgba(${rgb}, ${0.7 + beat * 0.25})`;
-          dfCtx.lineWidth = 4;
-          dfCtx.strokeRect(10, 10, w - 20, h - 20);
-        } else {
-          // Interactive Beat-Synced LED Matrix Dance Floor (Club / Baila Night & Outdoor Concert)
-          dfCtx.fillStyle = '#080C17';
+          dfCtx.strokeStyle = `rgba(${rgb}, 0.85)`;
+          dfCtx.lineWidth = 5;
+          dfCtx.strokeRect(5, 5, w - 10, h - 10);
+        } else if (style === 'wood') {
+          // Warm Polished Oak Ballroom Parquet Dance Floor!
+          dfCtx.fillStyle = '#6B4226';
           dfCtx.fillRect(0, 0, w, h);
-
+          for (let r = 0; r < rows; r++) {
+            for (let c = 0; c < cols; c++) {
+              const x = c * tw;
+              const y = r * th;
+              const horiz = (r + c) % 2 === 0;
+              const planks = 4;
+              for (let p = 0; p < planks; p++) {
+                const shade = (p + r + c) % 3 === 0 ? '#8E5A35' : (p + r + c) % 3 === 1 ? '#7B4C2B' : '#9B673F';
+                dfCtx.fillStyle = shade;
+                if (horiz) {
+                  const ph = th / planks;
+                  dfCtx.fillRect(x + 1, y + p * ph + 0.8, tw - 2, ph - 1.6);
+                } else {
+                  const pw = tw / planks;
+                  dfCtx.fillRect(x + p * pw + 0.8, y + 1, pw - 1.6, th - 2);
+                }
+              }
+              dfCtx.strokeStyle = 'rgba(42, 24, 12, 0.42)';
+              dfCtx.lineWidth = 1.4;
+              dfCtx.strokeRect(x + 0.5, y + 0.5, tw - 1, th - 1);
+            }
+          }
+          dfCtx.strokeStyle = `rgba(${rgb}, 0.78)`;
+          dfCtx.lineWidth = 4;
+          dfCtx.strokeRect(6, 6, w - 12, h - 12);
+        } else {
+          // Interactive Beat-Synced RGB LED Matrix Dance Floor!
+          dfCtx.fillStyle = '#070B14';
+          dfCtx.fillRect(0, 0, w, h);
           for (let r = 0; r < rows; r++) {
             for (let c = 0; c < cols; c++) {
               const x = c * tw;
@@ -1674,24 +1914,23 @@ export const Stage3DCanvas = forwardRef<Stage3DHandle, Stage3DCanvasProps>(
               const dist = Math.hypot(dx, dy);
               const wave = 0.5 + 0.5 * Math.sin(timeSec * 3.8 - dist * 10.5 + (r + c) * 0.45);
               const diag = 0.5 + 0.5 * Math.cos(timeSec * 2.4 + (c - r) * 0.85);
-              const glow = Math.min(1, 0.2 + wave * 0.48 + diag * 0.22 + beat * 0.35);
+              const glow = Math.min(1, 0.22 + wave * 0.48 + diag * 0.22 + beat * 0.34);
 
               const useAlt = (r + c) % 2 === 1 && cfg.presetId === 'DJNight';
               const tileRgb = useAlt ? '34, 211, 238' : rgb;
 
-              const tg = dfCtx.createRadialGradient(x + tw / 2, y + th / 2, 2, x + tw / 2, y + th / 2, tw * 0.65);
-              tg.addColorStop(0, `rgba(${tileRgb}, ${0.26 + glow * 0.58})`);
-              tg.addColorStop(0.68, `rgba(${tileRgb}, ${0.12 + glow * 0.24})`);
-              tg.addColorStop(1, 'rgba(10, 14, 26, 0.92)');
+              const tg = dfCtx.createRadialGradient(x + tw / 2, y + th / 2, 2, x + tw / 2, y + th / 2, tw * 0.68);
+              tg.addColorStop(0, `rgba(${tileRgb}, ${0.28 + glow * 0.58})`);
+              tg.addColorStop(0.68, `rgba(${tileRgb}, ${0.14 + glow * 0.24})`);
+              tg.addColorStop(1, 'rgba(8, 12, 22, 0.94)');
               dfCtx.fillStyle = tg;
               dfCtx.fillRect(x + 2.5, y + 2.5, tw - 5, th - 5);
 
-              dfCtx.strokeStyle = `rgba(${tileRgb}, ${0.35 + glow * 0.5})`;
-              dfCtx.lineWidth = 1.6;
+              dfCtx.strokeStyle = `rgba(${tileRgb}, ${0.42 + glow * 0.5})`;
+              dfCtx.lineWidth = 1.8;
               dfCtx.strokeRect(x + 3, y + 3, tw - 6, th - 6);
             }
           }
-
           dfCtx.strokeStyle = `rgba(${rgb}, 0.92)`;
           dfCtx.lineWidth = 5;
           dfCtx.strokeRect(5, 5, w - 10, h - 10);
@@ -1700,53 +1939,71 @@ export const Stage3DCanvas = forwardRef<Stage3DHandle, Stage3DCanvasProps>(
         danceFloorTex.needsUpdate = true;
       };
 
-      const buildDanceFloor = (stageW: number, presetId: EventPresetId, night: boolean) => {
+      const buildDanceFloor = (cfg: StageConfig, night: boolean) => {
         disposeObjectTree(danceFloorGroup);
         danceFloorDeckMat = null;
+        if (cfg.dfStyle === 'none') return;
 
-        const { dfW, dfD, dfCenterZ } = getDanceFloorBounds(stageW, presetId);
-        const isWeddingPlan = presetId === 'Wedding';
+        const { dfW, dfD, dfCenterZ } = getDanceFloorBounds(cfg);
+        const isGoldTrim = cfg.dfStyle === 'starlight' || cfg.dfStyle === 'wood';
 
         const rampTrimMat = new THREE.MeshStandardMaterial({
-          color: isWeddingPlan ? 0xe5b96f : 0x4b5870,
-          metalness: 0.88,
-          roughness: 0.22,
+          color: isGoldTrim ? 0xd9a85b : 0x526078,
+          metalness: 0.86,
+          roughness: 0.24,
         });
         const plinthMat = new THREE.MeshStandardMaterial({
-          color: isWeddingPlan ? 0x2c2219 : 0x0d121d,
-          roughness: 0.45,
-          metalness: 0.35,
+          color: isGoldTrim ? 0x2b2016 : 0x0d121d,
+          roughness: 0.48,
+          metalness: 0.32,
         });
+        const baseEmissive =
+          cfg.dfStyle === 'led'
+            ? night
+              ? 0.56
+              : 0.22
+            : cfg.dfStyle === 'starlight'
+              ? night
+                ? 0.18
+                : 0.08
+              : cfg.dfStyle === 'checkered'
+                ? night
+                  ? 0.14
+                  : 0.06
+                : night
+                  ? 0.1
+                  : 0.04;
+
         const deckMat = new THREE.MeshPhysicalMaterial({
           map: danceFloorTex,
           emissiveMap: danceFloorTex,
           emissive: new THREE.Color('#ffffff'),
-          emissiveIntensity: night ? (isWeddingPlan ? 0.52 : 0.78) : 0.24,
-          roughness: 0.1,
-          metalness: isWeddingPlan ? 0.08 : 0.22,
-          clearcoat: 1.0,
-          clearcoatRoughness: 0.06,
+          emissiveIntensity: baseEmissive,
+          roughness: cfg.dfStyle === 'wood' ? 0.24 : 0.12,
+          metalness: cfg.dfStyle === 'led' ? 0.22 : 0.08,
+          clearcoat: 0.95,
+          clearcoatRoughness: cfg.dfStyle === 'wood' ? 0.16 : 0.08,
         });
         danceFloorDeckMat = deckMat;
 
         // Ground contact shadow beneath dance floor deck
-        addContactAo(dfW + 1.0, dfD + 1.0, 0, 0.006, dfCenterZ, danceFloorGroup, 0.52);
+        addContactAo(dfW + 1.1, dfD + 1.1, 0, 0.006, dfCenterZ, danceFloorGroup, 0.55);
 
-        // Low-profile bevelled dance floor plinth + aluminum/gold edging ramps
-        const deckH = 0.044;
-        addBox(dfW + 0.26, deckH * 0.72, dfD + 0.26, plinthMat, 0, deckH * 0.36, dfCenterZ, danceFloorGroup);
-        addBox(dfW + 0.32, 0.022, 0.09, rampTrimMat, 0, 0.018, dfCenterZ - dfD / 2 - 0.08, danceFloorGroup);
-        addBox(dfW + 0.32, 0.022, 0.09, rampTrimMat, 0, 0.018, dfCenterZ + dfD / 2 + 0.08, danceFloorGroup);
-        addBox(0.09, 0.022, dfD + 0.24, rampTrimMat, -dfW / 2 - 0.08, 0.018, dfCenterZ, danceFloorGroup);
-        addBox(0.09, 0.022, dfD + 0.24, rampTrimMat, dfW / 2 + 0.08, 0.018, dfCenterZ, danceFloorGroup);
+        // Low-profile bevelled dance floor plinth + chamfered aluminum/gold edging ramps
+        const deckH = 0.048;
+        addBox(dfW + 0.28, deckH * 0.74, dfD + 0.28, plinthMat, 0, deckH * 0.37, dfCenterZ, danceFloorGroup);
+        addBox(dfW + 0.36, 0.024, 0.1, rampTrimMat, 0, 0.018, dfCenterZ - dfD / 2 - 0.09, danceFloorGroup);
+        addBox(dfW + 0.36, 0.024, 0.1, rampTrimMat, 0, 0.018, dfCenterZ + dfD / 2 + 0.09, danceFloorGroup);
+        addBox(0.1, 0.024, dfD + 0.26, rampTrimMat, -dfW / 2 - 0.09, 0.018, dfCenterZ, danceFloorGroup);
+        addBox(0.1, 0.024, dfD + 0.26, rampTrimMat, dfW / 2 + 0.09, 0.018, dfCenterZ, danceFloorGroup);
 
-        // Glowing perimeter LED trim strip
-        addBox(dfW + 0.12, 0.026, 0.032, stageNeonMat, 0, deckH * 0.7, dfCenterZ - dfD / 2 - 0.02, danceFloorGroup);
-        addBox(dfW + 0.12, 0.026, 0.032, stageNeonMat, 0, deckH * 0.7, dfCenterZ + dfD / 2 + 0.02, danceFloorGroup);
-        addBox(0.032, 0.026, dfD + 0.06, stageNeonMat, -dfW / 2 - 0.02, deckH * 0.7, dfCenterZ, danceFloorGroup);
-        addBox(0.032, 0.026, dfD + 0.06, stageNeonMat, dfW / 2 + 0.02, deckH * 0.7, dfCenterZ, danceFloorGroup);
+        // Customizable Glowing Perimeter LED Strip (colored with cfg.dfColor!)
+        addBox(dfW + 0.14, 0.028, 0.036, dfNeonMat, 0, deckH * 0.74, dfCenterZ - dfD / 2 - 0.022, danceFloorGroup);
+        addBox(dfW + 0.14, 0.028, 0.036, dfNeonMat, 0, deckH * 0.74, dfCenterZ + dfD / 2 + 0.022, danceFloorGroup);
+        addBox(0.036, 0.028, dfD + 0.08, dfNeonMat, -dfW / 2 - 0.022, deckH * 0.74, dfCenterZ, danceFloorGroup);
+        addBox(0.036, 0.028, dfD + 0.08, dfNeonMat, dfW / 2 + 0.022, deckH * 0.74, dfCenterZ, danceFloorGroup);
 
-        // Glossy Illuminated Acrylic Top Surface
+        // Glossy Top Surface
         const surface = new THREE.Mesh(new THREE.PlaneGeometry(dfW, dfD), deckMat);
         surface.rotation.x = -Math.PI / 2;
         surface.position.set(0, deckH + 0.002, dfCenterZ);
@@ -1756,15 +2013,18 @@ export const Stage3DCanvas = forwardRef<Stage3DHandle, Stage3DCanvasProps>(
         drawDanceFloorTexture(0, 0.3, true);
       };
 
-      /** Realistic Articulated Multi-Part 3D Crowd & Active Dance Floor Dancers */
-      const rebuild3DCrowd = (count: number, stageW: number, presetId: EventPresetId) => {
+      /** Realistic Textured Multi-Part 3D Crowd & Active Dance Floor Dancers */
+      const rebuild3DCrowd = (cfg: StageConfig) => {
         disposeObjectTree(crowdGroup);
         crowdData = null;
+        const count = cfg.crowd;
         if (count <= 0) return;
 
-        const rand = seededRandom(101 + count * 17 + presetId.length * 31);
+        const presetId = cfg.presetId;
+        const stageW = cfg.stW;
+        const rand = seededRandom(101 + count * 17 + presetId.length * 31 + Math.round(cfg.dfW * 7));
         const specs: CrowdPersonSpec[] = [];
-        const { dfW, dfD, dfStartZ, dfEndZ } = getDanceFloorBounds(stageW, presetId);
+        const { dfW, dfD, dfStartZ, dfEndZ, enabled: hasDanceFloor } = getDanceFloorBounds(cfg);
         const placed: Array<{ x: number; z: number }> = [];
 
         const isTooClose = (x: number, z: number, minDist: number) => {
@@ -1777,24 +2037,32 @@ export const Stage3DCanvas = forwardRef<Stage3DHandle, Stage3DCanvasProps>(
           return false;
         };
 
-        // 1. Active Dancers ON the Illuminated Dance Floor (Couples + Lively Baila/Club Dancers!)
-        const targetDancers = Math.min(Math.round(count * 0.42), Math.max(10, Math.round(dfW * 3.8)));
+        // Keep central showcase window on the dance floor clearly visible so tiles & monogram shine!
+        const inCenterShowcase = (x: number, z: number) =>
+          hasDanceFloor && Math.abs(x) < Math.min(1.65, dfW * 0.24) && z > dfStartZ + 0.35 && z < dfStartZ + dfD * 0.72;
+
+        const floorSurfaceY = hasDanceFloor ? 0.05 : 0.0;
+
+        // 1. Active Dancers ON the Dance Floor (Curated density so the dance floor stays clearly visible!)
+        const targetDancers = hasDanceFloor
+          ? Math.min(Math.round(count * 0.26), Math.max(8, Math.round(dfW * dfD * 0.52)))
+          : Math.min(Math.round(count * 0.3), 24);
         const couplePairs =
           presetId === 'Wedding'
-            ? Math.min(7, Math.floor(targetDancers / 4))
+            ? Math.min(5, Math.floor(targetDancers / 3))
             : presetId === 'Corporate'
-              ? Math.min(4, Math.floor(targetDancers / 6))
-              : Math.min(3, Math.floor(targetDancers / 8));
+              ? Math.min(3, Math.floor(targetDancers / 4))
+              : Math.min(2, Math.floor(targetDancers / 6));
 
-        // Place romantic/Baila dancing couples on the dance floor
         for (let cp = 0; cp < couplePairs; cp++) {
           let cx = 0;
           let cz = 0;
           let ok = false;
-          for (let attempt = 0; attempt < 24; attempt++) {
-            cx = (rand() - 0.5) * (dfW - 1.5);
-            cz = dfStartZ + 0.95 + rand() * (dfD - 1.85);
-            if (!isTooClose(cx, cz, 1.35)) {
+          for (let attempt = 0; attempt < 28; attempt++) {
+            cx = (rand() - 0.5) * (dfW - 1.35);
+            cz = dfStartZ + 0.85 + rand() * Math.max(1.2, dfD - 1.65);
+            if (inCenterShowcase(cx, cz)) continue;
+            if (!isTooClose(cx, cz, 1.45)) {
               ok = true;
               break;
             }
@@ -1804,7 +2072,7 @@ export const Stage3DCanvas = forwardRef<Stage3DHandle, Stage3DCanvasProps>(
           const baseAngle = rand() * Math.PI * 2;
           const pairPhase = rand() * Math.PI * 2;
           const spinDir = rand() > 0.5 ? 1 : -1;
-          const radius = 0.31;
+          const radius = 0.32;
 
           for (let partner = 0; partner < 2; partner++) {
             const ang = baseAngle + partner * Math.PI;
@@ -1816,15 +2084,16 @@ export const Stage3DCanvas = forwardRef<Stage3DHandle, Stage3DCanvasProps>(
             specs.push({
               x: px,
               z: pz,
-              baseY: 0.046,
-              heightScale: isFemale ? 0.9 + rand() * 0.08 : 0.98 + rand() * 0.09,
-              buildScale: isFemale ? 0.9 : 1.03,
+              baseY: floorSurfaceY,
+              heightScale: isFemale ? 0.91 + rand() * 0.07 : 0.99 + rand() * 0.08,
+              buildScale: isFemale ? 0.89 : 1.03,
               yaw,
               phase: pairPhase,
-              speed: presetId === 'Wedding' ? 0.85 + rand() * 0.18 : 1.05 + rand() * 0.2,
+              speed: presetId === 'Wedding' ? 0.84 + rand() * 0.16 : 1.05 + rand() * 0.18,
               isFemale,
               hasSkirt: isFemale,
-              onDanceFloor: true,
+              hairKind: isFemale ? (cp % 2 === 0 ? 'updo' : 'long') : 'short',
+              onDanceFloor: hasDanceFloor,
               danceStyle: 'couple',
               coupleCenterX: cx,
               coupleCenterZ: cz,
@@ -1835,7 +2104,7 @@ export const Stage3DCanvas = forwardRef<Stage3DHandle, Stage3DCanvasProps>(
           }
         }
 
-        // Place energetic solo / group dancers on the dance floor
+        // Energetic solo/group dancers around the dance floor (keeping center showcase clear!)
         const floorStyles: DanceStyle[] =
           presetId === 'Wedding'
             ? ['baila', 'baila', 'clap', 'wave', 'handsUp']
@@ -1844,33 +2113,34 @@ export const Stage3DCanvas = forwardRef<Stage3DHandle, Stage3DCanvasProps>(
               : ['handsUp', 'baila', 'wave', 'baila', 'clap', 'handsUp'];
 
         let floorTries = 0;
-        while (specs.length < targetDancers && floorTries < targetDancers * 14) {
+        while (specs.length < targetDancers && floorTries < targetDancers * 18) {
           floorTries++;
-          const x = (rand() - 0.5) * (dfW - 0.95);
-          const z = dfStartZ + 0.65 + rand() * (dfD - 1.2);
-          if (isTooClose(x, z, 0.82)) continue;
+          const x = (rand() - 0.5) * (dfW - 0.85);
+          const z = dfStartZ + 0.65 + rand() * Math.max(1.2, dfD - 1.15);
+          if (inCenterShowcase(x, z)) continue;
+          if (isTooClose(x, z, 0.95)) continue;
           placed.push({ x, z });
           const isFemale = rand() < 0.5;
-          const yawToStage = Math.atan2(-x, -z);
-          const yaw = yawToStage + (rand() - 0.5) * 0.65;
+          const yaw = Math.atan2(-x, -z) + (rand() - 0.5) * 0.6;
           specs.push({
             x,
             z,
-            baseY: 0.046,
-            heightScale: isFemale ? 0.89 + rand() * 0.11 : 0.96 + rand() * 0.12,
-            buildScale: isFemale ? 0.88 + rand() * 0.08 : 0.98 + rand() * 0.1,
+            baseY: floorSurfaceY,
+            heightScale: isFemale ? 0.9 + rand() * 0.1 : 0.97 + rand() * 0.11,
+            buildScale: isFemale ? 0.88 + rand() * 0.07 : 0.99 + rand() * 0.09,
             yaw,
             phase: rand() * Math.PI * 2,
-            speed: 0.92 + rand() * 0.24,
+            speed: 0.92 + rand() * 0.22,
             isFemale,
-            hasSkirt: isFemale && rand() < (presetId === 'Wedding' ? 0.85 : 0.55),
-            onDanceFloor: true,
+            hasSkirt: isFemale && rand() < (presetId === 'Wedding' ? 0.86 : 0.55),
+            hairKind: isFemale ? (rand() < 0.42 ? 'updo' : 'long') : 'short',
+            onDanceFloor: hasDanceFloor,
             danceStyle: floorStyles[Math.floor(rand() * floorStyles.length)],
           });
         }
 
-        // 2. Surrounding Audience flanking & behind the dance floor
-        const spreadX = Math.max(stageW + 5.2, dfW + 5.4, 13.8);
+        // 2. Surrounding Audience framing left, right & behind the dance floor
+        const spreadX = Math.max(stageW + 5.2, dfW + 5.6, 14.0);
         const remaining = Math.max(0, count - specs.length);
         const outerStyles: DanceStyle[] =
           presetId === 'DJNight' || presetId === 'Concert'
@@ -1879,21 +2149,21 @@ export const Stage3DCanvas = forwardRef<Stage3DHandle, Stage3DCanvasProps>(
 
         let outerTries = 0;
         let addedOuter = 0;
-        while (addedOuter < remaining && outerTries < remaining * 16) {
+        while (addedOuter < remaining && outerTries < remaining * 18) {
           outerTries++;
-          const flankSide = rand() < 0.42;
+          const flankSide = rand() < 0.48;
           let x: number;
           let z: number;
           if (flankSide) {
             const side = rand() < 0.5 ? -1 : 1;
             x = side * (dfW / 2 + 0.55 + rand() * Math.max(2.6, (spreadX - dfW) * 0.55));
-            z = dfStartZ + 0.5 + rand() * (dfD + 1.8);
+            z = dfStartZ + 0.45 + rand() * (dfD + 2.0);
           } else {
-            const backDepth = Math.min(5.2, 1.4 + remaining * 0.038);
-            z = dfEndZ + 0.58 + rand() * backDepth;
+            const backDepth = Math.min(5.2, 1.5 + remaining * 0.036);
+            z = dfEndZ + 0.62 + rand() * backDepth;
             x = (rand() - 0.5) * (spreadX * (0.94 + (z - dfEndZ) * 0.05));
           }
-          if (isTooClose(x, z, 0.72)) continue;
+          if (isTooClose(x, z, 0.74)) continue;
           placed.push({ x, z });
           addedOuter++;
           const isFemale = rand() < 0.48;
@@ -1902,13 +2172,14 @@ export const Stage3DCanvas = forwardRef<Stage3DHandle, Stage3DCanvasProps>(
             x,
             z,
             baseY: 0.0,
-            heightScale: isFemale ? 0.89 + rand() * 0.11 : 0.96 + rand() * 0.12,
-            buildScale: isFemale ? 0.88 + rand() * 0.08 : 0.98 + rand() * 0.1,
+            heightScale: isFemale ? 0.9 + rand() * 0.1 : 0.97 + rand() * 0.11,
+            buildScale: isFemale ? 0.88 + rand() * 0.07 : 0.99 + rand() * 0.09,
             yaw,
             phase: rand() * Math.PI * 2,
-            speed: 0.85 + rand() * 0.22,
+            speed: 0.86 + rand() * 0.2,
             isFemale,
-            hasSkirt: isFemale && rand() < (presetId === 'Wedding' ? 0.82 : 0.45),
+            hasSkirt: isFemale && rand() < (presetId === 'Wedding' ? 0.84 : 0.48),
+            hairKind: isFemale ? (rand() < 0.4 ? 'updo' : 'long') : 'short',
             onDanceFloor: false,
             danceStyle: outerStyles[Math.floor(rand() * outerStyles.length)],
           });
@@ -1917,66 +2188,83 @@ export const Stage3DCanvas = forwardRef<Stage3DHandle, Stage3DCanvasProps>(
         const geos = createRealisticHumanPartGeometries();
         const n = specs.length;
 
+        // Matte textured realistic PBR materials (zero shiny plastic mannequin highlights!)
         const fabricMat = new THREE.MeshStandardMaterial({
           color: 0xffffff,
-          roughness: 0.62,
-          metalness: 0.08,
+          map: humanFabricTex,
+          roughness: 0.78,
+          metalness: 0.04,
+        });
+        const shoeMat = new THREE.MeshStandardMaterial({
+          color: 0x16171c,
+          roughness: 0.42,
+          metalness: 0.18,
         });
         const skinMat = new THREE.MeshStandardMaterial({
           color: 0xffffff,
-          roughness: 0.52,
-          metalness: 0.04,
+          roughness: 0.72,
+          metalness: 0.02,
+        });
+        const headSkinMat = new THREE.MeshStandardMaterial({
+          color: 0xffffff,
+          map: humanHeadTex,
+          roughness: 0.72,
+          metalness: 0.02,
         });
         const hairMat = new THREE.MeshStandardMaterial({
           color: 0xffffff,
-          roughness: 0.42,
-          metalness: 0.14,
+          map: humanHairTex,
+          roughness: 0.76,
+          metalness: 0.06,
         });
 
         const leftLeg = new THREE.InstancedMesh(geos.leg, fabricMat, n);
         const rightLeg = new THREE.InstancedMesh(geos.leg, fabricMat, n);
+        const leftShoe = new THREE.InstancedMesh(geos.shoe, shoeMat, n);
+        const rightShoe = new THREE.InstancedMesh(geos.shoe, shoeMat, n);
         const skirt = new THREE.InstancedMesh(geos.skirt, fabricMat, n);
         const torso = new THREE.InstancedMesh(geos.torso, fabricMat, n);
-        const head = new THREE.InstancedMesh(geos.head, skinMat, n);
+        const head = new THREE.InstancedMesh(geos.head, headSkinMat, n);
         const hairShort = new THREE.InstancedMesh(geos.hairShort, hairMat, n);
         const hairLong = new THREE.InstancedMesh(geos.hairLong, hairMat, n);
+        const hairUpdo = new THREE.InstancedMesh(geos.hairUpdo, hairMat, n);
         const leftUpperArm = new THREE.InstancedMesh(geos.upperArm, fabricMat, n);
         const rightUpperArm = new THREE.InstancedMesh(geos.upperArm, fabricMat, n);
         const leftForearm = new THREE.InstancedMesh(geos.forearm, skinMat, n);
         const rightForearm = new THREE.InstancedMesh(geos.forearm, skinMat, n);
 
-        // Diverse Realistic Skin Tones, Hair Tones & Event-Tailored Clothing Palettes
+        // Diverse Realistic Skin Tones, Hair Tones & Refined Event-Tailored Clothing Palettes
         const skinPalette = [
-          new THREE.Color('#d69e76'),
-          new THREE.Color('#c28559'),
-          new THREE.Color('#a66b43'),
-          new THREE.Color('#e3b490'),
-          new THREE.Color('#8e5835'),
-          new THREE.Color('#b87c52'),
+          new THREE.Color('#cfa07c'),
+          new THREE.Color('#bc845d'),
+          new THREE.Color('#9f6842'),
+          new THREE.Color('#dcb291'),
+          new THREE.Color('#885434'),
+          new THREE.Color('#b37a52'),
         ];
         const hairPalette = [
-          new THREE.Color('#141110'),
-          new THREE.Color('#211814'),
-          new THREE.Color('#2e2018'),
-          new THREE.Color('#191518'),
-          new THREE.Color('#3b281c'),
+          new THREE.Color('#191513'),
+          new THREE.Color('#271c16'),
+          new THREE.Color('#34241a'),
+          new THREE.Color('#1d191c'),
+          new THREE.Color('#422e20'),
         ];
 
         const maleOutfits =
           presetId === 'Wedding'
-            ? ['#1b2336', '#28232c', '#1c2b2b', '#2f2925', '#d8cfc0', '#232d42']
+            ? ['#1e273a', '#2c252f', '#1d2d2d', '#332b24', '#cfc4b2', '#263147']
             : presetId === 'Corporate'
-              ? ['#192438', '#242c3b', '#1c2f4a', '#2b3140', '#cad4e3']
-              : ['#1a2030', '#2b1d2e', '#1e2c3f', '#38222a', '#d9dee8', '#252638'];
+              ? ['#1b263b', '#262e3e', '#1e334f', '#2e3444', '#bcc7d6']
+              : ['#1c2233', '#2e1f33', '#1f2e42', '#3a242d', '#cbd2de', '#26283b'];
 
         const femaleOutfits =
           presetId === 'Wedding'
-            ? ['#9f1d35', '#d49a45', '#1d6b58', '#6b2757', '#e8d9c0', '#c44b5e', '#24527a', '#b35c2e']
+            ? ['#991f36', '#c48d3f', '#1e6655', '#682855', '#d9cab2', '#b9495c', '#265075', '#a8572d']
             : presetId === 'Corporate'
-              ? ['#1e3a5f', '#7c243b', '#264653', '#3b3054', '#c9b89e', '#2a374f']
-              : ['#d62857', '#2563eb', '#9333ea', '#0ea5e9', '#f59e0b', '#e2e8f0', '#ec4899'];
+              ? ['#203b5e', '#78253c', '#284754', '#3d3257', '#bfae95', '#2c3a52']
+              : ['#c92854', '#255cd6', '#8630d9', '#1492cc', '#d98c16', '#cbd5e1', '#d6458c'];
 
-        const trouserColors = ['#151a24', '#1f2533', '#292524', '#1a2230', '#232836'];
+        const trouserColors = ['#181d28', '#222836', '#2b2624', '#1c2433', '#252a38'];
         const tmpCol = new THREE.Color();
 
         specs.forEach((sp, idx) => {
@@ -1990,7 +2278,6 @@ export const Stage3DCanvas = forwardRef<Stage3DHandle, Stage3DCanvasProps>(
           torso.setColorAt(idx, tmpCol);
           skirt.setColorAt(idx, tmpCol);
 
-          // Sleeveless / short-sleeve dresses show skin on arms; jackets/suits show fabric on upper arm
           const sleeveless = sp.isFemale && idx % 3 !== 0;
           leftUpperArm.setColorAt(idx, sleeveless ? skin : tmpCol);
           rightUpperArm.setColorAt(idx, sleeveless ? skin : tmpCol);
@@ -2005,16 +2292,20 @@ export const Stage3DCanvas = forwardRef<Stage3DHandle, Stage3DCanvasProps>(
           head.setColorAt(idx, skin);
           hairShort.setColorAt(idx, hair);
           hairLong.setColorAt(idx, hair);
+          hairUpdo.setColorAt(idx, hair);
         });
 
         const allMeshes = [
           leftLeg,
           rightLeg,
+          leftShoe,
+          rightShoe,
           skirt,
           torso,
           head,
           hairShort,
           hairLong,
+          hairUpdo,
           leftUpperArm,
           rightUpperArm,
           leftForearm,
@@ -2030,11 +2321,14 @@ export const Stage3DCanvas = forwardRef<Stage3DHandle, Stage3DCanvasProps>(
           specs,
           leftLeg,
           rightLeg,
+          leftShoe,
+          rightShoe,
           skirt,
           torso,
           head,
           hairShort,
           hairLong,
+          hairUpdo,
           leftUpperArm,
           rightUpperArm,
           leftForearm,
@@ -2257,6 +2551,7 @@ export const Stage3DCanvas = forwardRef<Stage3DHandle, Stage3DCanvasProps>(
 
         renderer.toneMappingExposure = effNight ? 1.15 : 1.22;
         stageNeonMat.color.set(cfg.color);
+        dfNeonMat.color.set(cfg.dfColor || cfg.color);
         archFinGlowMat.color.set(cfg.color);
         boothStdFrontMat.emissive.set(cfg.color);
         ledHaloMat.color.set(cfg.color);
@@ -2380,11 +2675,11 @@ export const Stage3DCanvas = forwardRef<Stage3DHandle, Stage3DCanvasProps>(
           }
         }
 
-        // 3B. Illuminated Event Dance Floor directly in front of the Stage!
-        const dfKey = `${cfg.stW}-${cfg.presetId}-${effNight}`;
+        // 3B. Customizable Illuminated Event Dance Floor directly in front of the Stage!
+        const dfKey = `${cfg.dfStyle}-${cfg.dfW}-${cfg.dfD}-${cfg.dfColor}-${cfg.title}-${cfg.presetId}-${effNight}`;
         if (keys.danceFloor !== dfKey) {
           keys.danceFloor = dfKey;
-          buildDanceFloor(cfg.stW, cfg.presetId, effNight);
+          buildDanceFloor(cfg, effNight);
         }
 
         // 4. Bespoke Plan Signature Decor (Wedding Arch Pillars / Corporate Wings / Club Blades / Concert Crown)
@@ -2541,24 +2836,33 @@ export const Stage3DCanvas = forwardRef<Stage3DHandle, Stage3DCanvasProps>(
               dj.position.set(0, STAGE_HEIGHT + 0.04, bz - 0.54);
 
               const djJacketMat = new THREE.MeshStandardMaterial({
-                color: isWeddingPlan ? 0x181e2c : cfg.presetId === 'Corporate' ? 0x1e293b : 0x171822,
-                roughness: 0.48,
-                metalness: 0.18,
+                color: isWeddingPlan ? 0x1b2232 : cfg.presetId === 'Corporate' ? 0x1e293b : 0x171822,
+                map: humanFabricTex,
+                roughness: 0.72,
+                metalness: 0.08,
               });
               const djPantsMat = new THREE.MeshStandardMaterial({
-                color: 0x11151f,
-                roughness: 0.65,
-                metalness: 0.1,
+                color: 0x121620,
+                map: humanFabricTex,
+                roughness: 0.78,
+                metalness: 0.05,
               });
               const djSkinMat = new THREE.MeshStandardMaterial({
-                color: 0xc98c62,
-                roughness: 0.48,
-                metalness: 0.04,
+                color: 0xc2875e,
+                roughness: 0.72,
+                metalness: 0.02,
+              });
+              const djHeadMat = new THREE.MeshStandardMaterial({
+                color: 0xc2875e,
+                map: humanHeadTex,
+                roughness: 0.72,
+                metalness: 0.02,
               });
               const djHairMat = new THREE.MeshStandardMaterial({
-                color: 0x171210,
-                roughness: 0.38,
-                metalness: 0.15,
+                color: 0x1a1412,
+                map: humanHairTex,
+                roughness: 0.76,
+                metalness: 0.06,
               });
               const hpPadMat = new THREE.MeshStandardMaterial({
                 color: 0x1b2232,
@@ -2578,56 +2882,57 @@ export const Stage3DCanvas = forwardRef<Stage3DHandle, Stage3DCanvasProps>(
               const djTorso = new THREE.Group();
               djTorso.position.set(0, 0.78 * djScale, 0);
               const torsoMesh = new THREE.Mesh(djGeos.torso, djJacketMat);
-              torsoMesh.scale.set(djScale * 1.08, djScale, djScale * 1.04);
+              torsoMesh.scale.set(djScale * 1.06, djScale, djScale * 1.04);
               djTorso.add(torsoMesh);
 
-              // Crisp shirt V-collar on DJ chest
+              // Subtle sculpted shirt collar tucked inside jacket neckline
               const shirtV = new THREE.Mesh(
-                new THREE.BoxGeometry(0.11, 0.2, 0.04),
-                new THREE.MeshStandardMaterial({ color: 0xf4f1ea, roughness: 0.55 }),
+                new THREE.CylinderGeometry(0.055, 0.032, 0.14, 10),
+                new THREE.MeshStandardMaterial({ color: 0xded9cf, roughness: 0.75 }),
               );
-              shirtV.position.set(0, 0.42 * djScale, 0.135 * djScale);
+              shirtV.position.set(0, 0.47 * djScale, 0.088 * djScale);
+              shirtV.scale.set(1.1, 1, 0.55);
               djTorso.add(shirtV);
 
-              // Articulated Head + Hair + Over-Ear Studio Headphones
+              // Articulated Head + Realistic Face + Hair + Over-Ear Studio Headphones
               const djHead = new THREE.Group();
               djHead.position.set(0, 0.545 * djScale, 0);
-              const headMesh = new THREE.Mesh(djGeos.head, djSkinMat);
+              const headMesh = new THREE.Mesh(djGeos.head, djHeadMat);
               headMesh.scale.setScalar(djScale);
               const hairMesh = new THREE.Mesh(djGeos.hairShort, djHairMat);
               hairMesh.scale.setScalar(djScale);
-              const headband = new THREE.Mesh(new THREE.TorusGeometry(0.132 * djScale, 0.016, 8, 22, Math.PI), accentMetal);
+              const headband = new THREE.Mesh(new THREE.TorusGeometry(0.128 * djScale, 0.015, 8, 22, Math.PI), accentMetal);
               headband.position.set(0, 0.215 * djScale, 0);
               for (const side of [-1, 1]) {
-                const cup = new THREE.Mesh(new THREE.CylinderGeometry(0.052, 0.052, 0.036, 14), hpPadMat);
+                const cup = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.05, 0.036, 14), hpPadMat);
                 cup.rotation.z = Math.PI / 2;
-                cup.position.set(side * 0.125 * djScale, 0.195 * djScale, 0);
-                const cupRing = new THREE.Mesh(new THREE.TorusGeometry(0.042, 0.007, 8, 16), stageNeonMat);
+                cup.position.set(side * 0.12 * djScale, 0.195 * djScale, 0);
+                const cupRing = new THREE.Mesh(new THREE.TorusGeometry(0.04, 0.006, 8, 16), stageNeonMat);
                 cupRing.rotation.y = Math.PI / 2;
-                cupRing.position.set(side * 0.143 * djScale, 0.195 * djScale, 0);
+                cupRing.position.set(side * 0.138 * djScale, 0.195 * djScale, 0);
                 djHead.add(cup, cupRing);
               }
               djHead.add(headMesh, hairMesh, headband);
               djTorso.add(djHead);
 
-              // Articulated Left & Right Arms (Shoulders + Elbows)
+              // Seamless Articulated Left & Right Arms (Shoulders tucked smoothly into torso!)
               const leftShoulder = new THREE.Group();
-              leftShoulder.position.set(0.225 * djScale, 0.49 * djScale, 0);
+              leftShoulder.position.set(0.192 * djScale, 0.47 * djScale, 0);
               const lUpper = new THREE.Mesh(djGeos.upperArm, djJacketMat);
               lUpper.scale.setScalar(djScale);
               const leftElbow = new THREE.Group();
-              leftElbow.position.set(0, -0.28 * djScale, 0);
+              leftElbow.position.set(0, -0.275 * djScale, 0);
               const lFore = new THREE.Mesh(djGeos.forearm, djSkinMat);
               lFore.scale.setScalar(djScale);
               leftElbow.add(lFore);
               leftShoulder.add(lUpper, leftElbow);
 
               const rightShoulder = new THREE.Group();
-              rightShoulder.position.set(-0.225 * djScale, 0.49 * djScale, 0);
+              rightShoulder.position.set(-0.192 * djScale, 0.47 * djScale, 0);
               const rUpper = new THREE.Mesh(djGeos.upperArm, djJacketMat);
               rUpper.scale.setScalar(djScale);
               const rightElbow = new THREE.Group();
-              rightElbow.position.set(0, -0.28 * djScale, 0);
+              rightElbow.position.set(0, -0.275 * djScale, 0);
               const rFore = new THREE.Mesh(djGeos.forearm, djSkinMat);
               rFore.scale.setScalar(djScale);
               rightElbow.add(rFore);
@@ -2961,10 +3266,10 @@ export const Stage3DCanvas = forwardRef<Stage3DHandle, Stage3DCanvasProps>(
         }
 
         // 10. Realistic Articulated 3D Crowd & Active Dance Floor Dancers
-        const crowdKey = `${cfg.crowd}-${cfg.stW}-${cfg.presetId}`;
+        const crowdKey = `${cfg.crowd}-${cfg.stW}-${cfg.presetId}-${cfg.dfStyle}-${cfg.dfW}-${cfg.dfD}`;
         if (keys.crowd !== crowdKey) {
           keys.crowd = crowdKey;
-          rebuild3DCrowd(cfg.crowd, cfg.stW, cfg.presetId);
+          rebuild3DCrowd(cfg);
         }
 
         ledDirty = true;
@@ -3055,9 +3360,17 @@ export const Stage3DCanvas = forwardRef<Stage3DHandle, Stage3DCanvasProps>(
         drawLedTexture(t, Math.min(1.2, beat + dropBoost), audio && audio.active ? audio.bins : null, false);
         drawDanceFloorTexture(t, Math.min(1.2, beat + dropBoost), false);
         if (danceFloorDeckMat) {
-          danceFloorDeckMat.emissiveIntensity = effNight
-            ? (cfg.presetId === 'Wedding' ? 0.5 : 0.72) + Math.min(0.4, (beat + dropBoost) * 0.24)
-            : 0.24;
+          if (cfg.dfStyle === 'led') {
+            danceFloorDeckMat.emissiveIntensity = effNight
+              ? 0.52 + Math.min(0.32, (beat + dropBoost) * 0.22)
+              : 0.22;
+          } else if (cfg.dfStyle === 'starlight') {
+            danceFloorDeckMat.emissiveIntensity = effNight ? 0.18 + Math.min(0.08, beat * 0.05) : 0.08;
+          } else if (cfg.dfStyle === 'checkered') {
+            danceFloorDeckMat.emissiveIntensity = effNight ? 0.14 : 0.06;
+          } else {
+            danceFloorDeckMat.emissiveIntensity = effNight ? 0.1 : 0.04;
+          }
         }
 
         strobeFlashLight.intensity =
@@ -3218,11 +3531,14 @@ export const Stage3DCanvas = forwardRef<Stage3DHandle, Stage3DCanvasProps>(
             specs,
             leftLeg,
             rightLeg,
+            leftShoe,
+            rightShoe,
             skirt,
             torso,
             head,
             hairShort,
             hairLong,
+            hairUpdo,
             leftUpperArm,
             rightUpperArm,
             leftForearm,
@@ -3380,7 +3696,7 @@ export const Stage3DCanvas = forwardRef<Stage3DHandle, Stage3DCanvasProps>(
             vScl.set(s, s, s);
             matRoot.compose(vPos, qTmp, vScl);
 
-            // Legs (or Skirt + subtle stepping legs)
+            // Legs + Shoes (or Flowing Skirt + subtle heels)
             if (sp.hasSkirt) {
               eTmp.set(0, torsoTwist * 0.35, torsoRoll * 0.45);
               qTmp.setFromEuler(eTmp);
@@ -3392,24 +3708,28 @@ export const Stage3DCanvas = forwardRef<Stage3DHandle, Stage3DCanvasProps>(
 
               leftLeg.setMatrixAt(i, matZero);
               rightLeg.setMatrixAt(i, matZero);
+              leftShoe.setMatrixAt(i, matZero);
+              rightShoe.setMatrixAt(i, matZero);
             } else {
               skirt.setMatrixAt(i, matZero);
 
-              eTmp.set(lLegRx, 0, 0.03);
+              eTmp.set(lLegRx, 0, 0.025);
               qTmp.setFromEuler(eTmp);
               vPos.set(0.095 * b, 0.8, 0);
               vScl.set(b, 1, b);
               matPart.compose(vPos, qTmp, vScl);
               matPart.premultiply(matRoot);
               leftLeg.setMatrixAt(i, matPart);
+              leftShoe.setMatrixAt(i, matPart);
 
-              eTmp.set(rLegRx, 0, -0.03);
+              eTmp.set(rLegRx, 0, -0.025);
               qTmp.setFromEuler(eTmp);
               vPos.set(-0.095 * b, 0.8, 0);
               vScl.set(b, 1, b);
               matPart.compose(vPos, qTmp, vScl);
               matPart.premultiply(matRoot);
               rightLeg.setMatrixAt(i, matPart);
+              rightShoe.setMatrixAt(i, matPart);
             }
 
             // Torso frame (pivoted at waist y = 0.78)
@@ -3421,27 +3741,33 @@ export const Stage3DCanvas = forwardRef<Stage3DHandle, Stage3DCanvasProps>(
             matTorso.premultiply(matRoot);
             torso.setMatrixAt(i, matTorso);
 
-            // Head & Hair frame (pivoted at neck base y = 0.545 above waist)
+            // Head & Varied Realistic Hairstyles (pivoted at neck base y = 0.545 above waist)
             eTmp.set(headNod, -torsoTwist * 0.45, headTilt, 'YXZ');
             qTmp.setFromEuler(eTmp);
             vPos.set(0, 0.545, 0);
-            vScl.set(1 / b, 1, 1 / b); // keep head proportions crisp regardless of shoulder width
+            vScl.set(1 / b, 1, 1 / b);
             matHead.compose(vPos, qTmp, vScl);
             matHead.premultiply(matTorso);
             head.setMatrixAt(i, matHead);
 
-            if (sp.isFemale) {
+            if (sp.hairKind === 'updo') {
+              hairUpdo.setMatrixAt(i, matHead);
+              hairLong.setMatrixAt(i, matZero);
+              hairShort.setMatrixAt(i, matZero);
+            } else if (sp.hairKind === 'long') {
               hairLong.setMatrixAt(i, matHead);
+              hairUpdo.setMatrixAt(i, matZero);
               hairShort.setMatrixAt(i, matZero);
             } else {
               hairShort.setMatrixAt(i, matHead);
               hairLong.setMatrixAt(i, matZero);
+              hairUpdo.setMatrixAt(i, matZero);
             }
 
-            // Left Arm (Shoulder -> Elbow)
+            // Seamless Left Arm (Shoulder tucked smoothly inside torso yoke at x = +0.184)
             eTmp.set(lShRx, 0, lShRz, 'XYZ');
             qTmp.setFromEuler(eTmp);
-            vPos.set(0.215, 0.485, 0);
+            vPos.set(0.184, 0.468, 0);
             vScl.set(0.96, 1, 0.96);
             matUpper.compose(vPos, qTmp, vScl);
             matUpper.premultiply(matTorso);
@@ -3449,16 +3775,16 @@ export const Stage3DCanvas = forwardRef<Stage3DHandle, Stage3DCanvasProps>(
 
             eTmp.set(lElRx, 0, 0);
             qTmp.setFromEuler(eTmp);
-            vPos.set(0, -0.275, 0);
+            vPos.set(0, -0.272, 0);
             vScl.set(1, 1, 1);
             matFore.compose(vPos, qTmp, vScl);
             matFore.premultiply(matUpper);
             leftForearm.setMatrixAt(i, matFore);
 
-            // Right Arm (Shoulder -> Elbow)
+            // Seamless Right Arm (Shoulder tucked smoothly inside torso yoke at x = -0.184)
             eTmp.set(rShRx, 0, rShRz, 'XYZ');
             qTmp.setFromEuler(eTmp);
-            vPos.set(-0.215, 0.485, 0);
+            vPos.set(-0.184, 0.468, 0);
             vScl.set(0.96, 1, 0.96);
             matUpper.compose(vPos, qTmp, vScl);
             matUpper.premultiply(matTorso);
@@ -3466,7 +3792,7 @@ export const Stage3DCanvas = forwardRef<Stage3DHandle, Stage3DCanvasProps>(
 
             eTmp.set(rElRx, 0, 0);
             qTmp.setFromEuler(eTmp);
-            vPos.set(0, -0.275, 0);
+            vPos.set(0, -0.272, 0);
             vScl.set(1, 1, 1);
             matFore.compose(vPos, qTmp, vScl);
             matFore.premultiply(matUpper);
@@ -3475,11 +3801,14 @@ export const Stage3DCanvas = forwardRef<Stage3DHandle, Stage3DCanvasProps>(
 
           leftLeg.instanceMatrix.needsUpdate = true;
           rightLeg.instanceMatrix.needsUpdate = true;
+          leftShoe.instanceMatrix.needsUpdate = true;
+          rightShoe.instanceMatrix.needsUpdate = true;
           skirt.instanceMatrix.needsUpdate = true;
           torso.instanceMatrix.needsUpdate = true;
           head.instanceMatrix.needsUpdate = true;
           hairShort.instanceMatrix.needsUpdate = true;
           hairLong.instanceMatrix.needsUpdate = true;
+          hairUpdo.instanceMatrix.needsUpdate = true;
           leftUpperArm.instanceMatrix.needsUpdate = true;
           rightUpperArm.instanceMatrix.needsUpdate = true;
           leftForearm.instanceMatrix.needsUpdate = true;
@@ -3548,6 +3877,7 @@ export const Stage3DCanvas = forwardRef<Stage3DHandle, Stage3DCanvasProps>(
         grilleTex.dispose();
         rearCabTex.dispose();
         stageNeonMat.dispose();
+        dfNeonMat.dispose();
         archFinGlowMat.dispose();
         boothProScreenMat.dispose();
         boothStdFrontMat.dispose();
@@ -3556,6 +3886,9 @@ export const Stage3DCanvas = forwardRef<Stage3DHandle, Stage3DCanvasProps>(
         flareTex.dispose();
         ledTex.dispose();
         danceFloorTex.dispose();
+        humanFabricTex.dispose();
+        humanHairTex.dispose();
+        humanHeadTex.dispose();
         pmremCache.forEach((rt) => rt.dispose());
         composer.dispose();
         renderer.dispose();

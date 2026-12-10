@@ -34,6 +34,8 @@ import {
 import {
   BOOTH_OPTIONS,
   COLOR_SWATCHES,
+  DANCE_FLOOR_COLORS,
+  DANCE_FLOOR_OPTIONS,
   EXTRA_OPTIONS,
   LED_PITCH_OPTIONS,
   LED_VISUAL_MODES,
@@ -59,6 +61,7 @@ import { SfxTriggerId, SoundTrackId, stageSoundEngine } from '../../engine/sound
 import {
   BoothId,
   CameraPreset,
+  DanceFloorStyle,
   DemoTier,
   EventPresetId,
   ExtraId,
@@ -1584,6 +1587,138 @@ export const StageStudio: React.FC<StageStudioProps> = ({
                     className="studio-slider"
                     style={sliderTrackStyle(config.stW, 4, 14)}
                   />
+                </div>
+
+                {/* Customizable Front Dance Floor */}
+                <div className="control-well space-y-3.5 rounded-2xl p-4">
+                  <div className="flex items-center justify-between">
+                    <div>
+                      <span className="text-xs font-bold text-[#0B101D]">
+                        {lang === 'si' ? 'ඉදිරිපස ඩාන්ස් ෆ්ලෝර්' : 'Front Dance Floor'}
+                      </span>
+                      <p className="text-[10px] font-medium text-slate-500">
+                        {lang === 'si'
+                          ? 'වර්ගය, ප්‍රමාණය සහ වර්ණය වෙනස් කරන්න'
+                          : 'Customize surface finish, size & glow'}
+                      </p>
+                    </div>
+                    <span className="tabular-nums-mono rounded-md border border-slate-200 bg-white px-2.5 py-0.5 text-[11px] font-bold text-sky-700 shadow-sm">
+                      {config.dfStyle === 'none'
+                        ? lang === 'si'
+                          ? 'නැත'
+                          : 'Off'
+                        : `${config.dfW}×${config.dfD}m`}
+                    </span>
+                  </div>
+
+                  <div className="grid grid-cols-3 gap-1.5 sm:grid-cols-5 lg:grid-cols-3">
+                    {(['starlight', 'led', 'checkered', 'wood', 'none'] as DanceFloorStyle[]).map(
+                      (styleId) => {
+                        const opt = DANCE_FLOOR_OPTIONS[styleId];
+                        const active = config.dfStyle === styleId;
+                        return (
+                          <button
+                            key={styleId}
+                            type="button"
+                            onClick={() => onUpdateConfig({ dfStyle: styleId })}
+                            className={`flex items-center justify-between gap-1 rounded-xl px-2.5 py-2 text-left transition ${
+                              active
+                                ? 'border-2 border-[#E11D48] bg-rose-50/70 text-[#0B101D] shadow-sm'
+                                : 'studio-card text-slate-600'
+                            }`}
+                          >
+                            <span className="flex min-w-0 items-center gap-1.5">
+                              <span
+                                className="h-2.5 w-2.5 shrink-0 rounded-full border border-slate-300/80"
+                                style={{ backgroundColor: opt.swatch }}
+                              />
+                              <span className="truncate text-[10.5px] font-bold">
+                                {t(opt.shortLabel, lang)}
+                              </span>
+                            </span>
+                            <CornerCheck active={active} />
+                          </button>
+                        );
+                      },
+                    )}
+                  </div>
+
+                  {config.dfStyle !== 'none' && (
+                    <div className="space-y-3 border-t border-slate-200/70 pt-3">
+                      <div className="grid grid-cols-2 gap-3">
+                        <div>
+                          <div className="mb-1.5 flex items-center justify-between text-[11px]">
+                            <span className="font-semibold text-slate-600">
+                              {lang === 'si' ? 'පළල' : 'Width'}
+                            </span>
+                            <span className="tabular-nums-mono font-bold text-[#0B101D]">
+                              {config.dfW.toFixed(0)} m
+                            </span>
+                          </div>
+                          <input
+                            type="range"
+                            min={4}
+                            max={12}
+                            step={1}
+                            value={config.dfW}
+                            onChange={(e) => onUpdateConfig({ dfW: Number(e.target.value) })}
+                            className="studio-slider"
+                            style={sliderTrackStyle(config.dfW, 4, 12)}
+                          />
+                        </div>
+                        <div>
+                          <div className="mb-1.5 flex items-center justify-between text-[11px]">
+                            <span className="font-semibold text-slate-600">
+                              {lang === 'si' ? 'ගැඹුර' : 'Depth'}
+                            </span>
+                            <span className="tabular-nums-mono font-bold text-[#0B101D]">
+                              {config.dfD.toFixed(1)} m
+                            </span>
+                          </div>
+                          <input
+                            type="range"
+                            min={3}
+                            max={7}
+                            step={0.5}
+                            value={config.dfD}
+                            onChange={(e) => onUpdateConfig({ dfD: Number(e.target.value) })}
+                            className="studio-slider"
+                            style={sliderTrackStyle(config.dfD, 3, 7)}
+                          />
+                        </div>
+                      </div>
+
+                      <div>
+                        <div className="mb-1.5 flex items-center justify-between text-[10.5px]">
+                          <span className="font-semibold text-slate-600">
+                            {lang === 'si' ? 'ඩාන්ස් ෆ්ලෝර් වර්ණය / LED තීරුව' : 'Floor Trim & Glow Color'}
+                          </span>
+                          <span className="tabular-nums-mono text-[10px] font-bold text-slate-400">
+                            {(config.dfW * config.dfD).toFixed(1)} m²
+                          </span>
+                        </div>
+                        <div className="flex flex-wrap items-center gap-2">
+                          {DANCE_FLOOR_COLORS.map((sw) => {
+                            const active = config.dfColor.toLowerCase() === sw.hex.toLowerCase();
+                            return (
+                              <button
+                                key={sw.hex}
+                                type="button"
+                                title={sw.name}
+                                onClick={() => onUpdateConfig({ dfColor: sw.hex })}
+                                className={`h-6 w-6 rounded-full border transition ${
+                                  active
+                                    ? 'scale-110 border-[#E11D48] ring-2 ring-[#E11D48]/30'
+                                    : 'border-slate-300 hover:scale-105'
+                                }`}
+                                style={{ backgroundColor: sw.hex }}
+                              />
+                            );
+                          })}
+                        </div>
+                      </div>
+                    </div>
+                  )}
                 </div>
               </div>
             )}

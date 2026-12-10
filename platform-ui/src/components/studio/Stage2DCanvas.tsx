@@ -987,23 +987,24 @@ export const Stage2DCanvas = forwardRef<StageCanvasHandle, Stage2DCanvasProps>(
         w: number,
         h: number,
         floorY: number,
-        stageW: number,
-        presetId: StageConfig['presetId'],
-        accent: string,
+        ppm: number,
+        cfg: StageConfig,
         night: boolean,
         timeSec: number,
       ) => {
+        if (cfg.dfStyle === 'none') return null;
         const bandH = h - floorY;
         if (bandH < 36) return null;
 
         const cx = w / 2;
         const yTop = floorY + 5;
-        const yBot = h - 4;
-        const topHalfW = Math.min(w * 0.33, Math.max(stageW * 0.45, w * 0.21));
-        const botHalfW = Math.min(w * 0.46, topHalfW * 1.48);
+        const depthFactor = Math.max(0.58, Math.min(0.98, 0.56 + (cfg.dfD / 7) * 0.4));
+        const yBot = Math.min(h - 4, yTop + (bandH - 9) * depthFactor);
+        const topHalfW = Math.min(w * 0.36, Math.max(w * 0.16, (cfg.dfW * ppm) * 0.48));
+        const botHalfW = Math.min(w * 0.47, topHalfW * (1.35 + depthFactor * 0.22));
         const beat = Math.pow(Math.abs(Math.sin(timeSec * Math.PI * 2.1)), 4);
-        const isWedding = presetId === 'Wedding';
-        const isCorp = presetId === 'Corporate';
+        const floorAccent = cfg.dfColor || cfg.color;
+        const style = cfg.dfStyle;
 
         // Helper mapping normalized dance floor coords (u in [-1, 1], v in [0, 1]) to screen perspective
         const mapPt = (u: number, v: number): [number, number] => {
@@ -1023,7 +1024,7 @@ export const Stage2DCanvas = forwardRef<StageCanvasHandle, Stage2DCanvasProps>(
           (yTop + yBot) * 0.52,
           botHalfW * 1.12,
         );
-        halo.addColorStop(0, rgba(accent, night ? 0.28 + beat * 0.1 : 0.14));
+        halo.addColorStop(0, rgba(floorAccent, night ? 0.25 + beat * 0.08 : 0.12));
         halo.addColorStop(1, 'rgba(0,0,0,0)');
         g.fillStyle = halo;
         g.fillRect(0, floorY, w, bandH);
@@ -1036,7 +1037,7 @@ export const Stage2DCanvas = forwardRef<StageCanvasHandle, Stage2DCanvasProps>(
         g.lineTo(cx + botHalfW + pad, yBot + 2);
         g.lineTo(cx - botHalfW - pad, yBot + 2);
         g.closePath();
-        g.fillStyle = isWedding ? '#C89E54' : '#334155';
+        g.fillStyle = style === 'starlight' || style === 'wood' ? '#C49A52' : '#334155';
         g.fill();
 
         // Main dance floor clip path
@@ -1049,18 +1050,18 @@ export const Stage2DCanvas = forwardRef<StageCanvasHandle, Stage2DCanvasProps>(
         g.save();
         g.clip();
 
-        const cols = 8;
-        const rows = 5;
+        const cols = Math.max(4, Math.round(cfg.dfW));
+        const rows = Math.max(3, Math.round(cfg.dfD));
 
-        if (isWedding) {
+        if (style === 'starlight') {
           const baseG = g.createLinearGradient(0, yTop, 0, yBot);
-          baseG.addColorStop(0, night ? '#DDD0BA' : '#F4ECE0');
-          baseG.addColorStop(0.55, night ? '#EDE3D2' : '#FAF5EC');
-          baseG.addColorStop(1, night ? '#D4C3A7' : '#EAE0CE');
+          baseG.addColorStop(0, night ? '#C9B99F' : '#EAE0CE');
+          baseG.addColorStop(0.55, night ? '#D9CCB5' : '#F3EBDD');
+          baseG.addColorStop(1, night ? '#BCA98B' : '#DFD2BC');
           g.fillStyle = baseG;
           g.fillRect(cx - botHalfW - 4, yTop - 2, botHalfW * 2 + 8, yBot - yTop + 4);
 
-          // Glossy Ivory-Champagne Perspective Acrylic Panels
+          // Glossy Champagne Acrylic Panel Checkerboard
           for (let r = 0; r < rows; r++) {
             const v0 = r / rows;
             const v1 = (r + 1) / rows;
@@ -1071,7 +1072,7 @@ export const Stage2DCanvas = forwardRef<StageCanvasHandle, Stage2DCanvasProps>(
               const [x10, y10] = mapPt(u1, v0);
               const [x11, y11] = mapPt(u1, v1);
               const [x01, y01] = mapPt(u0, v1);
-              g.fillStyle = (r + c) % 2 === 0 ? 'rgba(255, 252, 245, 0.34)' : 'rgba(202, 174, 130, 0.2)';
+              g.fillStyle = (r + c) % 2 === 0 ? 'rgba(255, 250, 240, 0.34)' : 'rgba(136, 108, 72, 0.2)';
               g.beginPath();
               g.moveTo(x00, y00);
               g.lineTo(x10, y10);
@@ -1082,9 +1083,9 @@ export const Stage2DCanvas = forwardRef<StageCanvasHandle, Stage2DCanvasProps>(
             }
           }
 
-          // Champagne gold tile grout grid
-          g.strokeStyle = 'rgba(180, 140, 76, 0.42)';
-          g.lineWidth = 1;
+          // Champagne bronze tile seams
+          g.strokeStyle = 'rgba(128, 96, 48, 0.48)';
+          g.lineWidth = 1.1;
           g.beginPath();
           for (let c = 1; c < cols; c++) {
             const u = -1 + (c / cols) * 2;
@@ -1102,37 +1103,50 @@ export const Stage2DCanvas = forwardRef<StageCanvasHandle, Stage2DCanvasProps>(
           }
           g.stroke();
 
-          // Subtle Perspective Wedding Center Crest Rings
-          const [ccx, ccy] = mapPt(0, 0.48);
-          g.strokeStyle = rgba(accent, 0.55 + beat * 0.2);
+          // Perspective Center Crest & Subtle Etched Monogram
+          const [ccx, ccy] = mapPt(0, 0.46);
+          g.strokeStyle = rgba(floorAccent, 0.68 + beat * 0.16);
           g.lineWidth = 1.6;
-          const rx = (topHalfW + botHalfW) * 0.14;
+          const rx = (topHalfW + botHalfW) * 0.13;
           const ry = (yBot - yTop) * 0.15;
           g.beginPath();
-          g.ellipse(ccx - rx * 0.22, ccy, rx, ry, 0, 0, Math.PI * 2);
+          g.ellipse(ccx - rx * 0.2, ccy, rx, ry, 0, 0, Math.PI * 2);
           g.stroke();
           g.beginPath();
-          g.ellipse(ccx + rx * 0.22, ccy, rx, ry, 0, 0, Math.PI * 2);
+          g.ellipse(ccx + rx * 0.2, ccy, rx, ry, 0, 0, Math.PI * 2);
           g.stroke();
 
-          // Twinkling Starlight LED Diodes across Acrylic Floor
+          if (cfg.title.trim()) {
+            g.save();
+            g.translate(ccx, ccy);
+            g.scale(1, 0.56);
+            g.font = '700 13px "Plus Jakarta Sans", "Noto Sans Sinhala", sans-serif';
+            g.fillStyle = 'rgba(72, 50, 22, 0.6)';
+            g.textAlign = 'center';
+            g.textBaseline = 'middle';
+            g.fillText(cfg.title.slice(0, 20), 0, 0);
+            g.restore();
+          }
+
+          // Twinkling Starlight LED Pin-Lights
           for (let i = 0; i < 48; i++) {
             const su = -0.9 + (((i * 197 + 23) % 941) / 941) * 1.8;
             const sv = 0.08 + (((i * 131 + 59) % 887) / 887) * 0.86;
             const [sx, sy] = mapPt(su, sv);
             const tw = 0.25 + 0.75 * Math.pow(0.5 + 0.5 * Math.sin(timeSec * (2.3 + (i % 4) * 0.5) + i * 1.7), 2);
-            const rDot = (1.3 + sv * 1.4) * (0.8 + tw * 0.6);
+            const rDot = (1.3 + sv * 1.3) * (0.8 + tw * 0.55);
             const sg = g.createRadialGradient(sx, sy, 0.2, sx, sy, rDot * 2.4);
             sg.addColorStop(0, `rgba(255, 252, 236, ${0.95 * tw})`);
-            sg.addColorStop(0.5, `rgba(255, 224, 150, ${0.48 * tw})`);
+            sg.addColorStop(0.5, rgba(floorAccent, 0.5 * tw));
             sg.addColorStop(1, 'rgba(255, 224, 150, 0)');
             g.fillStyle = sg;
             g.beginPath();
             g.arc(sx, sy, rDot * 2.4, 0, Math.PI * 2);
             g.fill();
           }
-        } else if (isCorp) {
-          g.fillStyle = '#0F182A';
+        } else if (style === 'checkered') {
+          // Luxury Glossy Black & Pearl Marble Ballroom Checkered Dance Floor!
+          g.fillStyle = '#0D121D';
           g.fillRect(cx - botHalfW - 4, yTop - 2, botHalfW * 2 + 8, yBot - yTop + 4);
           for (let r = 0; r < rows; r++) {
             const v0 = r / rows;
@@ -1144,11 +1158,37 @@ export const Stage2DCanvas = forwardRef<StageCanvasHandle, Stage2DCanvasProps>(
               const [x10, y10] = mapPt(u1, v0);
               const [x11, y11] = mapPt(u1, v1);
               const [x01, y01] = mapPt(u0, v1);
-              const dist = Math.hypot((u0 + u1) * 0.5, (v0 + v1) * 0.5 - 0.5);
-              const pulse = 0.5 + 0.5 * Math.sin(timeSec * 1.9 - dist * 6.5);
-              g.fillStyle = (r + c) % 2 === 0 ? '#16233A' : '#111C30';
-              g.strokeStyle = rgba(accent, 0.22 + pulse * 0.24 + beat * 0.14);
-              g.lineWidth = 1.1;
+              const isLight = (r + c) % 2 === 0;
+              g.fillStyle = isLight ? '#D4CCC0' : '#151B29';
+              g.strokeStyle = isLight ? 'rgba(120, 110, 96, 0.3)' : 'rgba(148, 163, 184, 0.16)';
+              g.lineWidth = 0.9;
+              g.beginPath();
+              g.moveTo(x00, y00);
+              g.lineTo(x10, y10);
+              g.lineTo(x11, y11);
+              g.lineTo(x01, y01);
+              g.closePath();
+              g.fill();
+              g.stroke();
+            }
+          }
+        } else if (style === 'wood') {
+          // Warm Polished Oak Ballroom Parquet Floor!
+          g.fillStyle = '#714628';
+          g.fillRect(cx - botHalfW - 4, yTop - 2, botHalfW * 2 + 8, yBot - yTop + 4);
+          for (let r = 0; r < rows; r++) {
+            const v0 = r / rows;
+            const v1 = (r + 1) / rows;
+            for (let c = 0; c < cols; c++) {
+              const u0 = -1 + (c / cols) * 2;
+              const u1 = -1 + ((c + 1) / cols) * 2;
+              const [x00, y00] = mapPt(u0, v0);
+              const [x10, y10] = mapPt(u1, v0);
+              const [x11, y11] = mapPt(u1, v1);
+              const [x01, y01] = mapPt(u0, v1);
+              g.fillStyle = (r + c) % 2 === 0 ? '#8E5A35' : '#7A4B2A';
+              g.strokeStyle = 'rgba(42, 24, 12, 0.42)';
+              g.lineWidth = 1;
               g.beginPath();
               g.moveTo(x00, y00);
               g.lineTo(x10, y10);
@@ -1160,8 +1200,8 @@ export const Stage2DCanvas = forwardRef<StageCanvasHandle, Stage2DCanvasProps>(
             }
           }
         } else {
-          // Interactive Beat-Synced LED Matrix Dance Floor (Club / Baila & Concert)
-          g.fillStyle = '#080C18';
+          // Interactive Beat-Synced RGB LED Matrix Dance Floor!
+          g.fillStyle = '#070B16';
           g.fillRect(cx - botHalfW - 4, yTop - 2, botHalfW * 2 + 8, yBot - yTop + 4);
           for (let r = 0; r < rows; r++) {
             const v0 = r / rows;
@@ -1175,11 +1215,11 @@ export const Stage2DCanvas = forwardRef<StageCanvasHandle, Stage2DCanvasProps>(
               const [x01, y01] = mapPt(u0, v1);
               const dist = Math.hypot((u0 + u1) * 0.5, (v0 + v1) * 0.5 - 0.5);
               const wave = 0.5 + 0.5 * Math.sin(timeSec * 3.8 - dist * 8.5 + (r + c) * 0.5);
-              const glow = Math.min(1, 0.2 + wave * 0.52 + beat * 0.34);
-              const altCyan = (r + c) % 2 === 1 && presetId === 'DJNight';
-              const tileCol = (a: number) => (altCyan ? `rgba(34, 211, 238, ${a})` : rgba(accent, a));
-              g.fillStyle = tileCol(0.16 + glow * 0.42);
-              g.strokeStyle = tileCol(0.38 + glow * 0.48);
+              const glow = Math.min(1, 0.22 + wave * 0.52 + beat * 0.34);
+              const altCyan = (r + c) % 2 === 1 && cfg.presetId === 'DJNight';
+              const tileCol = (a: number) => (altCyan ? `rgba(34, 211, 238, ${a})` : rgba(floorAccent, a));
+              g.fillStyle = tileCol(0.18 + glow * 0.44);
+              g.strokeStyle = tileCol(0.42 + glow * 0.48);
               g.lineWidth = 1.2;
               g.beginPath();
               g.moveTo(x00, y00);
@@ -1202,12 +1242,12 @@ export const Stage2DCanvas = forwardRef<StageCanvasHandle, Stage2DCanvasProps>(
         g.fillRect(cx - botHalfW, yTop, botHalfW * 2, yBot - yTop);
         g.restore();
 
-        // Glowing Neon Perimeter Frame around Dance Floor
+        // Customizable Glowing Perimeter LED Trim Frame
         g.save();
-        g.shadowColor = accent;
+        g.shadowColor = floorAccent;
         g.shadowBlur = 10;
-        g.strokeStyle = rgba(accent, 0.92);
-        g.lineWidth = 2.2;
+        g.strokeStyle = rgba(floorAccent, 0.94);
+        g.lineWidth = 2.4;
         g.beginPath();
         g.moveTo(cx - topHalfW, yTop);
         g.lineTo(cx + topHalfW, yTop);
@@ -1281,20 +1321,21 @@ export const Stage2DCanvas = forwardRef<StageCanvasHandle, Stage2DCanvasProps>(
         const dancers: Dancer2D[] = [];
         const baseScale = Math.min(1.12, Math.max(0.58, bandH / 165));
 
-        // 1. Active Full-Body Dancers ON the Illuminated Dance Floor
+        // 1. Active Full-Body Dancers ON the Illuminated Dance Floor (leaving center showcase visible!)
         if (dfGeom) {
-          const floorCount = Math.min(20, Math.max(6, Math.round(crowdCount / 7.5)));
+          const floorCount = Math.min(14, Math.max(4, Math.round(crowdCount / 10)));
           const coupleCount =
             presetId === 'Wedding'
-              ? Math.min(4, Math.floor(floorCount / 3))
+              ? Math.min(3, Math.floor(floorCount / 3))
               : presetId === 'Corporate'
                 ? Math.min(2, Math.floor(floorCount / 4))
                 : 1;
 
-          // Place dancing couples nicely spread across the dance floor
+          // Place dancing couples gracefully on left/right sides of the dance floor
+          const coupleSlots = [-0.66, 0.66, -0.44, 0.44];
           for (let cp = 0; cp < coupleCount; cp++) {
-            const cu = -0.68 + ((cp + 0.5) / Math.max(1, coupleCount)) * 1.36 + Math.sin(cp * 4.3) * 0.08;
-            const cv = 0.28 + ((cp * 37) % 10) * 0.045;
+            const cu = coupleSlots[cp % coupleSlots.length] + Math.sin(cp * 4.3) * 0.05;
+            const cv = cp < 2 ? 0.48 + cp * 0.08 : 0.72;
             const phase = cp * 1.85;
             const swayU = Math.sin(timeSec * tempo * 0.45 + phase) * 0.025;
             const sep = 0.085;
@@ -1324,7 +1365,7 @@ export const Stage2DCanvas = forwardRef<StageCanvasHandle, Stage2DCanvasProps>(
             }
           }
 
-          // Place energetic Baila / Hands-Up / Wave / Clap dancers on the dance floor
+          // Place energetic Baila / Hands-Up / Wave / Clap dancers framing the dance floor
           const soloCount = Math.max(4, floorCount - coupleCount * 2);
           const styles: Dancer2D['style'][] =
             presetId === 'Wedding'
@@ -1337,9 +1378,13 @@ export const Stage2DCanvas = forwardRef<StageCanvasHandle, Stage2DCanvasProps>(
             const row = i % 2;
             const slot = Math.floor(i / 2);
             const perRow = Math.ceil(soloCount / 2);
-            const rawU = -0.82 + ((slot + 0.5 + (row * 0.28 - 0.14)) / Math.max(1, perRow)) * 1.64;
-            const u = Math.max(-0.88, Math.min(0.88, rawU + Math.sin(i * 5.7) * 0.06));
-            const v = row === 0 ? 0.34 + ((i * 23) % 10) * 0.026 : 0.64 + ((i * 19) % 10) * 0.022;
+            const rawU = -0.84 + ((slot + 0.5 + (row * 0.24 - 0.12)) / Math.max(1, perRow)) * 1.68;
+            let u = Math.max(-0.9, Math.min(0.9, rawU + Math.sin(i * 5.7) * 0.05));
+            const v = row === 0 ? 0.34 + ((i * 23) % 10) * 0.022 : 0.72 + ((i * 19) % 10) * 0.018;
+            // Keep central monogram/tile showcase clear on the back/mid dance floor
+            if (row === 0 && Math.abs(u) < 0.28) {
+              u = (u >= 0 ? 1 : -1) * (0.34 + (i % 3) * 0.14);
+            }
             const [fx, fy] = dfGeom.mapPt(u, v);
             const isFemale = (i + row) % 2 === 1;
             const idx = i + 17;
@@ -1485,20 +1530,31 @@ export const Stage2DCanvas = forwardRef<StageCanvasHandle, Stage2DCanvasProps>(
             g.lineWidth = 0.8;
             g.stroke();
           } else {
-            // Articulated trousers + shoes stepping to the rhythm
+            // Articulated trousers + distinct dark dress shoes stepping to the rhythm
+            const lFootX = fx - 5.2 * sc + stepL * 0.45;
+            const lFootY = fy - 1.5 * sc - Math.max(0, -stepL * 0.45);
+            const rFootX = fx + 5.2 * sc + stepR * 0.45;
+            const rFootY = fy - 1.5 * sc - Math.max(0, -stepR * 0.45);
             g.strokeStyle = d.pants;
             g.lineWidth = Math.max(3.2, 6.2 * sc);
             g.beginPath();
             g.moveTo(fx - 4.4 * sc, hipY);
-            g.lineTo(fx - 5.2 * sc + stepL * 0.45, fy - 1.5 * sc - Math.max(0, -stepL * 0.45));
+            g.lineTo(lFootX, lFootY);
             g.moveTo(fx + 4.4 * sc, hipY);
-            g.lineTo(fx + 5.2 * sc + stepR * 0.45, fy - 1.5 * sc - Math.max(0, -stepR * 0.45));
+            g.lineTo(rFootX, rFootY);
             g.stroke();
+
+            // Distinct leather shoes
+            g.fillStyle = '#0F1117';
+            g.beginPath();
+            g.ellipse(lFootX, lFootY + 1.2 * sc, 3.8 * sc, 2.0 * sc, 0, 0, Math.PI * 2);
+            g.ellipse(rFootX, rFootY + 1.2 * sc, 3.8 * sc, 2.0 * sc, 0, 0, Math.PI * 2);
+            g.fill();
           }
 
-          // Compute Articulated 2-Segment Arm Targets for Each Dance Move!
-          const lShX = shX - shW * 0.92;
-          const rShX = shX + shW * 0.92;
+          // Compute Articulated 2-Segment Arm Targets (tucked smoothly into shoulders!)
+          const lShX = shX - shW * 0.82;
+          const rShX = shX + shW * 0.82;
           const armY = shY + 3.5 * sc;
           let lElX = lShX - 4 * sc;
           let lElY = armY + 11 * sc;
@@ -1641,9 +1697,22 @@ export const Stage2DCanvas = forwardRef<StageCanvasHandle, Stage2DCanvasProps>(
           g.lineTo(fx - hipW * 0.85, hipY + 1 * sc);
           g.closePath();
           g.fill();
-          g.strokeStyle = rgba(accent, d.onFloor ? 0.45 : 0.28);
-          g.lineWidth = 1;
+          g.strokeStyle = rgba(accent, d.onFloor ? 0.36 : 0.24);
+          g.lineWidth = 0.9;
           g.stroke();
+
+          // Subtle clothing detail: saree diagonal gold drape or suit waist belt/back vent
+          if (d.hasSkirt && presetId === 'Wedding') {
+            g.strokeStyle = 'rgba(240, 200, 120, 0.55)';
+            g.lineWidth = Math.max(1.2, 2.2 * sc);
+            g.beginPath();
+            g.moveTo(shX - shW * 0.55, shY + 2 * sc);
+            g.lineTo(fx + hipW * 0.72, hipY - 1 * sc);
+            g.stroke();
+          } else if (!d.isFemale) {
+            g.fillStyle = 'rgba(10, 12, 18, 0.45)';
+            g.fillRect(fx - hipW * 0.84, hipY - 2.2 * sc, hipW * 1.68, 2.2 * sc);
+          }
 
           // Neck & Head (warm realistic skin tone)
           g.fillStyle = d.skin;
@@ -1741,8 +1810,8 @@ export const Stage2DCanvas = forwardRef<StageCanvasHandle, Stage2DCanvasProps>(
           ctx.restore();
         }
 
-        // Illuminated Perspective Dance Floor right in front of the stage!
-        const dfGeom = draw2DDanceFloor(ctx, w, h, floorY, stageW, cfg.presetId, cfg.color, night, timeSec);
+        // Customizable Illuminated Perspective Dance Floor right in front of the stage!
+        const dfGeom = draw2DDanceFloor(ctx, w, h, floorY, ppm, cfg, night, timeSec);
 
         ctx.drawImage(stageBuf, 0, 0);
 
@@ -1919,45 +1988,69 @@ export const Stage2DCanvas = forwardRef<StageCanvasHandle, Stage2DCanvasProps>(
           }
         }
 
-        // Dedicated Illuminated Dance Floor Footprint directly in front of the Stage
-        const dfWM = Math.min(cfg.stW + 0.8, Math.max(6.2, cfg.stW * 0.92));
-        const dfDM = 5.0;
+        // Customizable Dance Floor Footprint directly in front of the Stage
+        const hasDf = cfg.dfStyle !== 'none';
+        const dfWM = Math.max(4, Math.min(12, cfg.dfW || 7));
+        const dfDM = Math.max(3, Math.min(7, cfg.dfD || 5));
         const dfW = dfWM * ppm;
         const dfH = dfDM * ppm;
         const dfTop = stageTopY + stageD + 0.5 * ppm;
         const dfLeft = cx - dfW / 2;
 
-        ctx.fillStyle = cfg.presetId === 'Wedding' ? '#FFFBF0' : '#EFF6FF';
-        ctx.strokeStyle = cfg.presetId === 'Wedding' ? '#D97706' : '#0284C7';
-        ctx.lineWidth = 1.8;
-        ctx.fillRect(dfLeft, dfTop, dfW, dfH);
-        ctx.strokeRect(dfLeft, dfTop, dfW, dfH);
+        if (hasDf) {
+          const dfAccent = cfg.dfColor || cfg.color;
+          ctx.fillStyle =
+            cfg.dfStyle === 'wood'
+              ? '#FDF3E7'
+              : cfg.dfStyle === 'checkered'
+                ? '#F1F5F9'
+                : cfg.dfStyle === 'starlight'
+                  ? '#FFFBF0'
+                  : '#EFF6FF';
+          ctx.strokeStyle = dfAccent;
+          ctx.lineWidth = 2;
+          ctx.fillRect(dfLeft, dfTop, dfW, dfH);
+          ctx.strokeRect(dfLeft, dfTop, dfW, dfH);
 
-        // Modular Dance Floor Panel Grid
-        const tileCols = 8;
-        const tileRows = 5;
-        ctx.strokeStyle = cfg.presetId === 'Wedding' ? 'rgba(217, 119, 6, 0.2)' : 'rgba(2, 132, 199, 0.16)';
-        ctx.lineWidth = 0.8;
-        ctx.beginPath();
-        for (let c = 1; c < tileCols; c++) {
-          const tx = dfLeft + (c / tileCols) * dfW;
-          ctx.moveTo(tx, dfTop);
-          ctx.lineTo(tx, dfTop + dfH);
+          const tileCols = Math.max(4, Math.round(dfWM));
+          const tileRows = Math.max(3, Math.round(dfDM));
+          if (cfg.dfStyle === 'checkered') {
+            for (let r = 0; r < tileRows; r++) {
+              for (let c = 0; c < tileCols; c++) {
+                if ((r + c) % 2 === 1) {
+                  ctx.fillStyle = 'rgba(15, 23, 42, 0.14)';
+                  ctx.fillRect(dfLeft + (c / tileCols) * dfW, dfTop + (r / tileRows) * dfH, dfW / tileCols, dfH / tileRows);
+                }
+              }
+            }
+          }
+          ctx.strokeStyle = rgba(dfAccent, 0.25);
+          ctx.lineWidth = 0.8;
+          ctx.beginPath();
+          for (let c = 1; c < tileCols; c++) {
+            const tx = dfLeft + (c / tileCols) * dfW;
+            ctx.moveTo(tx, dfTop);
+            ctx.lineTo(tx, dfTop + dfH);
+          }
+          for (let r = 1; r < tileRows; r++) {
+            const ty = dfTop + (r / tileRows) * dfH;
+            ctx.moveTo(dfLeft, ty);
+            ctx.lineTo(dfLeft + dfW, ty);
+          }
+          ctx.stroke();
+
+          ctx.font = '700 9px "JetBrains Mono", monospace';
+          ctx.fillStyle = '#0F172A';
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.fillText(
+            `DANCE FLOOR (${cfg.dfStyle.toUpperCase()}) · ${dfWM.toFixed(1)}m × ${dfDM.toFixed(1)}m`,
+            cx,
+            dfTop + 11,
+          );
         }
-        for (let r = 1; r < tileRows; r++) {
-          const ty = dfTop + (r / tileRows) * dfH;
-          ctx.moveTo(dfLeft, ty);
-          ctx.lineTo(dfLeft + dfW, ty);
-        }
-        ctx.stroke();
 
-        ctx.font = '700 9px "JetBrains Mono", monospace';
-        ctx.fillStyle = cfg.presetId === 'Wedding' ? '#B45309' : '#0369A1';
-        ctx.textAlign = 'center';
-        ctx.textBaseline = 'middle';
-        ctx.fillText(`DANCE FLOOR · ${dfWM.toFixed(1)}m × ${dfDM.toFixed(1)}m`, cx, dfTop + 11);
-
-        const crowdTop = dfTop + dfH + 0.45 * ppm;
+        const crowdTop = hasDf ? dfTop + dfH + 0.45 * ppm : stageTopY + stageD + 1.2 * ppm;
         const crowdW = Math.min(w - padX * 2, (cfg.stW + 4.4) * ppm);
         const crowdH = Math.max(42, h - crowdTop - padY * 0.85);
         ctx.fillStyle = 'rgba(255,255,255,0.7)';
@@ -1969,18 +2062,20 @@ export const Stage2DCanvas = forwardRef<StageCanvasHandle, Stage2DCanvasProps>(
 
         if (cfg.crowd > 0) {
           // Dancers on Dance Floor
-          const dfGuests = Math.min(Math.round(cfg.crowd * 0.42), 36);
-          const dfCols = Math.max(6, Math.round(dfW / 22));
-          for (let i = 0; i < dfGuests; i++) {
-            const r = Math.floor(i / dfCols);
-            const c = i % dfCols;
-            const dx = dfLeft + 14 + (c / Math.max(1, dfCols - 1)) * (dfW - 28) + Math.sin(i * 2.7) * 4;
-            const dy = dfTop + 24 + r * 16 + Math.cos(i * 3.1) * 3;
-            if (dy < dfTop + dfH - 10) {
-              ctx.fillStyle = cfg.presetId === 'Wedding' ? '#D97706' : '#E11D48';
-              ctx.beginPath();
-              ctx.arc(dx, dy, 3.2, 0, Math.PI * 2);
-              ctx.fill();
+          const dfGuests = hasDf ? Math.min(Math.round(cfg.crowd * 0.28), 26) : 0;
+          if (hasDf) {
+            const dfCols = Math.max(6, Math.round(dfW / 24));
+            for (let i = 0; i < dfGuests; i++) {
+              const r = Math.floor(i / dfCols);
+              const c = i % dfCols;
+              const dx = dfLeft + 14 + (c / Math.max(1, dfCols - 1)) * (dfW - 28) + Math.sin(i * 2.7) * 4;
+              const dy = dfTop + 24 + r * 16 + Math.cos(i * 3.1) * 3;
+              if (dy < dfTop + dfH - 10) {
+                ctx.fillStyle = cfg.dfColor || '#D97706';
+                ctx.beginPath();
+                ctx.arc(dx, dy, 3.2, 0, Math.PI * 2);
+                ctx.fill();
+              }
             }
           }
 

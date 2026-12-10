@@ -1,5 +1,6 @@
 import {
   BOOTH_OPTIONS,
+  DANCE_FLOOR_OPTIONS,
   EXTRA_OPTIONS,
   LED_PITCH_OPTIONS,
   LIGHTING_OPTIONS,
@@ -44,11 +45,14 @@ export function computeTechnicalStats(cfg: StageConfig): TechnicalStats {
   const minViewDistM = LED_PITCH_OPTIONS[cfg.pitch].minViewDistM;
 
   const extrasWatts = cfg.extras.reduce((sum, ex) => sum + EXTRA_OPTIONS[ex].watts, 0);
+  const dfAreaSqm = cfg.dfStyle !== 'none' ? cfg.dfW * cfg.dfD : 0;
+  const dfWatts = dfAreaSqm * DANCE_FLOOR_OPTIONS[cfg.dfStyle].wattsPerSqm;
   const totalWatts =
     areaSqm * 350 +
     LIGHTING_OPTIONS[cfg.lights].watts +
     SOUND_OPTIONS[cfg.sound].watts +
     BOOTH_OPTIONS[cfg.booth].watts +
+    dfWatts +
     extrasWatts;
 
   const kw = Number((totalWatts / 1000).toFixed(1));
@@ -105,6 +109,20 @@ export function calculateQuote(cfg: StageConfig): QuoteResult {
     `ස්ටේජ් ප්ලැට්ෆෝම් ${cfg.stW}m${daySuffix}`,
     stageCost,
   );
+
+  // 2B. Custom Dance Floor
+  if (cfg.dfStyle !== 'none') {
+    const dfOpt = DANCE_FLOOR_OPTIONS[cfg.dfStyle];
+    const dfArea = Number((cfg.dfW * cfg.dfD).toFixed(1));
+    const dfCost = dfArea * dfOpt.ratePerSqmLkr * dayFactor;
+    pushLine(
+      'dancefloor',
+      `Dance Floor · ${dfOpt.label.en} (${cfg.dfW}×${cfg.dfD}m)${daySuffix}`,
+      `ඩාන්ස් ෆ්ලෝර් · ${dfOpt.label.si} (${cfg.dfW}×${cfg.dfD}m)${daySuffix}`,
+      dfCost,
+      `${dfArea} m²`,
+    );
+  }
 
   // 3. DJ Booth
   if (cfg.booth !== 'none') {
@@ -375,6 +393,10 @@ export function encodeConfigToHash(cfg: StageConfig, tier: number, lang: Lang): 
     h: String(cfg.ledH),
     p: cfg.pitch,
     s: String(cfg.stW),
+    dfs: cfg.dfStyle,
+    dfw: String(cfg.dfW),
+    dfd: String(cfg.dfD),
+    dfc: cfg.dfColor.replace('#', ''),
     b: cfg.booth,
     so: cfg.sound,
     l: cfg.lights,
@@ -430,6 +452,17 @@ export function decodeConfigFromHash(hash: string): {
 
   const booth = p.get('b');
   if (booth === 'none' || booth === 'std' || booth === 'pro') patch.booth = booth;
+
+  const dfs = p.get('dfs');
+  if (dfs === 'none' || dfs === 'starlight' || dfs === 'led' || dfs === 'checkered' || dfs === 'wood') {
+    patch.dfStyle = dfs;
+  }
+  const dfw = Number(p.get('dfw'));
+  if (!Number.isNaN(dfw) && dfw >= 4) patch.dfW = Math.max(4, Math.min(12, Math.round(dfw)));
+  const dfd = Number(p.get('dfd'));
+  if (!Number.isNaN(dfd) && dfd >= 3) patch.dfD = Math.max(3, Math.min(7, Math.round(dfd * 2) / 2));
+  const dfc = p.get('dfc');
+  if (dfc && /^[0-9a-fA-F]{6}$/.test(dfc)) patch.dfColor = `#${dfc}`;
 
   const sound = p.get('so');
   if (sound === 'none' || sound === 's' || sound === 'm' || sound === 'l') patch.sound = sound;

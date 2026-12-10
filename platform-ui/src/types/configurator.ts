@@ -5,6 +5,7 @@ export type View2DMode = 'front' | 'top';
 export type CameraPreset = 'front' | 'crowd' | 'dj' | 'top' | 'side';
 
 export type BoothId = 'none' | 'std' | 'pro';
+export type DanceFloorStyle = 'none' | 'starlight' | 'led' | 'checkered' | 'wood';
 export type SoundId = 'none' | 's' | 'm' | 'l';
 export type LightId = 'none' | 'par' | 'moving' | 'full';
 export type ExtraId = 'laser' | 'fog' | 'truss';
@@ -28,6 +29,10 @@ export interface StageConfig {
   ledH: number; // meters, snaps to 0.5m (2 to 5)
   pitch: LedPitch;
   stW: number; // meters (4 to 14)
+  dfStyle: DanceFloorStyle;
+  dfW: number; // meters (4 to 12)
+  dfD: number; // meters (3 to 7)
+  dfColor: string;
   booth: BoothId;
   sound: SoundId;
   lights: LightId;

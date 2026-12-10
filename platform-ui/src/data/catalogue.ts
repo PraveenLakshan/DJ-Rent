@@ -1,6 +1,7 @@
 import {
   BilingualText,
   BoothId,
+  DanceFloorStyle,
   ExtraId,
   LedPitch,
   LedVisualMode,
@@ -92,6 +93,69 @@ export const BOOTH_OPTIONS: Record<
     watts: 800,
   },
 };
+
+export const DANCE_FLOOR_OPTIONS: Record<
+  DanceFloorStyle,
+  {
+    label: BilingualText;
+    shortLabel: BilingualText;
+    desc: BilingualText;
+    ratePerSqmLkr: number;
+    wattsPerSqm: number;
+    swatch: string;
+  }
+> = {
+  starlight: {
+    label: { en: 'Starlight Acrylic', si: 'ස්ටාර්ලයිට් ඇක්‍රිලික්' },
+    shortLabel: { en: 'Starlight', si: 'ස්ටාර්ලයිට්' },
+    desc: { en: 'Pearl/ivory glossy deck with twinkling LED stars', si: 'දිලිසෙන LED තරු සහිත ඇක්‍රිලික්' },
+    ratePerSqmLkr: 2200,
+    wattsPerSqm: 12,
+    swatch: '#E5B96F',
+  },
+  led: {
+    label: { en: 'Interactive LED Matrix', si: 'LED මැට්‍රික්ස්' },
+    shortLabel: { en: 'LED Matrix', si: 'LED ෆ්ලෝර්' },
+    desc: { en: 'Beat-synced full RGB glowing video tiles', si: 'සංගීතයට දැල්වෙන LED ටයිල්' },
+    ratePerSqmLkr: 3200,
+    wattsPerSqm: 45,
+    swatch: '#FF3D57',
+  },
+  checkered: {
+    label: { en: 'Marble Checkered', si: 'චෙකර්ඩ් මාබල්' },
+    shortLabel: { en: 'Checkered', si: 'චෙකර්ඩ්' },
+    desc: { en: 'Classic glossy black & pearl ballroom squares', si: 'කළු සහ සුදු මාබල් රටාව' },
+    ratePerSqmLkr: 1800,
+    wattsPerSqm: 5,
+    swatch: '#334155',
+  },
+  wood: {
+    label: { en: 'Oak Ballroom Parquet', si: 'ඕක් පාර්කට්' },
+    shortLabel: { en: 'Oak Wood', si: 'ඕක් ලී' },
+    desc: { en: 'Warm polished timber parquet with brass trim', si: 'උණුසුම් ලී පාර්කට් ඩාන්ස් ෆ්ලෝර්' },
+    ratePerSqmLkr: 1600,
+    wattsPerSqm: 5,
+    swatch: '#9A6338',
+  },
+  none: {
+    label: { en: 'No Dance Floor', si: 'ඩාන්ස් ෆ්ලෝර් නැත' },
+    shortLabel: { en: 'None', si: 'නැත' },
+    desc: { en: 'Use existing venue floor surface', si: 'ශාලාවේ බිම පමණක්' },
+    ratePerSqmLkr: 0,
+    wattsPerSqm: 0,
+    swatch: '#94A3B8',
+  },
+};
+
+export const DANCE_FLOOR_COLORS = [
+  { hex: '#E5B96F', name: 'Champagne Gold' },
+  { hex: '#F8FAFC', name: 'Pearl White' },
+  { hex: '#FF3D57', name: 'Crimson Neon' },
+  { hex: '#22D3EE', name: 'Electric Cyan' },
+  { hex: '#5FA8FF', name: 'Royal Blue' },
+  { hex: '#A06BFF', name: 'Club Violet' },
+  { hex: '#1E293B', name: 'Midnight Slate' },
+] as const;
 
 export const SOUND_OPTIONS: Record<
   SoundId,
