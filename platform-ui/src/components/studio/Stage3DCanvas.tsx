@@ -937,6 +937,15 @@ export const Stage3DCanvas = forwardRef<Stage3DHandle, Stage3DCanvasProps>(
       danceFloorTex.colorSpace = THREE.SRGBColorSpace;
       danceFloorTex.anisotropy = Math.min(8, renderer.capabilities.getMaxAnisotropy());
 
+      // Dynamic 3-Panel Wrap-Around DJ Booth Front LED Pixel Matrix Texture
+      const boothLedCanvas = document.createElement('canvas');
+      boothLedCanvas.width = 576;
+      boothLedCanvas.height = 192;
+      const boothLedCtx = boothLedCanvas.getContext('2d')!;
+      const boothLedTex = new THREE.CanvasTexture(boothLedCanvas);
+      boothLedTex.colorSpace = THREE.SRGBColorSpace;
+      boothLedTex.anisotropy = Math.min(8, renderer.capabilities.getMaxAnisotropy());
+
       // Persistent Sub-Groups
       const venueGroup = new THREE.Group();
       const stageGroup = new THREE.Group();
@@ -1002,6 +1011,11 @@ export const Stage3DCanvas = forwardRef<Stage3DHandle, Stage3DCanvasProps>(
         opacity: 0.55,
         toneMapped: false,
       });
+      const boothFacadeMat = new THREE.MeshBasicMaterial({
+        map: boothLedTex,
+        toneMapped: false,
+        color: new THREE.Color(1.0, 1.0, 1.0),
+      });
       const boothProScreenMat = new THREE.MeshBasicMaterial({
         map: ledTex,
         toneMapped: false,
@@ -1061,6 +1075,7 @@ export const Stage3DCanvas = forwardRef<Stage3DHandle, Stage3DCanvasProps>(
 
       let crowdData: {
         specs: CrowdPersonSpec[];
+        shadowDisc: THREE.InstancedMesh;
         leftLeg: THREE.InstancedMesh;
         rightLeg: THREE.InstancedMesh;
         leftShoe: THREE.InstancedMesh;
@@ -1079,6 +1094,7 @@ export const Stage3DCanvas = forwardRef<Stage3DHandle, Stage3DCanvasProps>(
 
       let danceFloorDeckMat: THREE.MeshPhysicalMaterial | null = null;
       let lastDfDrawMs = 0;
+      let lastBoothLedDrawMs = 0;
 
       const fxBursts = { spark: 0, laser: 0, cheer: 0, drop: 0 };
 
@@ -2218,6 +2234,17 @@ export const Stage3DCanvas = forwardRef<Stage3DHandle, Stage3DCanvasProps>(
           metalness: 0.06,
         });
 
+        const shadowDiscGeo = new THREE.PlaneGeometry(0.66, 0.66);
+        shadowDiscGeo.rotateX(-Math.PI / 2);
+        const shadowDiscMat = new THREE.MeshBasicMaterial({
+          map: poolTex,
+          color: 0x05070e,
+          transparent: true,
+          opacity: 0.44,
+          depthWrite: false,
+        });
+        const shadowDisc = new THREE.InstancedMesh(shadowDiscGeo, shadowDiscMat, n);
+
         const leftLeg = new THREE.InstancedMesh(geos.leg, fabricMat, n);
         const rightLeg = new THREE.InstancedMesh(geos.leg, fabricMat, n);
         const leftShoe = new THREE.InstancedMesh(geos.shoe, shoeMat, n);
@@ -2296,6 +2323,7 @@ export const Stage3DCanvas = forwardRef<Stage3DHandle, Stage3DCanvasProps>(
         });
 
         const allMeshes = [
+          shadowDisc,
           leftLeg,
           rightLeg,
           leftShoe,
@@ -2319,6 +2347,7 @@ export const Stage3DCanvas = forwardRef<Stage3DHandle, Stage3DCanvasProps>(
 
         crowdData = {
           specs,
+          shadowDisc,
           leftLeg,
           rightLeg,
           leftShoe,
@@ -2334,6 +2363,212 @@ export const Stage3DCanvas = forwardRef<Stage3DHandle, Stage3DCanvasProps>(
           leftForearm,
           rightForearm,
         };
+      };
+
+      /** Modern 3-Panel Wrap-Around DJ Booth Front LED Pixel Matrix Renderer */
+      const drawBoothLedTexture = (
+        timeSec: number,
+        beat: number,
+        audioBins: Uint8Array | null,
+        force = false,
+      ) => {
+        const cfg = configRef.current;
+        if (cfg.booth === 'none') return;
+        const nowMs = performance.now();
+        if (!force && nowMs - lastBoothLedDrawMs < 33) return;
+        lastBoothLedDrawMs = nowMs;
+
+        const w = boothLedCanvas.width;
+        const h = boothLedCanvas.height;
+        const pattern = cfg.boothLed || 'chevron';
+        const rgbAccent = hexToRgbStr(cfg.color);
+
+        // Deep matte obsidian LED pixel carrier background
+        boothLedCtx.fillStyle = '#05070d';
+        boothLedCtx.fillRect(0, 0, w, h);
+
+        if (pattern === 'sync') {
+          boothLedCtx.drawImage(ledCanvas, 0, 0, w, h);
+          // Subtle physical LED pixel-grid mask over mirrored content
+          boothLedCtx.fillStyle = 'rgba(0,0,0,0.28)';
+          for (let y = 0; y < h; y += 6) boothLedCtx.fillRect(0, y, w, 1.5);
+          for (let x = 0; x < w; x += 6) boothLedCtx.fillRect(x, 0, 1.5, h);
+        } else {
+          const cols = 48;
+          const rows = 16;
+          const cellW = w / cols;
+          const cellH = h / rows;
+          const dotR = Math.min(cellW, cellH) * 0.34;
+          const pulse = 0.72 + beat * 0.32;
+
+          for (let r = 0; r < rows; r++) {
+            const ny = (r + 0.5) / rows; // 0..1 top to bottom
+            const cy = Math.abs(ny - 0.5) * 2; // 0 at center, 1 at edge
+            const py = (r + 0.5) * cellH;
+
+            for (let c = 0; c < cols; c++) {
+              const nx = (c + 0.5) / cols; // 0..1 left to right
+              const cx = Math.abs(nx - 0.5) * 2; // 0 at center, 1 at outer wing edge
+              const px = (c + 0.5) * cellW;
+
+              let cr = 18;
+              let cg = 22;
+              let cb = 34;
+              let intensity = 0.14;
+
+              if (pattern === 'rgb') {
+                // Iconic Modern RGB X-Chevron Pixel Matrix (Crimson X + Emerald Chevrons + Electric Blue Triangles!)
+                const diagDist = Math.abs(cx - cy);
+                const wave = Math.sin(timeSec * 4.2 - (cx + cy) * 5.2);
+                const shimmer = 0.75 + 0.25 * wave;
+
+                if (diagDist < 0.21) {
+                  // Primary Crimson-Red X Cross
+                  cr = 255;
+                  cg = 34 + Math.max(0, Math.round(wave * 32));
+                  cb = 52;
+                  intensity = (0.85 + beat * 0.25) * shimmer;
+                } else if (diagDist < 0.44 && cy > cx) {
+                  // Emerald-Green Flanking Chevron Bands (Top & Bottom)
+                  cr = 26;
+                  cg = 255;
+                  cb = 92;
+                  intensity = (0.78 + beat * 0.24) * (0.75 + 0.25 * Math.cos(timeSec * 3.6 - cy * 5));
+                } else if (cy > cx + 0.42) {
+                  // Electric-Blue Inner Top/Bottom Triangles
+                  cr = 38;
+                  cg = 108;
+                  cb = 255;
+                  intensity = 0.76 + beat * 0.22;
+                } else if (cx > 0.76 && diagDist > 0.36) {
+                  // Side Wing Rim Accent Glow
+                  const sideWave = 0.5 + 0.5 * Math.sin(timeSec * 3.2 + ny * 6);
+                  cr = sideWave > 0.5 ? 255 : 24;
+                  cg = sideWave > 0.5 ? 48 : 235;
+                  cb = sideWave > 0.5 ? 64 : 110;
+                  intensity = 0.48 + sideWave * 0.34;
+                } else {
+                  // Dim matte unlit diode socket
+                  cr = 20;
+                  cg = 26;
+                  cb = 40;
+                  intensity = 0.2;
+                }
+              } else if (pattern === 'chevron') {
+                // Luxury Architectural Geometric X-Chevron & Nested Diamond LED Matrix (Synced to Event Color!)
+                const [ar, ag, ab] = rgbAccent.split(',').map((v) => Number(v.trim()) || 229);
+                const diagDist = Math.abs(cx - cy);
+                const diamond = Math.abs(cx * 0.85 + cy * 0.85 - ((timeSec * 0.65) % 1.6));
+                const secondary = Math.abs(cx * 0.85 + cy * 0.85 - (((timeSec * 0.65) + 0.8) % 1.6));
+                const edgeFrame = cx > 0.92 || cy > 0.88;
+
+                if (diagDist < 0.16) {
+                  // Bright white-hot accent X beam
+                  cr = Math.min(255, Math.round(ar * 0.65 + 100));
+                  cg = Math.min(255, Math.round(ag * 0.65 + 100));
+                  cb = Math.min(255, Math.round(ab * 0.65 + 100));
+                  intensity = 0.92 + beat * 0.2;
+                } else if (diamond < 0.16 || secondary < 0.14) {
+                  // Expanding rhythmic geometric diamonds
+                  cr = ar;
+                  cg = ag;
+                  cb = ab;
+                  intensity = 0.8 + beat * 0.25;
+                } else if (edgeFrame) {
+                  cr = ar;
+                  cg = ag;
+                  cb = ab;
+                  intensity = 0.72;
+                } else if (diagDist < 0.34) {
+                  // Soft warm halo chevron flank
+                  cr = Math.round(ar * 0.75);
+                  cg = Math.round(ag * 0.75);
+                  cb = Math.round(ab * 0.75);
+                  intensity = 0.42 + beat * 0.15;
+                } else {
+                  cr = 22;
+                  cg = 26;
+                  cb = 38;
+                  intensity = 0.18;
+                }
+              } else {
+                // Live 48-Band Pixel EQ Spectrum Across All 3 Wrap-Around Panels!
+                const [ar, ag, ab] = rgbAccent.split(',').map((v) => Number(v.trim()) || 56);
+                let amp: number;
+                if (audioBins && audioBins.length > 0) {
+                  const binIdx = Math.min(audioBins.length - 1, Math.floor(cx * (audioBins.length * 0.65)));
+                  amp = 0.14 + (audioBins[binIdx] / 255) * 0.84;
+                } else {
+                  const env = 1 - cx * 0.35;
+                  amp =
+                    (0.18 +
+                      0.62 *
+                        Math.abs(Math.sin(timeSec * 2.8 + c * 0.36)) *
+                        (0.6 + 0.4 * Math.cos(timeSec * 1.5 - c * 0.24)) +
+                      beat * 0.22) *
+                    env;
+                }
+                const rowFromBottom = (rows - 1 - r) / (rows - 1);
+                if (rowFromBottom <= amp) {
+                  const isPeak = rowFromBottom > amp - 0.11;
+                  if (isPeak) {
+                    cr = 255;
+                    cg = 255;
+                    cb = 255;
+                    intensity = 0.96;
+                  } else if (rowFromBottom > 0.62) {
+                    cr = 255;
+                    cg = 72;
+                    cb = 112;
+                    intensity = 0.9;
+                  } else {
+                    cr = ar;
+                    cg = ag;
+                    cb = ab;
+                    intensity = 0.78 + rowFromBottom * 0.25;
+                  }
+                } else {
+                  cr = 18;
+                  cg = 22;
+                  cb = 34;
+                  intensity = 0.16;
+                }
+              }
+
+              // Draw individual glowing LED pixel diode + soft halo
+              const alpha = Math.min(1, intensity * pulse);
+              if (intensity > 0.35) {
+                const glowR = dotR * 2.25;
+                const g = boothLedCtx.createRadialGradient(px, py, dotR * 0.2, px, py, glowR);
+                g.addColorStop(0, `rgba(${cr}, ${cg}, ${cb}, ${alpha})`);
+                g.addColorStop(0.55, `rgba(${cr}, ${cg}, ${cb}, ${alpha * 0.36})`);
+                g.addColorStop(1, `rgba(${cr}, ${cg}, ${cb}, 0)`);
+                boothLedCtx.fillStyle = g;
+                boothLedCtx.beginPath();
+                boothLedCtx.arc(px, py, glowR, 0, Math.PI * 2);
+                boothLedCtx.fill();
+              }
+
+              boothLedCtx.fillStyle =
+                intensity > 0.65
+                  ? `rgba(${Math.min(255, cr + 48)}, ${Math.min(255, cg + 48)}, ${Math.min(255, cb + 48)}, ${alpha})`
+                  : `rgba(${cr}, ${cg}, ${cb}, ${Math.min(1, intensity + 0.15)})`;
+              boothLedCtx.beginPath();
+              boothLedCtx.arc(px, py, dotR, 0, Math.PI * 2);
+              boothLedCtx.fill();
+            }
+          }
+        }
+
+        // Crisp subtle vertical panel divider mullions (Left Wing | Center Panel | Right Wing)
+        boothLedCtx.fillStyle = 'rgba(6, 9, 16, 0.92)';
+        boothLedCtx.fillRect(Math.round(w * 0.23) - 2, 0, 4, h);
+        boothLedCtx.fillRect(Math.round(w * 0.77) - 2, 0, 4, h);
+        boothLedCtx.strokeStyle = `rgba(${rgbAccent}, 0.55)`;
+        boothLedCtx.lineWidth = 2;
+        boothLedCtx.strokeRect(1, 1, w - 2, h - 2);
+
+        boothLedTex.needsUpdate = true;
       };
 
       // Cinema-Grade LED Wall Drawing (Bespoke graphics per Event Plan!)
@@ -2673,6 +2908,15 @@ export const Stage3DCanvas = forwardRef<Stage3DHandle, Stage3DCanvasProps>(
               addBox(0.94, 0.022, 0.03, stageNeonMat, sx, stepH - 0.015, -1.2 + st * 0.46 + 0.22, stageGroup);
             }
           }
+
+          // Sleek Modern Stage-Front Architectural Floor LED Wash Bars along the Stage Lip
+          const barCount = cfg.stW >= 10 ? 6 : 4;
+          const barHousingMat = new THREE.MeshStandardMaterial({ color: 0x131824, metalness: 0.85, roughness: 0.26 });
+          for (let b = 0; b < barCount; b++) {
+            const bx = -cfg.stW / 2 + 0.85 + (b / Math.max(1, barCount - 1)) * (cfg.stW - 1.7);
+            addBox(0.58, 0.06, 0.09, barHousingMat, bx, STAGE_HEIGHT + 0.03, STAGE_DEPTH / 2 - 0.14, stageGroup);
+            addBox(0.52, 0.018, 0.04, stageNeonMat, bx, STAGE_HEIGHT + 0.065, STAGE_DEPTH / 2 - 0.14, stageGroup);
+          }
         }
 
         // 3B. Customizable Illuminated Event Dance Floor directly in front of the Stage!
@@ -2731,7 +2975,7 @@ export const Stage3DCanvas = forwardRef<Stage3DHandle, Stage3DCanvasProps>(
           }
         }
 
-        // 6. Monolithic Architectural DJ Booth (Tailored Pearl/Gold for Wedding vs Dark Glass/Titanium!)
+        // 6. Modern Faceted 3-Panel Wrap-Around LED Matrix DJ Booth (Center + Angled Left/Right LED Wings!)
         const boothKey = `${cfg.booth}-${djVisible}-${cfg.presetId}`;
         if (keys.booth !== boothKey) {
           keys.booth = boothKey;
@@ -2741,20 +2985,30 @@ export const Stage3DCanvas = forwardRef<Stage3DHandle, Stage3DCanvasProps>(
           if (cfg.booth !== 'none') {
             const isPro = cfg.booth === 'pro';
             const isWeddingPlan = cfg.presetId === 'Wedding';
-            const bz = 0.14;
+            const bz = 0.18;
             const chassisMat = new THREE.MeshPhysicalMaterial({
-              color: isWeddingPlan ? 0xf3ece0 : 0x0d121c,
-              roughness: 0.18,
-              metalness: isWeddingPlan ? 0.12 : 0.65,
-              clearcoat: 0.92,
+              color: 0x0b0f18,
+              roughness: 0.2,
+              metalness: 0.72,
+              clearcoat: 0.9,
               clearcoatRoughness: 0.1,
             });
             const accentMetal = new THREE.MeshStandardMaterial({
-              color: isWeddingPlan ? 0xe5b96f : 0x384359,
-              metalness: 0.88,
-              roughness: 0.24,
+              color: isWeddingPlan ? 0xe5b96f : 0x5c6b85,
+              metalness: 0.9,
+              roughness: 0.2,
             });
-            const darkDeckMat = new THREE.MeshStandardMaterial({ color: 0x111622, roughness: 0.3, metalness: 0.7 });
+            const darkDeckMat = new THREE.MeshStandardMaterial({ color: 0x101520, roughness: 0.28, metalness: 0.72 });
+            const glassGlazeMat = new THREE.MeshPhysicalMaterial({
+              color: 0x090d16,
+              roughness: 0.08,
+              metalness: 0.12,
+              clearcoat: 1.0,
+              clearcoatRoughness: 0.06,
+              transparent: true,
+              opacity: 0.14,
+              depthWrite: false,
+            });
             const cyanLed = new THREE.MeshBasicMaterial({ color: 0x38bdf8, toneMapped: false });
             const greenCue = new THREE.MeshBasicMaterial({ color: 0x22c55e, toneMapped: false });
             const amberLed = new THREE.MeshBasicMaterial({ color: 0xf59e0b, toneMapped: false });
@@ -2766,51 +3020,137 @@ export const Stage3DCanvas = forwardRef<Stage3DHandle, Stage3DCanvasProps>(
               metalness: 0.55,
             });
 
-            addContactAo(4.2, 2.0, 0, STAGE_HEIGHT + 0.008, bz, boothGroup, 0.68);
+            // Helper creating a UV-sliced LED panel so the pixel matrix wraps seamlessly across Left | Center | Right!
+            const createSlicedLedPlane = (pw: number, ph: number, u0: number, u1: number) => {
+              const g = new THREE.PlaneGeometry(pw, ph);
+              const uv = g.attributes.uv as THREE.BufferAttribute;
+              for (let k = 0; k < uv.count; k++) {
+                uv.setX(k, THREE.MathUtils.lerp(u0, u1, uv.getX(k)));
+              }
+              uv.needsUpdate = true;
+              return g;
+            };
 
-            addBox(3.12, 0.14, 0.96, chassisMat, 0, STAGE_HEIGHT + 0.07, bz, boothGroup, true);
-            addBox(3.18, 0.032, 1.02, stageNeonMat, 0, STAGE_HEIGHT + 0.145, bz, boothGroup);
+            addContactAo(4.5, 2.2, 0, STAGE_HEIGHT + 0.008, bz, boothGroup, 0.7);
 
-            addBox(3.4, 0.94, 1.12, chassisMat, 0, STAGE_HEIGHT + 0.64, bz, boothGroup, true);
-            addBox(3.64, 0.065, 1.28, accentMetal, 0, STAGE_HEIGHT + 1.12, bz, boothGroup, true);
+            // Subtle front deck light-spill glowing in front of the LED DJ facade
+            const boothSpill = new THREE.Mesh(new THREE.PlaneGeometry(4.6, 2.0), stageSpillMat);
+            boothSpill.rotation.x = -Math.PI / 2;
+            boothSpill.position.set(0, STAGE_HEIGHT + 0.014, bz + 0.95);
+            boothGroup.add(boothSpill);
+
+            // Floating illuminated plinth + inner deck chassis behind the 3-panel LED facade
+            addBox(3.2, 0.11, 0.96, chassisMat, 0, STAGE_HEIGHT + 0.055, bz - 0.06, boothGroup, true);
+            addBox(3.28, 0.028, 1.02, stageNeonMat, 0, STAGE_HEIGHT + 0.118, bz - 0.04, boothGroup);
+            addBox(2.96, 0.96, 0.92, chassisMat, 0, STAGE_HEIGHT + 0.62, bz - 0.06, boothGroup, true);
+            // Sleek brushed metallic DJ tabletop counter
+            addBox(3.52, 0.06, 1.18, accentMetal, 0, STAGE_HEIGHT + 1.11, bz - 0.02, boothGroup, true);
+            addBox(3.38, 0.025, 1.06, darkDeckMat, 0, STAGE_HEIGHT + 1.148, bz - 0.02, boothGroup);
+
+            // === 3-PANEL FACETED WRAP-AROUND LED PIXEL FACADE ===
+            const panelH = 0.98;
+            const panelY = STAGE_HEIGHT + 0.62;
+            const centerW = 2.32;
+            const wingW = 0.94;
+            const frontZ = bz + 0.56;
+            const wingAngle = 0.44; // ~25 deg wrap-around fold!
+
+            // 1) Center Wide Front LED Panel (UV 0.23 .. 0.77)
+            const centerGroup = new THREE.Group();
+            centerGroup.position.set(0, panelY, frontZ);
+            addBox(centerW + 0.06, panelH + 0.06, 0.08, chassisMat, 0, 0, -0.045, centerGroup, true);
+            addBox(centerW + 0.08, 0.036, 0.1, accentMetal, 0, panelH / 2 + 0.032, -0.035, centerGroup);
+            addBox(centerW + 0.08, 0.036, 0.1, accentMetal, 0, -panelH / 2 - 0.032, -0.035, centerGroup);
+            if (isPro) {
+              addBox(centerW + 0.06, 0.022, 0.03, stageNeonMat, 0, panelH / 2 + 0.056, 0.01, centerGroup);
+            }
+            const centerLedMesh = new THREE.Mesh(
+              createSlicedLedPlane(centerW, panelH, 0.23, 0.77),
+              boothFacadeMat,
+            );
+            centerLedMesh.position.z = 0.004;
+            const centerGlass = new THREE.Mesh(new THREE.PlaneGeometry(centerW, panelH), glassGlazeMat);
+            centerGlass.position.z = 0.012;
+            centerGroup.add(centerLedMesh, centerGlass);
+            boothGroup.add(centerGroup);
+
+            // 2) Left & Right Angled Wing LED Panels (UV 0.0..0.23 & 0.77..1.0)
             for (const side of [-1, 1]) {
-              const wing = addBox(0.2, 0.96, 1.18, accentMetal, side * 1.76, STAGE_HEIGHT + 0.64, bz, boothGroup, true);
-              wing.rotation.z = side * 0.11;
-              addBox(0.025, 0.82, 0.03, stageNeonMat, side * 1.72, STAGE_HEIGHT + 0.64, bz + 0.59, boothGroup);
+              const hingeX = side * (centerW / 2 + 0.02);
+              // Vertical metallic corner hinge mullion
+              addBox(0.055, panelH + 0.1, 0.1, accentMetal, hingeX, panelY, frontZ - 0.02, boothGroup);
+              addBox(0.018, panelH, 0.025, stageNeonMat, hingeX, panelY, frontZ + 0.03, boothGroup);
+
+              const wingPivot = new THREE.Group();
+              wingPivot.position.set(hingeX, panelY, frontZ);
+              wingPivot.rotation.y = side * -wingAngle;
+
+              const wx = side * (wingW / 2);
+              addBox(wingW + 0.04, panelH + 0.06, 0.08, chassisMat, wx, 0, -0.045, wingPivot, true);
+              addBox(wingW + 0.06, 0.036, 0.1, accentMetal, wx, panelH / 2 + 0.032, -0.035, wingPivot);
+              addBox(wingW + 0.06, 0.036, 0.1, accentMetal, wx, -panelH / 2 - 0.032, -0.035, wingPivot);
+              // Outer end-cap rail + optional Pro vertical neon edge blade
+              addBox(0.05, panelH + 0.1, 0.1, accentMetal, side * (wingW + 0.02), 0, -0.03, wingPivot);
+              if (isPro) {
+                addBox(0.028, panelH + 0.04, 0.035, stageNeonMat, side * (wingW + 0.048), 0, 0.01, wingPivot);
+                addBox(wingW + 0.04, 0.022, 0.03, stageNeonMat, wx, panelH / 2 + 0.056, 0.01, wingPivot);
+              }
+
+              const wingLed = new THREE.Mesh(
+                createSlicedLedPlane(wingW, panelH, side === -1 ? 0.0 : 0.77, side === -1 ? 0.23 : 1.0),
+                boothFacadeMat,
+              );
+              wingLed.position.set(wx, 0, 0.004);
+              const wingGlass = new THREE.Mesh(new THREE.PlaneGeometry(wingW, panelH), glassGlazeMat);
+              wingGlass.position.set(wx, 0, 0.012);
+              wingPivot.add(wingLed, wingGlass);
+              boothGroup.add(wingPivot);
             }
 
-            const frontScreen = new THREE.Mesh(
-              new THREE.PlaneGeometry(3.04, 0.78),
-              isPro ? boothProScreenMat : boothStdFrontMat,
-            );
-            frontScreen.position.set(0, STAGE_HEIGHT + 0.64, bz + 0.575);
-            boothGroup.add(frontScreen);
-            addBox(3.26, 0.034, 0.036, stageNeonMat, 0, STAGE_HEIGHT + 1.06, bz + 0.58, boothGroup);
-            addBox(3.26, 0.024, 0.036, accentMetal, 0, STAGE_HEIGHT + 0.22, bz + 0.58, boothGroup);
-
-            for (const x of [-0.78, 0.78]) {
-              addBox(0.56, 0.075, 0.46, darkDeckMat, x, STAGE_HEIGHT + 1.18, bz, boothGroup);
+            // Pioneer CDJ-3000 Style Twin Decks + Glowing Waveform Screens + 4-Ch Club Mixer
+            for (const x of [-0.76, 0.76]) {
+              addBox(0.56, 0.075, 0.46, darkDeckMat, x, STAGE_HEIGHT + 1.185, bz - 0.02, boothGroup);
+              // Tilted glowing CDJ waveform screen
+              const screen = addBox(0.32, 0.02, 0.12, cyanLed, x, STAGE_HEIGHT + 1.23, bz - 0.16, boothGroup);
+              screen.rotation.x = 0.28;
               const jog = new THREE.Mesh(new THREE.CylinderGeometry(0.155, 0.165, 0.03, 24), accentMetal);
-              jog.position.set(x, STAGE_HEIGHT + 1.23, bz + 0.04);
+              jog.position.set(x, STAGE_HEIGHT + 1.235, bz + 0.04);
               const ring = new THREE.Mesh(new THREE.TorusGeometry(0.145, 0.012, 8, 24), cyanLed);
               ring.rotation.x = Math.PI / 2;
-              ring.position.set(x, STAGE_HEIGHT + 1.245, bz + 0.04);
+              ring.position.set(x, STAGE_HEIGHT + 1.25, bz + 0.04);
               boothGroup.add(jog, ring);
-              addBox(0.035, 0.014, 0.035, greenCue, x - 0.2, STAGE_HEIGHT + 1.225, bz + 0.15, boothGroup);
-              addBox(0.035, 0.014, 0.035, amberLed, x - 0.2, STAGE_HEIGHT + 1.225, bz + 0.09, boothGroup);
+              addBox(0.036, 0.014, 0.036, greenCue, x - 0.2, STAGE_HEIGHT + 1.23, bz + 0.15, boothGroup);
+              addBox(0.036, 0.014, 0.036, amberLed, x - 0.2, STAGE_HEIGHT + 1.23, bz + 0.09, boothGroup);
             }
-            addBox(0.46, 0.085, 0.46, darkDeckMat, 0, STAGE_HEIGHT + 1.185, bz, boothGroup);
-            addBox(0.025, 0.016, 0.14, greenCue, -0.06, STAGE_HEIGHT + 1.235, bz + 0.04, boothGroup);
-            addBox(0.025, 0.016, 0.06, amberLed, -0.06, STAGE_HEIGHT + 1.235, bz - 0.07, boothGroup);
-            addBox(0.025, 0.016, 0.04, crimsonLed, -0.06, STAGE_HEIGHT + 1.235, bz - 0.13, boothGroup);
-            addBox(0.025, 0.016, 0.14, greenCue, 0.06, STAGE_HEIGHT + 1.235, bz + 0.04, boothGroup);
-            addBox(0.025, 0.016, 0.06, amberLed, 0.06, STAGE_HEIGHT + 1.235, bz - 0.07, boothGroup);
+            // Center Club Mixer with Glowing Dual VU Meters
+            addBox(0.46, 0.085, 0.46, darkDeckMat, 0, STAGE_HEIGHT + 1.19, bz - 0.02, boothGroup);
+            for (const mx of [-0.06, 0.06]) {
+              addBox(0.024, 0.016, 0.14, greenCue, mx, STAGE_HEIGHT + 1.24, bz + 0.03, boothGroup);
+              addBox(0.024, 0.016, 0.06, amberLed, mx, STAGE_HEIGHT + 1.24, bz - 0.08, boothGroup);
+              addBox(0.024, 0.016, 0.04, crimsonLed, mx, STAGE_HEIGHT + 1.24, bz - 0.14, boothGroup);
+            }
+
+            // Sleek Angled Pro DJ Laptop on Aluminum Riser Stand (left-side console)
+            const laptopGroup = new THREE.Group();
+            laptopGroup.position.set(-1.14, STAGE_HEIGHT + 1.16, bz - 0.18);
+            laptopGroup.rotation.y = 0.28;
+            addBox(0.03, 0.22, 0.03, accentMetal, 0, 0.11, -0.04, laptopGroup);
+            addBox(0.38, 0.016, 0.26, accentMetal, 0, 0.21, 0, laptopGroup);
+            const lid = new THREE.Group();
+            lid.position.set(0, 0.22, -0.12);
+            lid.rotation.x = -0.32;
+            addBox(0.38, 0.25, 0.014, accentMetal, 0, 0.125, 0, lid);
+            addBox(0.35, 0.22, 0.008, new THREE.MeshBasicMaterial({ color: 0x1e3a5f, toneMapped: false }), 0, 0.125, 0.008, lid);
+            addBox(0.3, 0.025, 0.01, cyanLed, 0, 0.16, 0.012, lid);
+            addBox(0.24, 0.02, 0.01, stageNeonMat, 0, 0.11, 0.012, lid);
+            laptopGroup.add(lid);
+            boothGroup.add(laptopGroup);
 
             for (const side of [-1, 1]) {
-              const monX = side * 1.44;
-              addBox(0.055, 0.34, 0.055, accentMetal, monX, STAGE_HEIGHT + 1.3, bz - 0.06, boothGroup);
+              const monX = side * 1.48;
+              addBox(0.055, 0.34, 0.055, accentMetal, monX, STAGE_HEIGHT + 1.3, bz - 0.08, boothGroup);
               const mon = new THREE.Group();
-              mon.position.set(monX, STAGE_HEIGHT + 1.5, bz - 0.06);
+              mon.position.set(monX, STAGE_HEIGHT + 1.5, bz - 0.08);
               mon.rotation.y = side * -0.45;
               mon.rotation.x = 0.12;
               addBox(0.28, 0.36, 0.26, darkDeckMat, 0, 0, 0, mon, true);
@@ -2819,7 +3159,7 @@ export const Stage3DCanvas = forwardRef<Stage3DHandle, Stage3DCanvasProps>(
               boothGroup.add(mon);
             }
 
-            for (const mx of [-2.4, 2.4]) {
+            for (const mx of [-2.45, 2.45]) {
               addContactAo(0.95, 0.72, mx, STAGE_HEIGHT + 0.008, 1.75, boothGroup, 0.55);
               const wedge = new THREE.Group();
               wedge.position.set(mx, STAGE_HEIGHT + 0.16, 1.75);
@@ -2829,6 +3169,8 @@ export const Stage3DCanvas = forwardRef<Stage3DHandle, Stage3DCanvasProps>(
               addBox(0.6, 0.24, 0.03, wedgeGrilleMat, 0, 0, -0.21, wedge);
               boothGroup.add(wedge);
             }
+
+            drawBoothLedTexture(0, 0.3, null, true);
 
             if (djVisible) {
               const djGeos = createRealisticHumanPartGeometries();
@@ -3309,6 +3651,7 @@ export const Stage3DCanvas = forwardRef<Stage3DHandle, Stage3DCanvasProps>(
       runtimeRef.current = {
         renderNow: () => {
           drawLedTexture(clock.getElapsedTime(), 0.25, null, true);
+          drawBoothLedTexture(clock.getElapsedTime(), 0.25, null, true);
           drawDanceFloorTexture(clock.getElapsedTime(), 0.25, true);
           composer.render();
         },
@@ -3358,6 +3701,7 @@ export const Stage3DCanvas = forwardRef<Stage3DHandle, Stage3DCanvasProps>(
         const dropBoost = fxBursts.drop > 0 ? fxBursts.drop * 0.9 : 0;
 
         drawLedTexture(t, Math.min(1.2, beat + dropBoost), audio && audio.active ? audio.bins : null, false);
+        drawBoothLedTexture(t, Math.min(1.2, beat + dropBoost), audio && audio.active ? audio.bins : null, false);
         drawDanceFloorTexture(t, Math.min(1.2, beat + dropBoost), false);
         if (danceFloorDeckMat) {
           if (cfg.dfStyle === 'led') {
@@ -3529,6 +3873,7 @@ export const Stage3DCanvas = forwardRef<Stage3DHandle, Stage3DCanvasProps>(
           const excitement = Math.min(1, cheer + drop * 0.85);
           const {
             specs,
+            shadowDisc,
             leftLeg,
             rightLeg,
             leftShoe,
@@ -3696,6 +4041,13 @@ export const Stage3DCanvas = forwardRef<Stage3DHandle, Stage3DCanvasProps>(
             vScl.set(s, s, s);
             matRoot.compose(vPos, qTmp, vScl);
 
+            // Grounded soft contact shadow right under each dancer's feet!
+            vPos.set(px + shiftX, sp.baseY + 0.006, pz + shiftZ);
+            const shScale = s * Math.max(0.75, 1.0 - hipBounce * 1.4);
+            vScl.set(shScale, 1, shScale);
+            matPart.compose(vPos, qTmp, vScl);
+            shadowDisc.setMatrixAt(i, matPart);
+
             // Legs + Shoes (or Flowing Skirt + subtle heels)
             if (sp.hasSkirt) {
               eTmp.set(0, torsoTwist * 0.35, torsoRoll * 0.45);
@@ -3799,6 +4151,7 @@ export const Stage3DCanvas = forwardRef<Stage3DHandle, Stage3DCanvasProps>(
             rightForearm.setMatrixAt(i, matFore);
           }
 
+          shadowDisc.instanceMatrix.needsUpdate = true;
           leftLeg.instanceMatrix.needsUpdate = true;
           rightLeg.instanceMatrix.needsUpdate = true;
           leftShoe.instanceMatrix.needsUpdate = true;
@@ -3879,12 +4232,14 @@ export const Stage3DCanvas = forwardRef<Stage3DHandle, Stage3DCanvasProps>(
         stageNeonMat.dispose();
         dfNeonMat.dispose();
         archFinGlowMat.dispose();
+        boothFacadeMat.dispose();
         boothProScreenMat.dispose();
         boothStdFrontMat.dispose();
         poolTex.dispose();
         bokehTex.dispose();
         flareTex.dispose();
         ledTex.dispose();
+        boothLedTex.dispose();
         danceFloorTex.dispose();
         humanFabricTex.dispose();
         humanHairTex.dispose();

@@ -32,6 +32,7 @@ import {
   Zap,
 } from 'lucide-react';
 import {
+  BOOTH_LED_PATTERNS,
   BOOTH_OPTIONS,
   COLOR_SWATCHES,
   DANCE_FLOOR_COLORS,
@@ -60,6 +61,7 @@ import {
 import { SfxTriggerId, SoundTrackId, stageSoundEngine } from '../../engine/soundEngine';
 import {
   BoothId,
+  BoothLedPattern,
   CameraPreset,
   DanceFloorStyle,
   DemoTier,
@@ -1923,27 +1925,69 @@ export const StageStudio: React.FC<StageStudioProps> = ({
                   </div>
 
                   {config.booth !== 'none' && (
-                    <button
-                      type="button"
-                      onClick={() => setShowDj((v) => !v)}
-                      className="control-well mt-2.5 flex w-full items-center justify-between rounded-xl px-3.5 py-2.5 text-left transition hover:border-slate-300"
-                    >
-                      <span className="flex items-center gap-2 text-xs font-bold text-slate-700">
-                        <User className="h-3.5 w-3.5 text-slate-500" />
-                        <span>{lang === 'si' ? 'DJ ශිල්පියා පෙන්වන්න' : 'Show DJ Performer'}</span>
-                      </span>
-                      <span
-                        className={`relative inline-flex h-5 w-9 shrink-0 items-center rounded-full transition-colors ${
-                          showDj ? 'bg-[#E11D48]' : 'bg-slate-300'
-                        }`}
+                    <div className="mt-2.5 space-y-2.5">
+                      <div className="control-well rounded-xl p-3">
+                        <div className="mb-2 flex items-center justify-between">
+                          <span className="text-[10.5px] font-bold text-[#0B101D]">
+                            {lang === 'si' ? 'DJ ඉදිරිපස LED රටාව' : 'DJ Front LED Matrix'}
+                          </span>
+                          <span className="rounded-full bg-rose-50 px-2 py-0.5 text-[9px] font-bold uppercase tracking-wider text-[#E11D48]">
+                            3-Panel LED
+                          </span>
+                        </div>
+                        <div className="grid grid-cols-2 gap-1.5">
+                          {(['chevron', 'rgb', 'eq', 'sync'] as BoothLedPattern[]).map((patId) => {
+                            const pat = BOOTH_LED_PATTERNS[patId];
+                            const active = config.boothLed === patId;
+                            return (
+                              <button
+                                key={patId}
+                                type="button"
+                                onClick={() => onUpdateConfig({ boothLed: patId })}
+                                className={`flex items-center justify-between gap-1.5 rounded-lg px-2.5 py-1.5 text-left transition ${
+                                  active
+                                    ? 'border-2 border-[#E11D48] bg-rose-50/70 text-[#0B101D] shadow-sm'
+                                    : 'studio-card text-slate-600'
+                                }`}
+                              >
+                                <span className="flex min-w-0 items-center gap-1.5">
+                                  <span
+                                    className="h-2.5 w-2.5 shrink-0 rounded-full border border-slate-300"
+                                    style={{ backgroundColor: pat.swatch }}
+                                  />
+                                  <span className="truncate text-[10px] font-bold">
+                                    {t(pat.label, lang)}
+                                  </span>
+                                </span>
+                                <CornerCheck active={active} />
+                              </button>
+                            );
+                          })}
+                        </div>
+                      </div>
+
+                      <button
+                        type="button"
+                        onClick={() => setShowDj((v) => !v)}
+                        className="control-well flex w-full items-center justify-between rounded-xl px-3.5 py-2.5 text-left transition hover:border-slate-300"
                       >
+                        <span className="flex items-center gap-2 text-xs font-bold text-slate-700">
+                          <User className="h-3.5 w-3.5 text-slate-500" />
+                          <span>{lang === 'si' ? 'DJ ශිල්පියා පෙන්වන්න' : 'Show DJ Performer'}</span>
+                        </span>
                         <span
-                          className={`inline-block h-3.5 w-3.5 rounded-full bg-white shadow transition-transform ${
-                            showDj ? 'translate-x-[18px]' : 'translate-x-1'
+                          className={`relative inline-flex h-5 w-9 shrink-0 items-center rounded-full transition-colors ${
+                            showDj ? 'bg-[#E11D48]' : 'bg-slate-300'
                           }`}
-                        />
-                      </span>
-                    </button>
+                        >
+                          <span
+                            className={`inline-block h-3.5 w-3.5 rounded-full bg-white shadow transition-transform ${
+                              showDj ? 'translate-x-[18px]' : 'translate-x-1'
+                            }`}
+                          />
+                        </span>
+                      </button>
+                    </div>
                   )}
                 </div>
 

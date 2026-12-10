@@ -891,21 +891,153 @@ export const Stage2DCanvas = forwardRef<StageCanvasHandle, Stage2DCanvasProps>(
             g.restore();
           }
 
-          g.fillStyle = isWeddingPlan ? '#F2EAE0' : '#0E131F';
-          g.strokeStyle = cfg.booth === 'pro' ? rgba(accent, 0.9) : isWeddingPlan ? '#D6B172' : '#404E6B';
-          g.lineWidth = 1.6;
-          g.fillRect(bX, bY, bW, bH);
-          g.strokeRect(bX, bY, bW, bH);
+          // === MODERN 3-PANEL FACETED WRAP-AROUND LED PIXEL MATRIX DJ BOOTH ===
+          const beat2d = Math.pow(Math.abs(Math.sin(timeSec * Math.PI * 2.1)), 4);
+          const wingW = bW * 0.23;
+          const centerW = bW - wingW * 2;
+          const bLeftX = bX;
+          const bCenterX = bLeftX + wingW;
+          const bRightX = bCenterX + centerW;
+          const trimCol = isWeddingPlan ? '#E5B96F' : '#64748B';
+          const pat = cfg.boothLed || 'chevron';
 
-          const pad = Math.max(5, 0.12 * ppm);
-          const fGrad = g.createLinearGradient(bX, bY, bX, bY + bH);
-          fGrad.addColorStop(0, cfg.booth === 'pro' ? rgba(accent, 0.75) : rgba(accent, 0.28));
-          fGrad.addColorStop(1, isWeddingPlan ? '#2D2116' : '#0B101B');
-          g.fillStyle = fGrad;
-          g.fillRect(bX + pad, bY + pad, bW - pad * 2, bH - pad * 2);
+          // Dark anodized outer housing + beveled top counter
+          g.fillStyle = '#090D16';
+          g.strokeStyle = trimCol;
+          g.lineWidth = 1.6;
+          g.fillRect(bLeftX, bY, bW, bH);
+          g.strokeRect(bLeftX, bY, bW, bH);
+
+          // Glowing 3-panel LED pixel dot matrix inside the DJ front facade!
+          const padX = Math.max(4, 0.08 * ppm);
+          const padY = Math.max(4, 0.08 * ppm);
+          const mX = bLeftX + padX;
+          const mY = bY + padY;
+          const mW = bW - padX * 2;
+          const mH = bH - padY * 2;
+          const [ar, ag, ab] = hexToRgb(accent);
+
+          g.fillStyle = '#05070E';
+          g.fillRect(mX, mY, mW, mH);
+
+          if (pat === 'sync') {
+            const sGrad = g.createLinearGradient(mX, mY, mX, mY + mH);
+            sGrad.addColorStop(0, rgba(accent, 0.72));
+            sGrad.addColorStop(1, '#090E1C');
+            g.fillStyle = sGrad;
+            g.fillRect(mX, mY, mW, mH);
+            if (cfg.title.trim()) {
+              g.save();
+              g.font = `800 ${Math.max(8, Math.min(13, mH * 0.34))}px "Plus Jakarta Sans", sans-serif`;
+              g.fillStyle = '#FFFFFF';
+              g.textAlign = 'center';
+              g.textBaseline = 'middle';
+              g.fillText(cfg.title.slice(0, 18), cx, mY + mH * 0.5);
+              g.restore();
+            }
+          } else {
+            const cols = 30;
+            const rows = 10;
+            const cw = mW / cols;
+            const ch = mH / rows;
+            const dotR = Math.max(1.2, Math.min(cw, ch) * 0.33);
+
+            for (let r = 0; r < rows; r++) {
+              const ny = (r + 0.5) / rows;
+              const cyNorm = Math.abs(ny - 0.5) * 2;
+              const py = mY + (r + 0.5) * ch;
+
+              for (let c = 0; c < cols; c++) {
+                const nx = (c + 0.5) / cols;
+                const cxNorm = Math.abs(nx - 0.5) * 2;
+                const px = mX + (c + 0.5) * cw;
+                let col = 'rgba(28, 34, 52, 0.5)';
+
+                if (pat === 'rgb') {
+                  const diag = Math.abs(cxNorm - cyNorm);
+                  if (diag < 0.23) {
+                    col = `rgba(255, 42, 62, ${0.82 + beat2d * 0.18})`;
+                  } else if (diag < 0.46 && cyNorm > cxNorm) {
+                    col = `rgba(34, 255, 102, ${0.78 + beat2d * 0.2})`;
+                  } else if (cyNorm > cxNorm + 0.42) {
+                    col = `rgba(48, 118, 255, ${0.78 + beat2d * 0.18})`;
+                  } else if (cxNorm > 0.78 && diag > 0.36) {
+                    const sw = Math.sin(timeSec * 3.4 + ny * 6) > 0;
+                    col = sw ? 'rgba(255, 56, 76, 0.78)' : 'rgba(34, 235, 112, 0.75)';
+                  }
+                } else if (pat === 'chevron') {
+                  const diag = Math.abs(cxNorm - cyNorm);
+                  const dia = Math.abs(cxNorm * 0.85 + cyNorm * 0.85 - ((timeSec * 0.65) % 1.6));
+                  if (diag < 0.18) {
+                    col = `rgba(${Math.min(255, ar + 70)}, ${Math.min(255, ag + 70)}, ${Math.min(255, ab + 70)}, 0.95)`;
+                  } else if (dia < 0.18 || cxNorm > 0.9 || cyNorm > 0.86) {
+                    col = `rgba(${ar}, ${ag}, ${ab}, ${0.76 + beat2d * 0.22})`;
+                  } else if (diag < 0.34) {
+                    col = `rgba(${ar}, ${ag}, ${ab}, 0.42)`;
+                  }
+                } else {
+                  const amp =
+                    (0.18 +
+                      0.64 * Math.abs(Math.sin(timeSec * 2.8 + c * 0.42)) +
+                      beat2d * 0.22) *
+                    (1 - cxNorm * 0.3);
+                  const rowFromBot = (rows - 1 - r) / (rows - 1);
+                  if (rowFromBot <= amp) {
+                    col =
+                      rowFromBot > amp - 0.14
+                        ? '#FFFFFF'
+                        : rowFromBot > 0.62
+                          ? 'rgba(255, 68, 108, 0.9)'
+                          : `rgba(${ar}, ${ag}, ${ab}, 0.88)`;
+                  }
+                }
+
+                g.fillStyle = col;
+                g.beginPath();
+                g.arc(px, py, dotR, 0, Math.PI * 2);
+                g.fill();
+              }
+            }
+          }
+
+          // Vertical 3-panel faceted hinge dividers (Left Wing | Center | Right Wing) + Glossy Sheen
+          for (const divX of [bCenterX, bRightX]) {
+            g.fillStyle = trimCol;
+            g.fillRect(divX - 1.5, bY, 3, bH);
+            g.fillStyle = rgba(accent, 0.85);
+            g.fillRect(divX - 0.6, bY + 2, 1.2, bH - 4);
+          }
+          // Subtle acrylic diagonal highlight
+          const glassSheen = g.createLinearGradient(bLeftX, bY, bRightX, bY + bH);
+          glassSheen.addColorStop(0, 'rgba(255,255,255,0.14)');
+          glassSheen.addColorStop(0.5, 'rgba(255,255,255,0.02)');
+          glassSheen.addColorStop(1, 'rgba(255,255,255,0.09)');
+          g.fillStyle = glassSheen;
+          g.fillRect(mX, mY, mW, mH);
+
+          // Top metallic counter rail + Pro edge-lit glow rail
+          g.fillStyle = trimCol;
+          g.fillRect(bLeftX - 3, bY - 3, bW + 6, 4);
+          if (cfg.booth === 'pro') {
+            g.save();
+            g.shadowColor = accent;
+            g.shadowBlur = 8;
+            g.fillStyle = accent;
+            g.fillRect(bLeftX - 3, bY - 4, bW + 6, 2);
+            g.fillRect(bLeftX - 3, bY, 2, bH);
+            g.fillRect(bLeftX + bW + 1, bY, 2, bH);
+            g.restore();
+          }
+
+          // Sleek Angled Pro DJ Laptop on Left-Center Console
+          const lapX = cx - 0.92 * ppm;
+          g.fillStyle = '#334155';
+          g.fillRect(lapX - 0.16 * ppm, bY - 0.24 * ppm, 0.32 * ppm, 0.21 * ppm);
+          g.fillStyle = '#38BDF8';
+          g.fillRect(lapX - 0.13 * ppm, bY - 0.21 * ppm, 0.26 * ppm, 0.14 * ppm);
 
           for (const side of [-1, 1]) {
-            const mx = cx + side * 1.42 * ppm;
+            const mx = cx + side * 1.46 * ppm;
             g.fillStyle = '#171F30';
             g.fillRect(mx - 0.14 * ppm, bY - 0.36 * ppm, 0.28 * ppm, 0.36 * ppm);
             g.fillStyle = '#38BDF8';
@@ -913,7 +1045,7 @@ export const Stage2DCanvas = forwardRef<StageCanvasHandle, Stage2DCanvasProps>(
           }
 
           for (const side of [-1, 1]) {
-            const mx = cx + side * 2.25 * ppm;
+            const mx = cx + side * 2.28 * ppm;
             g.fillStyle = '#151D2C';
             g.strokeStyle = '#384661';
             g.lineWidth = 1;
@@ -925,6 +1057,16 @@ export const Stage2DCanvas = forwardRef<StageCanvasHandle, Stage2DCanvasProps>(
             g.closePath();
             g.fill();
             g.stroke();
+          }
+
+          // Sleek Stage-Front LED Wash Bar Uplights along stage lip
+          const barCount = cfg.stW >= 10 ? 6 : 4;
+          for (let b = 0; b < barCount; b++) {
+            const bx = cx - stageW / 2 + 0.8 * ppm + (b / Math.max(1, barCount - 1)) * (stageW - 1.6 * ppm);
+            g.fillStyle = '#121826';
+            g.fillRect(bx - 0.24 * ppm, stageTopY - 4, 0.48 * ppm, 4);
+            g.fillStyle = rgba(accent, 0.9);
+            g.fillRect(bx - 0.2 * ppm, stageTopY - 5, 0.4 * ppm, 1.5);
           }
         }
 

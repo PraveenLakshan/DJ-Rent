@@ -398,6 +398,7 @@ export function encodeConfigToHash(cfg: StageConfig, tier: number, lang: Lang): 
     dfd: String(cfg.dfD),
     dfc: cfg.dfColor.replace('#', ''),
     b: cfg.booth,
+    bl: cfg.boothLed,
     so: cfg.sound,
     l: cfg.lights,
     x: cfg.extras.join(','),
@@ -452,6 +453,9 @@ export function decodeConfigFromHash(hash: string): {
 
   const booth = p.get('b');
   if (booth === 'none' || booth === 'std' || booth === 'pro') patch.booth = booth;
+
+  const bl = p.get('bl');
+  if (bl === 'chevron' || bl === 'rgb' || bl === 'eq' || bl === 'sync') patch.boothLed = bl;
 
   const dfs = p.get('dfs');
   if (dfs === 'none' || dfs === 'starlight' || dfs === 'led' || dfs === 'checkered' || dfs === 'wood') {

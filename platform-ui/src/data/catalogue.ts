@@ -1,6 +1,7 @@
 import {
   BilingualText,
   BoothId,
+  BoothLedPattern,
   DanceFloorStyle,
   ExtraId,
   LedPitch,
@@ -91,6 +92,28 @@ export const BOOTH_OPTIONS: Record<
     desc: { en: 'Illuminated LED front fascia + pro decks', si: 'LED ඉදිරිපස සහිත ප්‍රෝ බූත්' },
     priceLkr: 65000,
     watts: 800,
+  },
+};
+
+export const BOOTH_LED_PATTERNS: Record<
+  BoothLedPattern,
+  { label: BilingualText; swatch: string }
+> = {
+  chevron: {
+    label: { en: 'Gold / Accent X', si: 'X රටාව' },
+    swatch: '#E5B96F',
+  },
+  rgb: {
+    label: { en: 'RGB Matrix X', si: 'RGB මැට්‍රික්ස්' },
+    swatch: '#22C55E',
+  },
+  eq: {
+    label: { en: 'EQ Spectrum', si: 'EQ ස්පෙක්ට්‍රම්' },
+    swatch: '#38BDF8',
+  },
+  sync: {
+    label: { en: 'Sync Wall', si: 'වෝල් සින්ක්' },
+    swatch: '#E11D48',
   },
 };
 
