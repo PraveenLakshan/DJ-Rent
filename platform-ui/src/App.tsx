@@ -1,62 +1,92 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Navbar } from './components/Navbar';
-import { HeroSection } from './components/landing/HeroSection';
-import { HowItWorksFooter } from './components/landing/HowItWorksFooter';
-import { LedTeaserStrip } from './components/landing/LedTeaserStrip';
-import { PackagesSection } from './components/landing/PackagesSection';
-import { ShowroomSection } from './components/landing/ShowroomSection';
 import { QuoteModal } from './components/studio/QuoteModal';
 import { StageStudio } from './components/studio/StageStudio';
-import { DEFAULT_CONFIG, EVENT_PRESETS } from './data/presets';
+import { DEFAULT_CONFIG } from './data/presets';
 import { calculateQuote, decodeConfigFromHash, encodeConfigToHash } from './engine/quoteEngine';
-import {
-  CuratedPackage,
-  DemoTier,
-  EventPresetId,
-  Lang,
-  ShowroomItem,
-  StageConfig,
-} from './types/configurator';
+import { DemoTier, Lang, StageConfig } from './types/configurator';
+
+interface ToastState {
+  message: string;
+  actionLabel?: string;
+  onAction?: () => void;
+}
+
+function readInitialStudioState(): {
+  lang: Lang;
+  tier: DemoTier;
+  config: StageConfig;
+} {
+  let savedLang: Lang = 'en';
+  try {
+    const stored = localStorage.getItem('brand_studio_lang');
+    if (stored === 'si') savedLang = 'si';
+  } catch {
+    // Ignore storage errors
+  }
+
+  if (typeof window === 'undefined') {
+    return { lang: savedLang, tier: 2, config: DEFAULT_CONFIG };
+  }
+
+  const parsed = decodeConfigFromHash(window.location.hash);
+  const queryTierRaw = Number(new URLSearchParams(window.location.search).get('tier'));
+  const queryTier: DemoTier | undefined =
+    queryTierRaw === 1 || queryTierRaw === 2 || queryTierRaw === 3 ? queryTierRaw : undefined;
+
+  return {
+    lang: parsed.lang ?? savedLang,
+    tier: parsed.tier ?? queryTier ?? 2,
+    config:
+      Object.keys(parsed.patch).length > 0
+        ? { ...DEFAULT_CONFIG, ...parsed.patch }
+        : DEFAULT_CONFIG,
+  };
+}
 
 export const App: React.FC = () => {
-  const [lang, setLang] = useState<Lang>(() => {
-    try {
-      const saved = localStorage.getItem('brand_studio_lang');
-      return saved === 'si' ? 'si' : 'en';
-    } catch {
-      return 'en';
-    }
-  });
-  const [tier, setTier] = useState<DemoTier>(2);
-  const [activeView, setActiveView] = useState<'landing' | 'studio'>(() =>
-    typeof window !== 'undefined' && window.location.pathname.replace(/\/+$/, '') === '/studio'
-      ? 'studio'
-      : 'landing',
-  );
-  const [config, setConfig] = useState<StageConfig>(DEFAULT_CONFIG);
+  const initialState = useMemo(() => readInitialStudioState(), []);
+  const [lang, setLang] = useState<Lang>(initialState.lang);
+  const [tier, setTier] = useState<DemoTier>(initialState.tier);
+  const [config, setConfig] = useState<StageConfig>(initialState.config);
   const [quoteModalOpen, setQuoteModalOpen] = useState(false);
-  const [toastMsg, setToastMsg] = useState<string | null>(null);
+  const [toast, setToast] = useState<ToastState | null>(null);
 
   const toastTimerRef = useRef<number | null>(null);
   const pdfExporterRef = useRef<(() => void) | null>(null);
 
-  const showToast = useCallback((message: string) => {
-    setToastMsg(message);
-    if (toastTimerRef.current) window.clearTimeout(toastTimerRef.current);
-    toastTimerRef.current = window.setTimeout(() => setToastMsg(null), 2400);
-  }, []);
+  const showToast = useCallback(
+    (message: string, action?: { label: string; onClick: () => void }) => {
+      setToast({
+        message,
+        actionLabel: action?.label,
+        onAction: action?.onClick,
+      });
+      if (toastTimerRef.current) window.clearTimeout(toastTimerRef.current);
+      toastTimerRef.current = window.setTimeout(() => setToast(null), action ? 3600 : 2400);
+    },
+    [],
+  );
 
-  useEffect(() => {
-    const parsed = decodeConfigFromHash(window.location.hash);
-    if (parsed.lang) setLang(parsed.lang);
-    if (parsed.tier) setTier(parsed.tier);
-    if (Object.keys(parsed.patch).length > 0) {
-      setConfig((prev) => ({ ...prev, ...parsed.patch }));
-    }
-    if (parsed.openStudio) {
-      setActiveView('studio');
-    }
-  }, []);
+  const handleTierChange = useCallback(
+    (nextTier: DemoTier) => {
+      setTier(nextTier);
+      showToast(
+        nextTier === 1
+          ? lang === 'si'
+            ? 'Tier 1: 2D Architectural Studio'
+            : 'Tier 1: 2D Architectural Blueprint'
+          : nextTier === 2
+            ? lang === 'si'
+              ? 'Tier 2: Real-Time 3D Studio'
+              : 'Tier 2: Real-Time 3D Studio'
+            : lang === 'si'
+              ? 'Tier 3: Pro 3D (ස්ථාන, දිවා/රාත්‍රී සහ ලයිව් සවුන්ඩ්)'
+              : 'Tier 3: Pro 3D (Venues, Day/Night, Live Sound & PDF)',
+      );
+    },
+    [lang, showToast],
+  );
 
   useEffect(() => {
     document.documentElement.lang = lang;
@@ -67,6 +97,12 @@ export const App: React.FC = () => {
     }
   }, [lang]);
 
+  useEffect(() => {
+    return () => {
+      if (toastTimerRef.current) window.clearTimeout(toastTimerRef.current);
+    };
+  }, []);
+
   const handleUpdateConfig = useCallback((patch: Partial<StageConfig>) => {
     setConfig((prev) => ({ ...prev, ...patch }));
   }, []);
@@ -74,72 +110,6 @@ export const App: React.FC = () => {
   const handleReplaceConfig = useCallback((next: StageConfig) => {
     setConfig(next);
   }, []);
-
-  const handleNavigateView = (view: 'landing' | 'studio', sectionId?: string) => {
-    setActiveView(view);
-    if (view === 'landing') {
-      const basePath = window.location.pathname.replace(/\/studio\/?$/, '') || '/';
-      window.history.replaceState(null, '', basePath);
-      if (sectionId) {
-        window.setTimeout(() => {
-          document.getElementById(sectionId)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
-        }, 60);
-      } else {
-        window.scrollTo({ top: 0, behavior: 'smooth' });
-      }
-    } else {
-      window.scrollTo({ top: 0 });
-    }
-  };
-
-  const handleQuickLaunch = (presetId: EventPresetId, guests: number) => {
-    const base = EVENT_PRESETS[presetId];
-    setConfig({
-      ...base,
-      crowd: guests,
-      sound: guests > 120 && base.sound === 's' ? 'm' : base.sound,
-    });
-    setActiveView('studio');
-    window.scrollTo({ top: 0 });
-  };
-
-  const handleLaunchWithLedText = (title: string, color: string) => {
-    setConfig((prev) => ({
-      ...prev,
-      ledW: Math.max(prev.ledW, 10),
-      ledH: Math.max(prev.ledH, 4),
-      stW: Math.max(prev.stW, 12),
-      title,
-      color,
-    }));
-    setActiveView('studio');
-    window.scrollTo({ top: 0 });
-  };
-
-  const handleCustomizePackage = (pkg: CuratedPackage) => {
-    setConfig({ ...DEFAULT_CONFIG, ...pkg.config });
-    setActiveView('studio');
-    window.scrollTo({ top: 0 });
-  };
-
-  const handleBookPackage = (pkg: CuratedPackage) => {
-    setConfig({ ...DEFAULT_CONFIG, ...pkg.config });
-    setQuoteModalOpen(true);
-  };
-
-  const handleTestItemInStudio = (item: ShowroomItem) => {
-    setConfig((prev) => ({
-      ...prev,
-      ...item.applyPatch,
-    }));
-    setActiveView('studio');
-    window.scrollTo({ top: 0 });
-    showToast(
-      lang === 'si'
-        ? `${item.name.si} ස්ටේජ් එකට එකතු වුණා`
-        : `Loaded ${item.name.en} into Stage Studio`,
-    );
-  };
 
   const quote = useMemo(() => calculateQuote(config), [config]);
   const shareUrl = useMemo(() => encodeConfigToHash(config, tier, lang), [config, tier, lang]);
@@ -150,46 +120,22 @@ export const App: React.FC = () => {
         lang={lang}
         onLangChange={setLang}
         tier={tier}
-        onTierChange={(nextTier) => {
-          setTier(nextTier);
-          showToast(
-            nextTier === 1
-              ? 'Previewing Tier 1: 2D Architectural Studio'
-              : nextTier === 2
-                ? 'Previewing Tier 2: Real-Time 3D Studio'
-                : 'Previewing Tier 3: Pro 3D (Indoor/Outdoor Venues, Day/Night & Live Sound)',
-          );
-        }}
-        activeView={activeView}
-        onNavigateView={handleNavigateView}
+        onTierChange={handleTierChange}
       />
 
-      {activeView === 'landing' ? (
-        <main>
-          <HeroSection lang={lang} onQuickLaunch={handleQuickLaunch} />
-          <LedTeaserStrip lang={lang} onLaunchWithLedText={handleLaunchWithLedText} />
-          <PackagesSection
-            lang={lang}
-            onCustomizePackage={handleCustomizePackage}
-            onBookPackage={handleBookPackage}
-          />
-          <ShowroomSection lang={lang} onTestItemInStudio={handleTestItemInStudio} />
-          <HowItWorksFooter lang={lang} onOpenStudio={() => handleNavigateView('studio')} />
-        </main>
-      ) : (
-        <StageStudio
-          config={config}
-          onUpdateConfig={handleUpdateConfig}
-          onReplaceConfig={handleReplaceConfig}
-          tier={tier}
-          lang={lang}
-          onOpenQuoteModal={() => setQuoteModalOpen(true)}
-          onToast={showToast}
-          onRegisterPdfExporter={(fn) => {
-            pdfExporterRef.current = fn;
-          }}
-        />
-      )}
+      <StageStudio
+        config={config}
+        onUpdateConfig={handleUpdateConfig}
+        onReplaceConfig={handleReplaceConfig}
+        tier={tier}
+        onTierChange={handleTierChange}
+        lang={lang}
+        onOpenQuoteModal={() => setQuoteModalOpen(true)}
+        onToast={showToast}
+        onRegisterPdfExporter={(fn) => {
+          pdfExporterRef.current = fn;
+        }}
+      />
 
       <QuoteModal
         open={quoteModalOpen}
@@ -203,10 +149,23 @@ export const App: React.FC = () => {
       />
 
       {/* Crisp Light-Studio Floating Toast */}
-      {toastMsg && (
-        <div className="glass-studio fixed bottom-20 left-1/2 z-[80] -translate-x-1/2 rounded-full px-5 py-2.5 text-xs font-bold text-[#0B101D] lg:bottom-8">
-          <span className="mr-2 inline-block h-2 w-2 rounded-full bg-[#E11D48]" />
-          {toastMsg}
+      {toast && (
+        <div className="glass-studio fixed bottom-20 left-1/2 z-[80] flex max-w-[calc(100vw-1.5rem)] -translate-x-1/2 items-center gap-2.5 rounded-full px-4 py-2 text-xs font-bold text-[#0B101D] lg:bottom-8">
+          <span className="h-2 w-2 shrink-0 rounded-full bg-[#E11D48]" />
+          <span className="truncate">{toast.message}</span>
+          {toast.actionLabel && toast.onAction && (
+            <button
+              type="button"
+              onClick={() => {
+                const fn = toast.onAction;
+                setToast(null);
+                fn?.();
+              }}
+              className="shrink-0 rounded-full bg-[#0B101D] px-2.5 py-1 text-[11px] font-bold text-white transition hover:bg-slate-800"
+            >
+              {toast.actionLabel}
+            </button>
+          )}
         </div>
       )}
     </div>

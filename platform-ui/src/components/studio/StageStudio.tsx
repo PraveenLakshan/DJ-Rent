@@ -91,9 +91,10 @@ interface StageStudioProps {
   onUpdateConfig: (patch: Partial<StageConfig>) => void;
   onReplaceConfig: (next: StageConfig) => void;
   tier: DemoTier;
+  onTierChange?: (tier: DemoTier) => void;
   lang: Lang;
   onOpenQuoteModal: () => void;
-  onToast: (message: string) => void;
+  onToast: (message: string, action?: { label: string; onClick: () => void }) => void;
   onRegisterPdfExporter?: (fn: () => void) => void;
 }
 
@@ -185,6 +186,7 @@ export const StageStudio: React.FC<StageStudioProps> = ({
   onUpdateConfig,
   onReplaceConfig,
   tier,
+  onTierChange,
   lang,
   onOpenQuoteModal,
   onToast,
@@ -246,9 +248,29 @@ export const StageStudio: React.FC<StageStudioProps> = ({
     };
   }, []);
 
+  const notifyLockedTier = useCallback(
+    (requiredTier: 2 | 3, customMsg?: string) => {
+      const msg =
+        customMsg ??
+        (requiredTier === 2
+          ? t(UI_COPY.studio.lockedTier2, lang)
+          : t(UI_COPY.studio.lockedTier3, lang));
+      if (onTierChange) {
+        onToast(msg, {
+          label: lang === 'si' ? `Tier ${requiredTier}` : `Try Tier ${requiredTier}`,
+          onClick: () => onTierChange(requiredTier),
+        });
+      } else {
+        onToast(msg);
+      }
+    },
+    [lang, onTierChange, onToast],
+  );
+
   const handleToggleAudio = async () => {
     if (tier < 3) {
-      onToast(
+      notifyLockedTier(
+        3,
         lang === 'si'
           ? 'ලයිව් සවුන්ඩ් සහ FX Tier 3 (Pro 3D) හි ලබාගත හැක'
           : 'Live Concert Sound & FX is unlocked in Tier 3 (Pro 3D)',
@@ -282,7 +304,7 @@ export const StageStudio: React.FC<StageStudioProps> = ({
 
   const handleTriggerSfx = async (fx: SfxTriggerId) => {
     if (tier < 3) {
-      onToast(t(UI_COPY.studio.lockedTier3, lang));
+      notifyLockedTier(3);
       return;
     }
     stageSoundEngine.setVolume(audioVolume);
@@ -337,7 +359,7 @@ export const StageStudio: React.FC<StageStudioProps> = ({
   useEffect(() => {
     const hashIdx = shareUrl.indexOf('#');
     if (hashIdx !== -1) {
-      window.history.replaceState(null, '', shareUrl.slice(hashIdx));
+      window.history.replaceState(null, '', `${window.location.pathname}${shareUrl.slice(hashIdx)}`);
     }
   }, [shareUrl]);
 
@@ -350,7 +372,7 @@ export const StageStudio: React.FC<StageStudioProps> = ({
 
   const handleDownloadSnapshot = () => {
     if (tier < 2) {
-      onToast(t(UI_COPY.studio.lockedTier2, lang));
+      notifyLockedTier(2);
       return;
     }
     const dataUrl = captureCurrentSnapshot();
@@ -364,7 +386,7 @@ export const StageStudio: React.FC<StageStudioProps> = ({
 
   const handleExportPdf = useCallback(() => {
     if (tier < 3) {
-      onToast(t(UI_COPY.studio.lockedTier3, lang));
+      notifyLockedTier(3);
       return;
     }
     const img = captureCurrentSnapshot();
@@ -406,7 +428,7 @@ export const StageStudio: React.FC<StageStudioProps> = ({
       <script>setTimeout(() => window.print(), 350);</script>
       </body></html>`);
     win.document.close();
-  }, [tier, captureCurrentSnapshot, quote, config, lang, onToast]);
+  }, [tier, captureCurrentSnapshot, quote, config, lang, onToast, notifyLockedTier]);
 
   useEffect(() => {
     onRegisterPdfExporter?.(handleExportPdf);
@@ -624,7 +646,7 @@ export const StageStudio: React.FC<StageStudioProps> = ({
               type="button"
               onClick={() => {
                 if (lockedCustom) {
-                  onToast(t(UI_COPY.studio.lockedTier2, lang));
+                  notifyLockedTier(2);
                   return;
                 }
                 if (mode === 'custom') {
@@ -800,7 +822,7 @@ export const StageStudio: React.FC<StageStudioProps> = ({
                 type="button"
                 onClick={() => {
                   if (tier === 1) {
-                    onToast(t(UI_COPY.studio.lockedTier2, lang));
+                    notifyLockedTier(2);
                     return;
                   }
                   if (webglFailed) {
@@ -877,7 +899,7 @@ export const StageStudio: React.FC<StageStudioProps> = ({
               <button
                 type="button"
                 onClick={() => {
-                  if (isTier3Locked) return onToast(t(UI_COPY.studio.lockedTier3, lang));
+                  if (isTier3Locked) return notifyLockedTier(3);
                   onUpdateConfig({ night: true });
                 }}
                 title="Evening / Night Stage Lighting"
@@ -892,7 +914,7 @@ export const StageStudio: React.FC<StageStudioProps> = ({
               <button
                 type="button"
                 onClick={() => {
-                  if (isTier3Locked) return onToast(t(UI_COPY.studio.lockedTier3, lang));
+                  if (isTier3Locked) return notifyLockedTier(3);
                   onUpdateConfig({ night: false });
                 }}
                 title="Daylight Venue Preview"
@@ -989,10 +1011,11 @@ export const StageStudio: React.FC<StageStudioProps> = ({
                 type="button"
                 onClick={() => {
                   if (tier < 3) {
-                    onToast(
+                    notifyLockedTier(
+                      3,
                       lang === 'si'
                         ? 'ලයිව් සවුන්ඩ් සහ FX Tier 3 (Pro 3D) හි ලබාගත හැක'
-                        : 'Switch Plan to Tier 3 (Pro 3D) to unlock Live Sound & FX',
+                        : 'Switch to Tier 3 (Pro 3D) to unlock Live Sound & FX',
                     );
                     return;
                   }
@@ -1118,7 +1141,7 @@ export const StageStudio: React.FC<StageStudioProps> = ({
             <button
               type="button"
               onClick={() => {
-                if (tier === 1) return onToast(t(UI_COPY.studio.lockedTier2, lang));
+                if (tier === 1) return notifyLockedTier(2);
                 if (webglFailed) return onToast('WebGL unavailable');
                 setViewMode((v) => (v === '3d' ? '2d' : '3d'));
               }}
@@ -1132,7 +1155,7 @@ export const StageStudio: React.FC<StageStudioProps> = ({
               type="button"
               onClick={() => {
                 if (tier < 3) {
-                  onToast(t(UI_COPY.studio.lockedTier3, lang));
+                  notifyLockedTier(3);
                   return;
                 }
                 setSoundPopoverOpen((v) => !v);
@@ -1279,7 +1302,17 @@ export const StageStudio: React.FC<StageStudioProps> = ({
                 <h1 className="truncate font-heading text-[15px] font-extrabold tracking-tight text-[#0B101D]">
                   {lang === 'si' ? 'ස්ටේජ් ස්ටුඩියෝ' : 'Stage Control Studio'}
                 </h1>
-                <span className="h-2 w-2 shrink-0 rounded-full bg-emerald-500 shadow-[0_0_8px_rgba(16,185,129,0.5)]" />
+                <span
+                  className={`shrink-0 rounded-full border px-2 py-0.5 text-[9.5px] font-extrabold uppercase tracking-wider ${
+                    tier === 3
+                      ? 'border-amber-300 bg-amber-50 text-amber-800'
+                      : tier === 2
+                        ? 'border-rose-200 bg-rose-50 text-[#E11D48]'
+                        : 'border-sky-200 bg-sky-50 text-sky-700'
+                  }`}
+                >
+                  Tier {tier}
+                </span>
               </div>
               <p className="mt-0.5 truncate text-[11px] font-medium text-slate-500">
                 {t(UI_COPY.tierDescriptions[tier], lang)}
@@ -1416,9 +1449,13 @@ export const StageStudio: React.FC<StageStudioProps> = ({
                       {lang === 'si' ? 'ගෘහස්ථ / එළිමහන් ස්ථානය' : 'Indoor / Outdoor Venue Preview'}
                     </span>
                     {isTier3Locked && (
-                      <span className="rounded-full border border-amber-300 bg-amber-50 px-2 py-0.5 text-[9px] font-bold uppercase tracking-wider text-amber-800">
-                        Custom Switch · Tier 3
-                      </span>
+                      <button
+                        type="button"
+                        onClick={() => onTierChange?.(3)}
+                        className="rounded-full border border-amber-300 bg-amber-50 px-2 py-0.5 text-[9px] font-bold uppercase tracking-wider text-amber-800 transition hover:bg-amber-100"
+                      >
+                        Unlock · Tier 3
+                      </button>
                     )}
                   </div>
                   <div className="grid grid-cols-3 gap-2">
@@ -1429,7 +1466,7 @@ export const StageStudio: React.FC<StageStudioProps> = ({
                           key={v}
                           type="button"
                           onClick={() => {
-                            if (isTier3Locked) return onToast(t(UI_COPY.studio.lockedTier3, lang));
+                            if (isTier3Locked) return notifyLockedTier(3);
                             onUpdateConfig({ venue: v });
                           }}
                           className={`flex flex-col justify-between rounded-xl px-3 py-2.5 text-left transition ${
@@ -1629,7 +1666,7 @@ export const StageStudio: React.FC<StageStudioProps> = ({
                             key={m}
                             type="button"
                             onClick={() => {
-                              if (locked) return onToast(t(UI_COPY.studio.lockedTier2, lang));
+                              if (locked) return notifyLockedTier(2);
                               if (m === 'custom') fileInputRef.current?.click();
                               else onUpdateConfig({ ledMode: m });
                             }}
@@ -1923,9 +1960,19 @@ export const StageStudio: React.FC<StageStudioProps> = ({
                     <span className="text-[10px] font-bold uppercase tracking-[0.16em] text-slate-400">
                       {lang === 'si' ? 'ලයිට් ඇනිමේෂන් මෝඩ්' : 'DMX Light Mode'}
                     </span>
-                    <span className="rounded-full border border-amber-300 bg-amber-50 px-2 py-0.5 text-[9px] font-bold uppercase text-amber-800">
-                      Tier 3
-                    </span>
+                    {isTier3Locked ? (
+                      <button
+                        type="button"
+                        onClick={() => onTierChange?.(3)}
+                        className="rounded-full border border-amber-300 bg-amber-50 px-2 py-0.5 text-[9px] font-bold uppercase text-amber-800 transition hover:bg-amber-100"
+                      >
+                        Unlock · Tier 3
+                      </button>
+                    ) : (
+                      <span className="rounded-full border border-amber-300 bg-amber-50 px-2 py-0.5 text-[9px] font-bold uppercase text-amber-800">
+                        Tier 3
+                      </span>
+                    )}
                   </div>
                   <div className="grid grid-cols-4 gap-1.5">
                     {(['static', 'pulse', 'chase', 'rainbow'] as LightAnimMode[]).map((m) => {
@@ -1935,7 +1982,7 @@ export const StageStudio: React.FC<StageStudioProps> = ({
                           key={m}
                           type="button"
                           onClick={() => {
-                            if (isTier3Locked) return onToast(t(UI_COPY.studio.lockedTier3, lang));
+                            if (isTier3Locked) return notifyLockedTier(3);
                             onUpdateConfig({ lmode: m });
                           }}
                           className={`rounded-xl px-2 py-2 text-[11px] font-bold transition ${

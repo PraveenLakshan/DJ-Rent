@@ -1,6 +1,6 @@
-# Event Stage Studio & Digital Showroom (`platform-ui`)
+# Live Stage Studio Configurator (`platform-ui`)
 
-Production-ready **Vite + React 18 + TypeScript + Tailwind CSS + Three.js** frontend configured for zero-config deployment on **Vercel**.
+Production-ready **Vite + React 18 + TypeScript + Tailwind CSS + Three.js** Stage Studio frontend configured for zero-config deployment on **Vercel**. Opens directly into the interactive Stage Studio with a dedicated **Tier 1 (2D) / Tier 2 (3D) / Tier 3 (Pro 3D)** switcher (`?tier=1|2|3` query parameter and shareable `#studio?...` hash links supported).
 
 ---
 

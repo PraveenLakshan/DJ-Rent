@@ -408,7 +408,14 @@ export function decodeConfigFromHash(hash: string): {
   if (qIndex === -1) return { patch: {}, openStudio };
 
   const p = new URLSearchParams(hash.slice(qIndex + 1));
-  if (!p.has('w')) return { patch: {}, openStudio };
+
+  const tr = Number(p.get('tr'));
+  const tier = tr === 1 || tr === 2 || tr === 3 ? tr : undefined;
+
+  const lg = p.get('lg');
+  const lang: Lang | undefined = lg === 'en' || lg === 'si' ? lg : undefined;
+
+  if (!p.has('w')) return { patch: {}, tier, lang, openStudio };
 
   const patch: Partial<StageConfig> = {};
   const ledW = Number(p.get('w'));
@@ -468,12 +475,6 @@ export function decodeConfigFromHash(hash: string): {
 
   const date = p.get('d');
   if (date !== null) patch.date = date;
-
-  const tr = Number(p.get('tr'));
-  const tier = tr === 1 || tr === 2 || tr === 3 ? tr : undefined;
-
-  const lg = p.get('lg');
-  const lang: Lang | undefined = lg === 'en' || lg === 'si' ? lg : undefined;
 
   return { patch, tier, lang, openStudio: true };
 }
