@@ -1,0 +1,609 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Event Stage Configurator</title>
+<style>
+  :root{--bg:#0B0E14;--panel:#10141c;--line:#222938;--tx:#e8ecf4;--mut:#8b94a7;--acc:#ff3d57}
+  *{box-sizing:border-box;margin:0}
+  body{background:var(--bg);color:var(--tx);font:14px/1.45 -apple-system,"Inter",system-ui,"Sinhala Sangam MN",sans-serif;height:100vh;display:grid;grid-template-columns:390px 1fr;overflow:hidden}
+  aside{background:var(--panel);border-right:1px solid var(--line);overflow-y:auto;padding:20px 20px 40px}
+  h1{font-size:18px;letter-spacing:.2px} .sub{color:var(--mut);font-size:12px;margin:2px 0 6px}
+  section{position:relative;padding:2px 0}
+  h2{font-size:11px;text-transform:uppercase;letter-spacing:1.4px;color:var(--mut);margin:20px 0 8px;display:flex;justify-content:space-between;align-items:center}
+  .si h2{letter-spacing:.2px;font-size:12px}
+  .tag{font-size:9px;border:1px solid var(--line);border-radius:99px;padding:1px 7px;color:var(--mut);letter-spacing:.6px}
+  .tag.t2{color:#ffb84d;border-color:#5a4520}.tag.t3{color:#b9a6ff;border-color:#40357a}
+  .row{display:flex;gap:6px;flex-wrap:wrap}
+  button.chip,select,input[type=text],input[type=date]{background:#0d1118;color:var(--tx);border:1px solid var(--line);border-radius:10px;padding:8px 11px;cursor:pointer;font:inherit;font-size:13px;transition:.15s}
+  input[type=text],input[type=date]{width:100%;cursor:text}
+  button.chip:hover{border-color:#3a4358} button.chip.on{border-color:var(--acc);background:#1c1117}
+  .sl{display:grid;grid-template-columns:62px 1fr 54px;align-items:center;gap:10px;margin:6px 0}
+  input[type=range]{accent-color:var(--acc);width:100%}
+  .sl output{text-align:right;color:var(--mut);font-variant-numeric:tabular-nums}
+  .sw{width:26px;height:26px;border-radius:50%;border:2px solid transparent;cursor:pointer;padding:0}.sw.on{border-color:#fff}
+  section.locked>*:not(h2){opacity:.3;pointer-events:none;filter:grayscale(1)}
+  section.locked::after{content:"";position:absolute;inset:0;cursor:not-allowed}
+  section.locked .tag{background:#2a2033}
+  main{position:relative;min-height:0}
+  canvas#c{display:block;width:100%;height:100%}
+  .bar{position:absolute;top:14px;left:14px;right:14px;display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;pointer-events:none}
+  .bar>*{pointer-events:auto}
+  .seg{display:flex;gap:4px;background:rgba(16,20,28,.85);backdrop-filter:blur(10px);border:1px solid var(--line);border-radius:13px;padding:4px;align-items:center}
+  .seg span{font-size:11px;color:var(--mut);padding:0 8px}
+  .seg button{background:transparent;border:0;color:var(--mut);padding:7px 12px;border-radius:9px;cursor:pointer;font:600 12px inherit}
+  .seg button.on{background:var(--acc);color:#fff}.seg button:disabled{opacity:.3;cursor:not-allowed}
+  .cams{position:absolute;left:14px;top:70px;display:flex;flex-direction:column;gap:4px}
+  .dim{position:absolute;transform:translate(-50%,-50%);font-size:12px;font-weight:600;color:#fff;background:rgba(255,61,87,.9);padding:3px 10px;border-radius:99px;pointer-events:none;white-space:nowrap}
+  .hud{position:absolute;left:14px;right:14px;bottom:14px;display:flex;gap:14px;align-items:flex-end;justify-content:space-between;pointer-events:none}
+  .card{pointer-events:auto;background:rgba(16,20,28,.9);backdrop-filter:blur(12px);border:1px solid var(--line);border-radius:16px;padding:14px 18px}
+  .price small{display:block;color:var(--mut);font-size:11px;text-transform:uppercase;letter-spacing:1.2px}
+  .price b{font-size:30px;font-variant-numeric:tabular-nums}
+  .lines{font-size:12px;color:var(--mut);margin-top:6px;max-height:110px;overflow:auto;min-width:300px}
+  .lines div{display:flex;justify-content:space-between;gap:24px}
+  .cta{display:flex;flex-direction:column;gap:8px;min-width:190px}
+  .btn{background:var(--acc);color:#fff;border:0;border-radius:11px;padding:10px 16px;font:600 13px inherit;cursor:pointer;text-align:center;text-decoration:none;display:block}
+  .btn.alt{background:#1b2130;border:1px solid var(--line)}.btn.off{opacity:.35}
+.wiz{display:flex;gap:4px;margin:10px 0 2px;flex-wrap:wrap}
+  .wiz button{flex:1;min-width:0;background:#0d1118;border:1px solid var(--line);color:var(--mut);border-radius:10px;padding:7px 4px;font:600 11px inherit;cursor:pointer}
+  .wiz button.on{background:var(--acc);border-color:var(--acc);color:#fff}.wiz button.done{color:var(--tx);border-color:#3a4358}
+  .wiz .free{flex-basis:100%;background:transparent;border:0;text-align:right;font-weight:500;text-decoration:underline;color:var(--mut)}
+  .nav{position:sticky;bottom:-40px;background:linear-gradient(transparent,var(--panel) 28%);padding:22px 0 24px;display:flex;gap:8px;margin-top:18px}
+  .nav button{flex:1;text-align:center;justify-content:center}
+  .rng{font-size:12px;color:var(--mut);margin-top:2px}
+  .stats{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}.stats span{font-size:11px;border:1px solid var(--line);border-radius:99px;padding:2px 9px;color:var(--mut)}
+  .note2{font-size:11px;color:var(--mut);margin-top:6px}
+  .cap{position:absolute;left:50%;top:78px;transform:translateX(-50%);font-size:20px;font-weight:700;letter-spacing:.3px;background:rgba(16,20,28,.8);padding:8px 22px;border-radius:99px;border:1px solid var(--line);opacity:0;transition:opacity .5s;pointer-events:none;white-space:nowrap}
+  #modal{position:fixed;inset:0;background:rgba(5,7,11,.7);backdrop-filter:blur(6px);display:flex;align-items:center;justify-content:center;z-index:20}
+  #modal[hidden]{display:none}
+  .mbox{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:24px;width:min(440px,92vw);display:flex;flex-direction:column;gap:10px}
+  .mbox h3{font-size:18px}.mbox p{font-size:12px;color:var(--mut)}
+  .mbox input,.mbox textarea{background:#0d1118;color:var(--tx);border:1px solid var(--line);border-radius:10px;padding:10px 12px;font:inherit;width:100%}
+  #load{position:fixed;inset:0;background:var(--bg);display:flex;align-items:center;justify-content:center;flex-direction:column;gap:14px;z-index:30;transition:opacity .5s;color:var(--mut);letter-spacing:2px;font-size:12px;text-transform:uppercase}
+  #load i{width:46px;height:46px;border:3px solid #222938;border-top-color:var(--acc);border-radius:50%;animation:sp 1s linear infinite}@keyframes sp{to{transform:rotate(360deg)}}
+  .cta{display:grid!important;grid-template-columns:1fr 1fr;min-width:340px!important}.cta .btn:first-child{grid-column:1/3}
+  .clean .hud,.clean .cams,.clean #lang{display:none!important}
+  .pkc{border:1px solid var(--line);border-radius:12px;padding:10px 12px;background:#0d1118;cursor:pointer;text-align:left;color:var(--tx);font:inherit;width:100%;margin-bottom:8px;display:block}
+  .pkc:hover{border-color:#3a4358}.pkc.on{border-color:var(--acc);background:#1c1117}
+  .pkc b{display:flex;justify-content:space-between;font-size:14px}.pkc .d{font-size:11px;color:var(--mut);margin-top:2px}
+  .pop{font-size:9px;background:var(--acc);color:#fff;border-radius:99px;padding:1px 7px;margin-left:6px;letter-spacing:.6px;text-transform:uppercase}
+  .meters{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:8px}.mt{font-size:10px;color:var(--mut)}
+  .mt i{display:block;height:5px;border-radius:3px;background:#222938;margin-top:3px;overflow:hidden}.mt u{display:block;height:100%;background:linear-gradient(90deg,#ff3d57,#ff9f43)}
+  .ao{display:block;text-align:left;width:100%}.ao small{display:block;color:var(--mut);font-size:11px;margin-top:1px}
+  ol.next{padding-left:20px;font-size:12px;color:var(--mut)}ol.next li{margin:7px 0}ol.next b{color:var(--tx)}
+  .done h3{font-size:19px}.done .ref{font-family:Menlo,monospace;color:var(--acc);font-size:13px}
+  .done ol{padding-left:20px;font-size:13px;color:var(--mut)}.done ol li{margin:6px 0}.done ol b{color:var(--tx)}.done .sum{background:#0d1118;border:1px solid var(--line);border-radius:12px;padding:10px 12px;font-size:12px;color:var(--mut)}
+  #toast{position:fixed;bottom:26px;left:50%;transform:translate(-50%,20px);background:#1c1117;border:1px solid var(--acc);padding:10px 18px;border-radius:12px;opacity:0;transition:.25s;pointer-events:none;z-index:9}
+  #toast.on{opacity:1;transform:translate(-50%,0)}
+  @media(max-width:880px){body{grid-template-columns:1fr;grid-template-rows:58vh 1fr}main{order:-1}aside{border-right:0}.hud{flex-direction:column;align-items:stretch}.lines{display:none}.cams{flex-direction:row;top:112px}.cta{flex-direction:row}}
+</style>
+</head>
+<body>
+<aside id="side">
+  <h1 data-en="Build your event setup" data-si="ඔබේ ඉවෙන්ට් සෙටප් එක හදාගන්න"></h1>
+  <div class="wiz" id="wiz"></div>
+  <div class="sub" data-en="Prototype · demo rates only · LKR" data-si="ප්‍රොටෝටයිප් · ආදර්ශ මිල පමණි · රු."></div>
+
+  <section data-t="1"><h2><span data-en="Start from a package" data-si="පැකේජ් එකකින් පටන් ගන්න"></span></h2><div class="row" id="presets"></div></section>
+
+  <section data-t="1"><h2><span data-en="LED wall size" data-si="LED වෝල් ප්‍රමාණය"></span></h2>
+    <div class="sl"><span data-en="Width" data-si="පළල"></span><input id="ledW" type="range" min="0" max="12" step="0.5"><output id="ledWo"></output></div>
+    <div class="sl"><span data-en="Height" data-si="උස"></span><input id="ledH" type="range" min="2" max="5" step="0.5"><output id="ledHo"></output></div></section>
+
+  <section data-t="1"><h2><span data-en="Pixel pitch" data-si="පික්සල් පිච්"></span></h2><div class="row" id="pitch"></div><div class="note2" id="res"></div></section>
+
+  <section data-t="1"><h2><span data-en="Screen shows" data-si="තිරයේ පෙන්වන්නේ"></span></h2>
+    <input type="text" id="title" maxlength="32" placeholder="Event name e.g. Nimal &amp; Kamani" style="margin-bottom:8px">
+    <div class="row" id="ledmode"></div>
+    <input type="file" id="file" accept="image/*,video/*" hidden></section>
+
+  <section data-t="1"><h2><span data-en="Stage width" data-si="ස්ටේජ් පළල"></span></h2>
+    <div class="sl"><span data-en="Width" data-si="පළල"></span><input id="stW" type="range" min="4" max="14" step="1"><output id="stWo"></output></div></section>
+
+  <section data-t="1"><h2><span data-en="DJ booth" data-si="DJ බූත්"></span></h2><div class="row" id="booth"></div></section>
+  <section data-t="1"><h2><span data-en="Sound system" data-si="සවුන්ඩ් සිස්ටම්"></span></h2><div class="row" id="sound"></div></section>
+  <section data-t="1"><h2><span data-en="Lighting" data-si="ලයිටින්"></span></h2><div class="row" id="lights"></div><div class="row" style="margin-top:8px" id="extras"></div></section>
+
+  <section data-t="1"><h2><span data-en="Choose your package level" data-si="ඔබේ පැකේජ් මට්ටම තෝරන්න"></span></h2><div id="pkgs"></div>
+    <h2 style="margin-top:14px"><span data-en="Smart add-ons" data-si="ස්මාර්ට් එකතු කිරීම්"></span></h2><div id="addons"></div></section>
+
+  <section data-t="1"><h2><span data-en="Event logistics" data-si="ඉවෙන්ට් ලොජිස්ටික්ස්"></span></h2><div class="row" id="days"></div><div class="row" style="margin-top:8px" id="zone"></div>
+    <div class="note2" data-en="Multi-day hire: day 2 onward at 25% off hardware. Crew and transport included in the quote." data-si="දින කිහිපයක් නම් 2 වන දින සිට උපකරණ මිලෙන් 25% ක වට්ටමක්. කණ්ඩායම සහ ප්‍රවාහනය කොටේෂන් එකට ඇතුළත්."></div></section>
+
+  <section data-t="2"><h2><span data-en="Crowd preview" data-si="සහභාගිවන්නන්"></span><span class="tag t2">Tier 2</span></h2>
+    <div class="sl"><span data-en="Guests" data-si="අමුත්තන්"></span><input id="crowd" type="range" min="0" max="180" step="10"><output id="crowdo"></output></div></section>
+
+  <section data-t="3"><h2><span data-en="Light mode" data-si="ලයිට් මෝඩ්"></span><span class="tag t3">Tier 3</span></h2><div class="row" id="lmode"></div></section>
+  <section data-t="3"><h2><span data-en="Light colour" data-si="ලයිට් වර්ණය"></span><span class="tag t3">Tier 3</span></h2><div class="row" id="colors"></div></section>
+  <section data-t="3"><h2><span data-en="Venue" data-si="ස්ථානය"></span><span class="tag t3">Tier 3</span></h2><div class="row" id="venue"></div></section>
+  <section data-t="3"><h2><span data-en="Time of day" data-si="දවල්/රාත්‍රී"></span><span class="tag t3">Tier 3</span></h2><div class="row" id="scene"></div></section>
+  <section data-t="3"><h2><span data-en="Event date" data-si="ඉවෙන්ට් දිනය"></span><span class="tag t3">Tier 3</span></h2><input type="date" id="date"></section>
+
+  <section data-t="1"><h2><span data-en="Payment plan" data-si="ගෙවීම් ක්‍රමය"></span></h2><div class="row" id="pay"></div><div class="note2" id="paynote"></div></section>
+
+  <section data-t="1"><h2><span data-en="What happens next" data-si="ඊළඟට සිදුවන්නේ"></span></h2><ol class="next" id="nextsteps"></ol></section>
+<div class="nav" id="nav"><button class="chip" id="back"></button><button class="chip on" id="next"></button></div>
+</aside>
+
+<main>
+  <canvas id="c"></canvas>
+  <div class="dim" id="dim"></div>
+  <div class="cap" id="cap"></div>
+  <div class="bar">
+    <div class="seg" id="tiers"><span data-en="Preview as" data-si="බලන්න"></span></div>
+    <div class="seg" id="view"></div>
+    <div class="seg" id="lang"></div>
+  </div>
+  <div class="cams seg" id="cams" style="flex-direction:column;align-items:stretch"></div>
+  <div class="hud">
+    <div class="card price"><small data-en="Estimated total" data-si="ඇස්තමේන්තුගත මුළු මිල"></small><b id="total"></b><div class="rng" id="rng"></div><div class="stats" id="stats"></div><div class="lines" id="lines"></div></div>
+    <div class="cta">
+      <button class="btn" id="req"></button>
+      <button class="btn alt" id="tech"></button>
+      <a class="btn alt" id="wa" target="_blank" rel="noopener"></a>
+      <button class="btn alt" id="copy"></button>
+      <button class="btn alt" id="shot"></button>
+      <button class="btn alt" id="pdf"></button>
+    </div>
+  </div>
+</main>
+<div id="toast"></div>
+<div id="load"><i></i>Loading 3D stage</div>
+<div id="modal" hidden><div class="mbox">
+ <div id="m_form" style="display:flex;flex-direction:column;gap:10px"><h3 data-en="Request this quote" data-si="මෙම කොටේෂන් එක ඉල්ලන්න"></h3>
+ <p data-en="We receive your exact setup, price range and date. A team member will confirm availability." data-si="ඔබේ සෙටප් එක, මිල පරාසය සහ දිනය අපට ලැබෙනවා. ලබාගත හැකිදැයි අපි තහවුරු කරනවා."></p>
+ <input id="m_name" placeholder="Name"><input id="m_phone" placeholder="Phone / WhatsApp" inputmode="tel"><input id="m_email" placeholder="Email (optional)"><textarea id="m_note" rows="2" placeholder="Venue, notes"></textarea>
+ <div class="row"><button class="btn" id="m_send" style="flex:1"></button><button class="btn alt" id="m_x"></button></div></div>
+ <div id="m_done" class="done" hidden></div></div></div></div>
+
+<script type="importmap">{"imports":{"three":"https://unpkg.com/three@0.160.0/build/three.module.js","three/addons/":"https://unpkg.com/three@0.160.0/examples/jsm/"}}</script>
+<script type="module">
+import * as THREE from 'three';
+import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
+import {EffectComposer} from 'three/addons/postprocessing/EffectComposer.js';
+import {RenderPass} from 'three/addons/postprocessing/RenderPass.js';
+import {UnrealBloomPass} from 'three/addons/postprocessing/UnrealBloomPass.js';
+import {OutputPass} from 'three/addons/postprocessing/OutputPass.js';
+
+/* ================= DEMO DATA: [English, Sinhala, price LKR] ================= */
+const RATES={ledPerSqm:9000,stagePerM:2500,
+ booth:{none:['None','නැත',0],std:['Standard booth','සාමාන්‍ය බූත්',35000],pro:['Pro booth + LED front','ප්‍රෝ බූත් + LED ඉදිරිපස',65000]},
+ sound:{none:['None','නැත',0],s:['Small (2 stacks)','කුඩා (ස්ටැක් 2)',25000],m:['Medium (4 stacks)','මධ්‍යම (ස්ටැක් 4)',55000],l:['Large (8 stacks)','විශාල (ස්ටැක් 8)',95000]},
+ lights:{none:['None','නැත',0],par:['Par lights','පාර් ලයිට්',15000],moving:['Moving heads x6','මූවින් හෙඩ් 6',45000],full:['Full rig x12','සම්පූර්ණ රිග් 12',80000]},
+ extras:{laser:['Laser','ලේසර්',20000],fog:['Fog machine','ෆොග් මැෂින්',8000],truss:['Truss frame','ට්‍රස් ෆ්‍රේම්',22000]}};
+const LEDMODES={eq:['Equalizer','ඉක්වලයිසර්'],waves:['Waves','රැල්ල'],custom:['My image / video','මගේ පින්තූරය / වීඩියෝව']};
+const LMODES={static:['Static','ස්ථිර'],pulse:['Pulse','ස්පන්දන'],chase:['Chase','චේස්'],rainbow:['Rainbow','රේන්බෝ']};
+const VENUES={hall:['Hall','ශාලාව'],outdoor:['Outdoor','එළිමහන'],hotel:['Hotel ballroom','හෝටල් බෝල්රූම්']};
+const PRESETS={
+ Wedding:{n:['Wedding','විවාහ'],ledW:6,ledH:3,stW:8,booth:'std',sound:'m',lights:'par',extras:['fog'],color:'#ffd9a0',crowd:80,title:'Nimal & Kamani',venue:'hotel'},
+ Birthday:{n:['Birthday','උපන්දින'],ledW:4,ledH:2.5,stW:6,booth:'std',sound:'s',lights:'par',extras:[],color:'#ff5fa8',crowd:40,title:'Happy Birthday!',venue:'hall'},
+ Corporate:{n:['Corporate','කෝපරේට්'],ledW:8,ledH:3.5,stW:10,booth:'pro',sound:'m',lights:'moving',extras:['truss'],color:'#5fa8ff',crowd:100,title:'Annual Gala 2027',venue:'hall'},
+ Concert:{n:['Concert','කන්සර්ට්'],ledW:12,ledH:5,stW:14,booth:'pro',sound:'l',lights:'full',extras:['laser','fog','truss'],color:'#a06bff',crowd:180,title:'LIVE TONIGHT',venue:'outdoor'}};
+const PITCH={'2.9':['P2.9 · indoor fine','P2.9 · ඉන්ඩෝර් ෆයින්',1.25],'3.9':['P3.9 · standard','P3.9 · සාමාන්‍ය',1],'5.0':['P5 · outdoor','P5 · එළිමහන',.85]};
+const DAYS={1:['1 day','දවස් 1'],2:['2 days','දවස් 2'],3:['3 days','දවස් 3']};
+const ZONES={colombo:['Colombo area','කොළඹ ප්‍රදේශය'],out:['Outstation','කොළඹින් පිටත']};
+const STEPS=[['Venue & stage','ස්ථානය'],['LED screen','LED තිරය'],['Sound & DJ','සවුන්ඩ්'],['Lighting','ලයිටින්'],['Review','සමාලෝචනය']];
+const SECSTEP={pkgs:5,pay:5,nextsteps:5,presets:1,stW:1,venue:1,scene:1,ledW:2,pitch:2,title:2,booth:3,sound:3,lights:4,lmode:4,colors:4,days:5,crowd:5,date:5};
+const PAY={adv:['30% advance, balance before event','30% ඇඩ්වාන්ස්, ඉතිරිය ඉවෙන්ට් එකට පෙර'],full:['Pay in full on confirmation','තහවුරු කරද්දී සම්පූර්ණයෙන්']};
+const LV={sound:['none','s','m','l'],lights:['none','par','moving','full']};
+const NEXT=[['Send your request','ඔබේ ඉල්ලීම යවන්න','now','දැන්'],['We confirm availability','ලබාගත හැකිදැයි අපි තහවුරු කරනවා','within 24 hours','පැය 24ක් ඇතුළත'],['Pay the advance to hold your date','දිනය රඳවාගන්න ඇඩ්වාන්ස් ගෙවන්න','same day','එදිනම'],['Technical check and final plan','තාක්ෂණික පරීක්ෂාව සහ අවසන් සැලසුම','3–7 days before','දින 3–7කට පෙර'],['Setup, show and teardown','සෙටප්, ෂෝ එක සහ ඉවත් කිරීම','event day','ඉවෙන්ට් දිනය']];
+const OWNER_WA=''; // set the business WhatsApp number (e.g. 94771234567) to receive quote requests directly
+const CREW_RATE=15000,TRANSPORT={colombo:12000,out:35000};
+const COLORS=['#ff3d57','#ff9f43','#ffd9a0','#2ee6a6','#5fa8ff','#a06bff','#ff5fa8'];
+const TIERN={1:['Launch','ලොන්ච්'],2:['Experience','එක්ස්පීරියන්ස්'],3:['Signature','සිග්නේචර්']};
+const CAMS={front:['Front','ඉදිරිපස'],crowd:['Crowd view','සහභාගී දෘශ්‍යය'],top:['Top','ඉහළින්'],side:['Side','පැත්තෙන්']};
+const UI={req:['Request this quote','මෙම කොටේෂන් එක ඉල්ලන්න'],tech:['Talk to a technician','තාක්ෂණ කණ්ඩායමට කතා කරන්න'],tour:['▶ Play tour','▶ ටූර් එක බලන්න'],back:['Back','ආපසු'],next:['Next','ඊළඟ'],send:['Send request','ඉල්ලීම යවන්න'],cancel:['Cancel','අවලංගු'],all:['All options','සියලු විකල්ප'],guided:['Guided steps','පියවරෙන් පියවර'],range:['Range','පරාසය'],crew:['Technicians','තාක්ෂණික කණ්ඩායම'],transport:['Transport','ප්‍රවාහනය'],gen:['generator advised','ජෙනරේටරයක් නිර්දේශිතයි'],need:['Please add your name and phone','නම සහ දුරකථන අංකය ඇතුළත් කරන්න'],sent:['Request ready — send it in WhatsApp','ඉල්ලීම සූදානම් — WhatsApp එකෙන් යවන්න'],wa:['Share on WhatsApp','WhatsApp හරහා යවන්න'],copy:['Copy my setup link','ලින්ක් එක කොපි කරන්න'],copied:['Copied ✓','කොපි වුණා ✓'],
+ shot:['Save image','පින්තූරය save කරන්න'],pdf:['Quote PDF','PDF කොටේෂන්'],total:['Total','මුළු මිල'],
+ lock:['Available in','මෙය ලැබෙන්නේ'],stage:['Stage','ස්ටේජ්'],led:['LED wall','LED වෝල්'],sound:['Sound','සවුන්ඩ්'],lights:['Lights','ලයිට්'],
+ d2:['2D · Launch','2D'],d3:['3D','3D'],my:['My event setup','මගේ ඉවෙන්ට් සෙටප්'],upl:['Choose a photo or video…','පින්තූරයක් හෝ වීඩියෝවක් තෝරන්න…']};
+
+const state={...structuredClone(PRESETS.Wedding),mode:'3d',night:true,pitch:'3.9',days:1,zone:'colombo',pay:'adv',pk:'sig',baseCfg:null,wiz:true,step:1,lmode:'pulse',ledMode:'eq',tier:2,lang:'en',date:'',auto:false};
+delete state.n;
+const $=id=>document.getElementById(id);
+const T=(a)=>state.lang==='si'?a[1]:a[0];
+const fmt=n=>(state.lang==='si'?'රු. ':'LKR ')+Math.round(n).toLocaleString('en-US');
+const effMode=()=>state.tier===1?'2d':state.mode;
+const effNight=()=>state.tier>=3?state.night:true;
+const effVenue=()=>state.tier>=3?state.venue:'hall';
+const effLmode=()=>state.tier>=3?state.lmode:'pulse';
+
+/* ================= UI BUILD ================= */
+const reg=[]; // [button, labelFn]
+function chip(parent,labelFn,onclick,cls='chip'){const b=document.createElement('button');b.className=cls;b.onclick=onclick;parent.appendChild(b);reg.push([b,labelFn]);return b}
+function group(id,obj,key,labelIdx=null){const el=$(id);for(const k in obj){const b=chip(el,()=>labelIdx===null?T(obj[k]):T(obj[k]),()=>{state[key]=k;refresh()});b.dataset.k=k;b.dataset.g=key}}
+group('booth',RATES.booth,'booth');group('sound',RATES.sound,'sound');group('lights',RATES.lights,'lights');
+group('lmode',LMODES,'lmode');group('pitch',PITCH,'pitch');group('pay',PAY,'pay');group('days',DAYS,'days');group('zone',ZONES,'zone');group('venue',VENUES,'venue');
+for(const k in LEDMODES){const b=chip($('ledmode'),()=>T(LEDMODES[k]),()=>{
+  if(k==='custom'){if(state.tier<2)return toast(T(UI.lock)+' '+T(TIERN[2]));$('file').click();return}
+  state.ledMode=k;refresh()});b.dataset.k=k;b.dataset.g='ledMode'}
+for(const p in PRESETS){const b=chip($('presets'),()=>T(PRESETS[p].n),()=>{Object.assign(state,structuredClone(PRESETS[p]));delete state.n;refresh();toCam('front')});b.dataset.p=p}
+for(const k in RATES.extras){const b=chip($('extras'),()=>T(RATES.extras[k]),()=>{const i=state.extras.indexOf(k);i<0?state.extras.push(k):state.extras.splice(i,1);refresh()});b.dataset.x=k}
+COLORS.forEach(c=>{const b=document.createElement('button');b.className='sw';b.style.background=c;b.dataset.c=c;b.onclick=()=>{state.color=c;refresh()};$('colors').appendChild(b)});
+[['night',['Night','රාත්‍රී']],['day',['Day','දවල්']]].forEach(([k,l])=>{const b=chip($('scene'),()=>T(l),()=>{state.night=k==='night';refresh()});b.dataset.s=k});
+[1,2,3].forEach(n=>{const b=chip($('tiers'),()=>T(TIERN[n]),()=>{const prev=state.tier;state.tier=n;if(n>=2&&prev===1)state.mode='3d';refresh()},'');b.dataset.tier=n});
+['2d','3d'].forEach(m=>{const b=chip($('view'),()=>m==='2d'?'2D':'3D',()=>{state.mode=m;refresh()},'');b.dataset.m=m});
+[['en','EN'],['si','සිං']].forEach(([l,t])=>{const b=chip($('lang'),()=>t,()=>{state.lang=l;refresh()},'');b.dataset.l=l});
+for(const k in CAMS){const b=chip($('cams'),()=>T(CAMS[k]),()=>toCam(k),'');b.dataset.cam=k}
+STEPS.forEach((st,i)=>{const b=chip($('wiz'),()=>(i+1)+' '+T(st),()=>{state.step=i+1;state.wiz=true;refresh();$('side').scrollTop=0},'');b.dataset.step=i+1});
+{const b=chip($('wiz'),()=>T(state.wiz?UI.all:UI.guided),()=>{state.wiz=!state.wiz;refresh()},'free');b.dataset.free=1}
+const tourBtn=chip($('cams'),()=>T(UI.tour),()=>tour(),'');
+const auto=chip($('cams'),()=>state.lang==='si'?'ස්වයං භ්‍රමණය':'Auto-rotate',()=>{state.auto=!state.auto;refresh()},'');auto.dataset.auto=1;
+
+for(const id of['ledW','ledH','stW','crowd'])$(id).oninput=e=>{state[id]=+e.target.value;refresh()};
+$('title').oninput=e=>{state.title=e.target.value;refreshLite()};
+$('date').oninput=e=>{state.date=e.target.value;refreshLite()};
+$('file').onchange=e=>{const f=e.target.files[0];if(!f)return;setMedia(f);state.ledMode='custom';refresh()};
+document.querySelectorAll('section').forEach(s=>{for(const id in SECSTEP)if(s.querySelector('#'+id)){s.dataset.step=SECSTEP[id];break}});
+document.querySelectorAll('section').forEach(s=>s.addEventListener('click',()=>{if(s.classList.contains('locked'))toast(T(UI.lock)+' '+T(TIERN[+s.dataset.t]))}));
+let tt;function toast(m){const t=$('toast');t.textContent=m;t.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('on'),2000)}
+
+/* ================= THREE SETUP ================= */
+const canvas=$('c');
+const renderer=new THREE.WebGLRenderer({canvas,antialias:true,preserveDrawingBuffer:true});
+renderer.setPixelRatio(Math.min(devicePixelRatio,2));
+const scene=new THREE.Scene();
+const persp=new THREE.PerspectiveCamera(45,1,.1,300);persp.position.set(11,7,19);
+const ortho=new THREE.OrthographicCamera(-10,10,10,-10,.1,200);
+let cam=persp;
+const controls=new OrbitControls(persp,canvas);controls.target.set(0,2.5,0);controls.maxPolarAngle=Math.PI/2.02;controls.enableDamping=true;controls.autoRotateSpeed=1.2;
+let tween=null;controls.addEventListener('start',()=>tween=null);
+const amb=new THREE.AmbientLight(0xffffff,.3);scene.add(amb);
+const sun=new THREE.DirectionalLight(0xffffff,.6);sun.position.set(6,14,10);scene.add(sun);
+const floor=new THREE.Mesh(new THREE.PlaneGeometry(200,200),new THREE.MeshStandardMaterial({color:0x141821,roughness:.8}));
+floor.rotation.x=-Math.PI/2;scene.add(floor);
+const composer=new EffectComposer(renderer);
+const renderPass=new RenderPass(scene,persp);composer.addPass(renderPass);
+const bloom=new UnrealBloomPass(new THREE.Vector2(512,512),.9,.55,.82);composer.addPass(bloom);
+composer.addPass(new OutputPass());
+
+// textures
+const poolTex=(()=>{const c=document.createElement('canvas');c.width=c.height=128;const x=c.getContext('2d');const g=x.createRadialGradient(64,64,0,64,64,64);g.addColorStop(0,'rgba(255,255,255,1)');g.addColorStop(.5,'rgba(255,255,255,.35)');g.addColorStop(1,'rgba(255,255,255,0)');x.fillStyle=g;x.fillRect(0,0,128,128);return new THREE.CanvasTexture(c)})();
+const ledCanvas=document.createElement('canvas');const ledCtx=ledCanvas.getContext('2d');
+const ledTex=new THREE.CanvasTexture(ledCanvas);ledTex.colorSpace=THREE.SRGBColorSpace;
+const gridPat=(()=>{const c=document.createElement('canvas');c.width=c.height=6;const x=c.getContext('2d');x.fillStyle='rgba(0,0,0,.0)';x.fillRect(0,0,6,6);x.fillStyle='rgba(0,0,0,.42)';x.fillRect(5,0,1,6);x.fillRect(0,5,6,1);return c})();
+
+// custom media
+let media=null,mediaIsVideo=false;
+function setMedia(f){const url=URL.createObjectURL(f);if(f.type.startsWith('video')){const v=document.createElement('video');v.src=url;v.muted=true;v.loop=true;v.playsInline=true;v.play();media=v;mediaIsVideo=true}else{const i=new Image();i.src=url;media=i;mediaIsVideo=false}}
+
+/* ================= SCENE BUILD ================= */
+let G=new THREE.Group();scene.add(G);
+let beams=[],lasers=[],woofers=[],crowd=null,crowdData=[],ledMesh=null,dimPos=new THREE.Vector3(),lenses=[];
+const SH=.6,SD=5;
+const mats=[];
+const M=(c,o={})=>{const m=new THREE.MeshStandardMaterial({color:c,roughness:.55,metalness:.25,...o});mats.push(m);return m};
+const MB=(c,o={})=>{const m=new THREE.MeshBasicMaterial({color:c,toneMapped:false,...o});mats.push(m);return m};
+const box=(w,h,d,m,x,y,z,p=G)=>{const o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);o.position.set(x,y,z);p.add(o);return o};
+const cyl=(rt,rb,h,m,x,y,z,p=G,seg=20)=>{const o=new THREE.Mesh(new THREE.CylinderGeometry(rt,rb,h,seg),m);o.position.set(x,y,z);p.add(o);return o};
+function bar(a,b,r,m){const d=new THREE.Vector3().subVectors(b,a);const o=new THREE.Mesh(new THREE.CylinderGeometry(r,r,d.length(),6),m);o.position.copy(a).addScaledVector(d,.5);o.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),d.normalize());G.add(o)}
+function beamMat(){return new THREE.ShaderMaterial({transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,side:THREE.DoubleSide,
+ uniforms:{color:{value:new THREE.Color()},opacity:{value:.2},len:{value:5}},
+ vertexShader:'varying float vH;void main(){vH=position.y;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
+ fragmentShader:'uniform vec3 color;uniform float opacity,len;varying float vH;void main(){float k=1.+vH/len;gl_FragColor=vec4(color,opacity*(.25+.75*k));}'})}
+
+function clearScene(){scene.remove(G);G.traverse(o=>{if(o.geometry)o.geometry.dispose()});mats.forEach(m=>m.dispose());mats.length=0;G=new THREE.Group();scene.add(G);beams=[];lasers=[];woofers=[];lenses=[];crowd=null;crowdData=[]}
+
+function buildVenue(v,night,SW){
+  const wall=(w,h,x,y,z,c,ry=0)=>{const m=box(w,h,.3,M(c,{roughness:.9,metalness:0}),x,y,z);m.rotation.y=ry;return m};
+  if(v==='outdoor'){
+    floor.material.color.set(night?0x0f1a12:0x5f8f55);
+    // trees
+    for(let i=0;i<46;i++){const a=i/46*Math.PI*2,r=34+(i%5)*3;const x=Math.cos(a)*r,z=Math.sin(a)*r-6;
+      cyl(.25,.3,2,M(0x4a3524),x,1,z,G,6);const c=new THREE.Mesh(new THREE.ConeGeometry(1.8,5+(i%3),8),M(night?0x0e2b16:0x2f7d3c,{roughness:1,metalness:0}));c.position.set(x,4.5,z);G.add(c)}
+    if(night){const arr=new Float32Array(1500);for(let i=0;i<500;i++){const a=Math.random()*Math.PI*2,e=Math.random()*1.2+.1;arr[i*3]=Math.cos(a)*100*Math.cos(e);arr[i*3+1]=100*Math.sin(e);arr[i*3+2]=Math.sin(a)*100*Math.cos(e)}
+      const sg=new THREE.BufferGeometry();sg.setAttribute('position',new THREE.BufferAttribute(arr,3));
+      G.add(new THREE.Points(sg,new THREE.PointsMaterial({color:0xffffff,size:2,sizeAttenuation:false,toneMapped:false})))}
+  }else{
+    const hotel=v==='hotel';
+    floor.material.color.set(hotel?(night?0x2a1f17:0x6b5744):(night?0x14171f:0x555b66));
+    const wc=hotel?(night?0x3a2d22:0xcdbb9d):(night?0x161a24:0x8a93a3);
+    wall(40,14,0,7,-3.3,wc);wall(40,14,-20,7,14,wc,Math.PI/2);wall(40,14,20,7,14,wc,Math.PI/2);wall(40,14,0,7,34,wc);
+    const ceil=box(40,.3,38,M(night?0x0c0e14:0xb8bfcc,{roughness:1,metalness:0}),0,13,15);
+    if(hotel){
+      for(let i=-9;i<=9;i++)box(.5,10,.15,M(0x6b1b2b,{roughness:1,metalness:0}),i*1.9,5.5,-3.1);
+      box(40,.3,.2,M(0xd4af37,{metalness:.9,roughness:.3}),0,10.6,-3.1);
+      for(const [x,z] of[[-8,8],[8,8],[-8,20],[8,20],[0,24]]){cyl(.02,.02,2.5,M(0x333),x,11.7,z,G,4);const s=new THREE.Mesh(new THREE.SphereGeometry(.7,16,12),MB(night?0xffd9a0:0xb89b6a));s.position.set(x,10.2,z);G.add(s)}
+    }else{for(let i=-8;i<=8;i+=4)box(.3,10,.3,M(0x2a303d),i*2.2,5,-3.1)}
+  }
+}
+
+function build(){
+  clearScene();
+  const night=effNight(),venue=effVenue(),flat=state.tier===1,SW=state.stW;
+  const col=new THREE.Color(state.color);
+  // background / lighting env
+  const sky=venue==='outdoor'?(night?0x050812:0x8fc5f0):(night?0x07090e:0x9fb2c8);
+  scene.background=new THREE.Color(venue==='outdoor'?sky:0x07090e);scene.fog=new THREE.Fog(venue==='outdoor'?sky:(night?0x07090e:0x9fb2c8),40,110);
+  floor.material.color.set(night?0x141821:0x555b66);
+  amb.intensity=night?.28:1;sun.intensity=night?.45:1.1;
+  buildVenue(venue,night,SW);
+
+  // stage
+  box(SW,SH,SD,M(0x20273a,{roughness:.4}),0,SH/2,0);
+  box(SW+.04,.14,.05,MB(col),0,.3,SD/2+.02);
+  box(SW+.3,.05,SD+.3,M(0x0a0b10),0,.025,0);
+  // LED wall
+  const wy=SH+.15+state.ledH/2,wz=-SD/2+.4;
+  if(state.ledW>0){
+    ledCanvas.width=Math.round(state.ledW*96);ledCanvas.height=Math.round(state.ledH*96);ledTex.dispose();
+    ledMesh=new THREE.Mesh(new THREE.PlaneGeometry(state.ledW,state.ledH),new THREE.MeshBasicMaterial({map:ledTex,toneMapped:false,color:new THREE.Color(1.25,1.25,1.25)}));
+    ledMesh.position.set(0,wy,wz);G.add(ledMesh);
+    box(state.ledW+.25,state.ledH+.25,.14,M(0x050506),0,wy,wz-.1);
+    for(let i=0;i<=state.ledW;i+=2)box(.1,.2,.5,M(0x2a2a30),-state.ledW/2+i,SH+.1,wz-.3);
+    dimPos.set(0,wy+state.ledH/2+.45,wz);
+  } else dimPos.set(0,SH+1,wz);
+
+  // DJ booth
+  if(state.booth!=='none'){
+    const pro=state.booth==='pro',bz=-.2;
+    box(2.8,1,1.1,M(0x0b0d12),0,SH+.5,bz);
+    box(2.9,.06,1.2,M(0x1e2028,{roughness:.3}),0,SH+1.03,bz);
+    box(2.5,.8,.04,pro?MB(col):M(0x15161c,{emissive:col,emissiveIntensity:.25}),0,SH+.52,bz+.56);
+    if(pro){box(3,.05,.05,MB(col),0,SH+1.08,bz+.6);box(.05,1,.05,MB(col),-1.4,SH+.55,bz+.6);box(.05,1,.05,MB(col),1.4,SH+.55,bz+.6)}
+    for(const x of[-.75,.75]){box(.62,.06,.5,M(0xb0b4bc,{metalness:.6}),x,SH+1.09,bz);const w=cyl(.17,.17,.03,MB(col),x,SH+1.14,bz+.05);}
+    box(.4,.1,.5,M(0x15151a),0,SH+1.09,bz);
+    box(.5,.02,.35,M(0x444a55),1.15,SH+1.07,bz+.1);
+    // DJ
+    const dj=new THREE.Group();dj.position.set(0,SH+1.05,bz-.65);G.add(dj);dj.name='dj';
+    box(.55,.9,.3,M(0x25262e),0,.45,0,dj);const hd=new THREE.Mesh(new THREE.SphereGeometry(.17,16,12),M(0xcaa585,{roughness:.8,metalness:0}));hd.position.y=1.1;dj.add(hd);
+    box(.5,.05,.1,M(0x111),0,1.28,0,dj);
+    box(.12,.55,.12,M(0x25262e),-.38,.85,.15,dj).rotation.x=-.8;box(.12,.55,.12,M(0x25262e),.38,.85,.15,dj).rotation.x=-.8;
+    box(.18,.7,.18,M(0x15161a),-.15,-.35,0,dj);box(.18,.7,.18,M(0x15161a),.15,-.35,0,dj);
+    G.userData.dj=dj;
+  } else G.userData.dj=null;
+
+  // speakers
+  const cols={none:0,s:1,m:2,l:3}[state.sound],rows={none:0,s:2,m:3,l:4}[state.sound];
+  for(const side of[-1,1])for(let c=0;c<cols;c++)for(let r=0;r<rows;r++){
+    const x=side*(SW/2+1+c*.9),y=.28+r*.57,z=1.5;
+    box(.82,.55,.65,M(0x0c0c0f,{roughness:.7}),x,y,z);
+    const w=cyl(.22,.22,.04,M(0x23252b,{metalness:.5}),x,y,z+.33,G,24);w.rotation.x=Math.PI/2;woofers.push(w);
+    const ring=new THREE.Mesh(new THREE.TorusGeometry(.22,.012,6,24),MB(col));ring.position.set(x,y,z+.345);G.add(ring);
+  }
+
+  // truss + fixtures
+  const lcount={none:0,par:6,moving:6,full:12}[state.lights];
+  const trussY=SH+state.ledH+1;G.userData.trussY=trussY;const tz=1.2;
+  if(state.extras.includes('truss')||lcount>0){
+    const T=M(0xa5acb8,{metalness:.85,roughness:.28});const n=Math.max(2,Math.round(SW/1.5));
+    for(const y of[trussY,trussY+.5]){bar(new THREE.Vector3(-SW/2,y,tz),new THREE.Vector3(SW/2,y,tz),.04,T)}
+    for(let i=0;i<n;i++){const x0=-SW/2+i*SW/n,x1=x0+SW/n;bar(new THREE.Vector3(i%2?x1:x0,trussY,tz),new THREE.Vector3(i%2?x0:x1,trussY+.5,tz),.02,T)}
+    for(const x of[-SW/2,SW/2]){bar(new THREE.Vector3(x,0,tz),new THREE.Vector3(x,trussY+.5,tz),.07,T);box(.5,.08,.5,M(0x222),x,.04,tz)}
+  }
+  for(let i=0;i<lcount;i++){
+    const x=-SW/2+(i+.5)*(SW/lcount);
+    const moving=state.lights==='moving'||(state.lights==='full'&&i%2===0);
+    const pivot=new THREE.Group();pivot.position.set(x,trussY-.05,tz);G.add(pivot);
+    const bm=beamMat(),len=trussY-SH;const cg=new THREE.ConeGeometry(moving?1.0:.7,len,28,1,true);cg.translate(0,-len/2,0);
+    bm.uniforms.len.value=len;const cone=new THREE.Mesh(cg,bm);pivot.add(cone);
+    box(moving?.34:.26,.28,moving?.34:.26,M(0x101114),0,-.14,0,pivot);
+    const lm=MB(col);const lens=cyl(.1,.1,.02,lm,0,-.3,0,pivot,12);lenses.push(lm);
+    const pool=new THREE.Mesh(new THREE.PlaneGeometry(1,1),new THREE.MeshBasicMaterial({map:poolTex,transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,toneMapped:false,color:col}));
+    pool.rotation.x=-Math.PI/2;G.add(pool);mats.push(pool.material);
+    beams.push({pivot,moving,i,n:lcount,bm,pool,lm,len});
+  }
+  if(state.extras.includes('laser')){
+    for(let i=0;i<9;i++){const g=new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(),new THREE.Vector3(0,0,-24)]);
+      const l=new THREE.Line(g,new THREE.LineBasicMaterial({color:0x40ff90,toneMapped:false}));l.position.set(0,trussY-.3,tz+.2);G.add(l);lasers.push({l,i});mats.push(l.material)}
+  }
+  if(state.extras.includes('fog')){
+    for(let k=0;k<3;k++){const f=new THREE.Mesh(new THREE.PlaneGeometry(SW+5,SD+6),new THREE.MeshBasicMaterial({color:0xffffff,map:poolTex,transparent:true,opacity:.12,depthWrite:false,toneMapped:false}));
+      f.rotation.x=-Math.PI/2;f.position.set(0,SH+.4+k*.55,.5);G.add(f);mats.push(f.material)}
+  }
+
+  // crowd
+  const cnt=(state.tier>=2&&effMode()==='3d')?state.crowd:0;
+  if(cnt>0){
+    const body=new THREE.CapsuleGeometry(.16,.62,3,8),head=new THREE.SphereGeometry(.12,10,8);
+    const bm=M(0x33384a,{roughness:.9,metalness:0}),hm=M(0x7b6252,{roughness:.9,metalness:0});
+    const cb=new THREE.InstancedMesh(body,bm,cnt),ch=new THREE.InstancedMesh(head,hm,cnt);
+    let seed=7;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647;
+    const perRow=Math.max(8,Math.round((SW+4)/.8));crowdData=[];const tints=[0x2f3547,0x4a2f3a,0x2f4a3f,0x4a432f,0x3a2f4a,0x27272d];
+    for(let i=0;i<cnt;i++){const r=Math.floor(i/perRow),c=i%perRow;
+      const x=(c/(perRow-1)-.5)*(SW+5)+(rnd()-.5)*.35,z=SD/2+3.4+r*.95+(rnd()-.5)*.35;
+      crowdData.push({x,z,ph:rnd()*6.28,h:.9+rnd()*.15});cb.setColorAt(i,new THREE.Color(tints[i%tints.length]))}
+    G.add(cb,ch);crowd={cb,ch};
+  }
+  frame();
+}
+
+function frame(){
+  const a=canvas.clientWidth/Math.max(1,canvas.clientHeight)||1.6,SW=state.stW,top=(G.userData.trussY||SH+state.ledH+1)+2;
+  const hh=Math.max((SW+6)/(2*a),top/2+1.2),cy=top/2-.6;
+  ortho.left=-hh*a;ortho.right=hh*a;ortho.top=hh;ortho.bottom=-hh;ortho.position.set(0,cy,25);ortho.lookAt(0,cy,0);ortho.updateProjectionMatrix();
+}
+
+/* ================= CAMERA PRESETS ================= */
+function toCam(k){
+  if(effMode()!=='3d'||state.tier<2)return;
+  const rows=Math.ceil(state.crowd/Math.max(8,Math.round((state.stW+4)/.8)));
+  const P={front:[[0,SH+2.6,17],[0,SH+2.2,0]],crowd:[[0,1.7,SD/2+3.4+rows*.95+1.5],[0,SH+2.8,-2]],top:[[0,24,6.5],[0,0,1.5]],side:[[20,5,4],[0,3,0]]}[k];
+  tween={p:new THREE.Vector3(...P[0]),t:new THREE.Vector3(...P[1])};
+}
+
+/* ================= LED CONTENT ================= */
+function drawLed(t,beat){
+  if(!state.ledW)return;const w=ledCanvas.width,h=ledCanvas.height,x=ledCtx,c=state.color;
+  const hasMedia=state.ledMode==='custom'&&media&&(mediaIsVideo?media.readyState>=2:media.complete&&media.naturalWidth);
+  x.fillStyle='#05060a';x.fillRect(0,0,w,h);
+  if(hasMedia){const mw=mediaIsVideo?media.videoWidth:media.naturalWidth,mh=mediaIsVideo?media.videoHeight:media.naturalHeight;
+    const s=Math.max(w/mw,h/mh);x.drawImage(media,(w-mw*s)/2,(h-mh*s)/2,mw*s,mh*s)}
+  else if(state.ledMode==='waves'){
+    for(let k=0;k<5;k++){x.beginPath();x.moveTo(0,h);for(let i=0;i<=w;i+=6)x.lineTo(i,h*(.45+k*.07)+Math.sin(i/(w/9)+t*(1.1+k*.3)+k)*h*(.07+beat*.04));x.lineTo(w,h);x.closePath();
+      x.globalAlpha=.28;x.fillStyle=c;x.fill()}x.globalAlpha=1}
+  else{const nb=Math.max(8,Math.round(w/22));const g=x.createLinearGradient(0,h,0,0);g.addColorStop(0,c);g.addColorStop(1,'#ffffff');
+    for(let i=0;i<nb;i++){const bw=w/nb;const v=.25+.55*Math.abs(Math.sin(t*2.1+i*.7))*(.6+.4*Math.sin(t*.9+i*1.9))+beat*.15;
+      x.fillStyle=g;x.fillRect(i*bw+2,h*(1-Math.min(v,.95)),bw-4,h*Math.min(v,.95))}}
+  if(state.title){x.shadowColor='rgba(0,0,0,.8)';x.shadowBlur=h*.05;x.fillStyle='#fff';x.textAlign='center';x.textBaseline='middle';
+    let fs=h*.2;x.font=`800 ${fs}px "Sinhala Sangam MN",system-ui`;while(x.measureText(state.title).width>w*.9&&fs>10){fs-=4;x.font=`800 ${fs}px "Sinhala Sangam MN",system-ui`}
+    x.fillText(state.title,w/2,h*.42);x.shadowBlur=0}
+  x.fillStyle=x.createPattern(gridPat,'repeat');x.fillRect(0,0,w,h);
+  ledTex.needsUpdate=true;
+}
+
+/* ================= PRICING / SHARE ================= */
+function stats(){
+  const area=state.ledW*state.ledH,e=state.extras;
+  const w=area*350+({none:0,par:600,moving:2700,full:3300}[state.lights])+(e.includes('laser')?150:0)+(e.includes('fog')?1000:0)+({none:0,s:1200,m:3000,l:7000}[state.sound])+(state.booth!=='none'?500:0);
+  const crew=2+(area>=20?1:0)+(state.lights==='full'||state.sound==='l'?1:0),p=+state.pitch;
+  return{kw:w/1000,crew,resW:Math.round(state.ledW*1000/p),resH:Math.round(state.ledH*1000/p)};
+}
+function quote(){
+  const L=[],add=(n,v)=>{if(v>0)L.push([n,v])},r=RATES,days=+state.days,f=1+.75*(days-1),sfx=days>1?` ×${days}d`:'',s=stats();
+  add(`${T(UI.led)} ${state.ledW}×${state.ledH} m · P${+state.pitch}${sfx}`,state.ledW*state.ledH*r.ledPerSqm*PITCH[state.pitch][2]*f);
+  add(`${T(UI.stage)} ${state.stW} m${sfx}`,state.stW*r.stagePerM*f);
+  add(T(r.booth[state.booth])+(state.booth!=='none'?sfx:''),r.booth[state.booth][2]*f);
+  add(`${T(UI.sound)}: ${T(r.sound[state.sound])}${state.sound!=='none'?sfx:''}`,r.sound[state.sound][2]*f);
+  add(`${T(UI.lights)}: ${T(r.lights[state.lights])}${state.lights!=='none'?sfx:''}`,r.lights[state.lights][2]*f);
+  state.extras.forEach(k=>add(T(r.extras[k])+sfx,r.extras[k][2]*f));
+  add(`${T(UI.crew)} ${s.crew} × ${days}d`,s.crew*CREW_RATE*days);
+  add(`${T(UI.transport)} · ${T(ZONES[state.zone])}`,TRANSPORT[state.zone]);
+  const total=L.reduce((a,b)=>a+b[1],0);
+  return{L,total,low:total*.92,high:total*1.12,s};
+}
+const summary=()=>{const q=quote();return `${T(UI.my)}${state.title?' – '+state.title:''}${state.date?' ('+state.date+')':''}:\n`+q.L.map(([n,v])=>`• ${n} — ${fmt(v)}`).join('\n')+`\n${T(UI.total)}: ${fmt(q.low)} – ${fmt(q.high)}`};
+function shareURL(){const p=new URLSearchParams({w:state.ledW,h:state.ledH,s:state.stW,b:state.booth,so:state.sound,l:state.lights,x:state.extras.join(','),c:state.color.slice(1),n:state.night?1:0,g:state.crowd,v:state.venue,m:state.lmode,e:state.ledMode==='custom'?'eq':state.ledMode,p:state.pitch,dy:state.days,py:state.pay,z:state.zone,wz:state.wiz?1:0,t:state.title,d:state.date,tr:state.tier,lg:state.lang});return location.href.split('#')[0]+'#'+p}
+function loadHash(){if(!location.hash)return;const p=new URLSearchParams(location.hash.slice(1));if(!p.has('w'))return;if(p.get('cl')==='1')document.body.classList.add('clean');if(p.get('st'))state.step=+p.get('st');
+  Object.assign(state,{ledW:+p.get('w'),ledH:+p.get('h'),stW:+p.get('s'),booth:p.get('b'),sound:p.get('so'),lights:p.get('l'),extras:(p.get('x')||'').split(',').filter(Boolean),color:'#'+p.get('c'),night:p.get('n')!=='0',
+    crowd:+(p.get('g')??60),venue:p.get('v')||'hall',lmode:p.get('m')||'pulse',ledMode:p.get('e')||'eq',title:p.get('t')||'',date:p.get('d')||'',tier:+(p.get('tr')||2),lang:p.get('lg')||'en',pay:p.get('py')==='full'?'full':'adv',pitch:p.get('p')||'3.9',days:p.get('dy')||1,zone:p.get('z')||'colombo',wiz:p.get('wz')!=='0'})}
+
+/* ================= REFRESH ================= */
+function priceOf(cfg){const bk=snap0();Object.assign(state,cfg);const q=quote();Object.assign(state,bk);return q}
+function variants(){
+  const b=state.baseCfg,up=(k)=>LV[k][Math.min(3,LV[k].indexOf(b[k])+1)],dn=(k)=>LV[k][Math.max(1,LV[k].indexOf(b[k])-1)];
+  const ess={ledW:b.ledW===0?0:Math.max(2,Math.round(b.ledW*.75*2)/2),ledH:Math.max(2,b.ledH-.5),booth:b.booth==='none'?'none':'std',sound:b.sound==='none'?'none':dn('sound'),lights:b.lights==='none'?'none':'par',extras:[]};
+  const ex=new Set(b.extras);ex.add('fog');ex.add('truss');
+  const lights=b.lights==='none'?'par':up('lights');if(lights==='moving'||lights==='full')ex.add('laser');
+  const pre={ledW:b.ledW===0?4:Math.min(12,b.ledW+2),ledH:Math.min(5,b.ledH+.5),booth:'pro',sound:b.sound==='none'?'m':up('sound'),lights,extras:[...ex]};
+  return[{id:'ess',n:['Essential','එසෙන්ෂල්'],d:['Lean and budget-smart','සරල සහ අඩු වියදම්'],cfg:ess},
+         {id:'sig',n:['Signature','සිග්නේචර්'],d:['Your setup, as selected','ඔබ තෝරාගත් සෙටප් එක'],cfg:{...b,extras:[...b.extras]},pop:true},
+         {id:'pre',n:['Premium','ප්‍රීමියම්'],d:['The show-stopper','ෂෝ ස්ටොපර්'],cfg:pre}];
+}
+function renderPkgs(){
+  const V=variants(),base=priceOf(state.baseCfg).total,mt=(l,v)=>`<div class="mt">${l}<i><u style="width:${Math.round(Math.max(.05,Math.min(1,v))*100)}%"></u></i></div>`;
+  $('pkgs').innerHTML=V.map(v=>{const q=priceOf(v.cfg),d=q.total-base,c=v.cfg;
+    const dt=v.id==='sig'?(state.lang==='si'?'ඔබේ තේරීම':'your selection'):`${d>=0?'+':'−'}${fmt(Math.abs(d))}`;
+    return `<button class="pkc ${state.pk===v.id?'on':''}" data-v="${v.id}"><b><span>${T(v.n)}${v.pop?`<span class="pop">${state.lang==='si'?'ජනප්‍රියම':'Most popular'}</span>`:''}</span><span>${fmt(q.total)}</span></b><div class="d">${T(v.d)} · ${dt}</div>
+    <div class="meters">${mt('LED '+(c.ledW*c.ledH).toFixed(0)+' m²',c.ledW*c.ledH/60)}${mt(state.lang==='si'?'සවුන්ඩ්':'Sound',LV.sound.indexOf(c.sound)/3)}${mt(state.lang==='si'?'ලයිට්':'Lights',(LV.lights.indexOf(c.lights)+c.extras.length*.3)/3.9)}</div></button>`}).join('');
+  $('pkgs').querySelectorAll('.pkc').forEach(b=>b.onclick=()=>{const v=V.find(x=>x.id===b.dataset.v);Object.assign(state,{...v.cfg,extras:[...v.cfg.extras]});state.pk=v.id;pkgLock=true;refresh()});
+}
+function renderAddons(){
+  const s=state,A=[],ex=s.extras;
+  const add=(n,why,cfg)=>A.push({n,why,cfg});
+  if(!ex.includes('fog'))add(RATES.extras.fog,['Adds depth to light beams and photos','ලයිට් කදම්භ සහ ඡායාරූප වඩා ලස්සන වෙනවා'],{extras:[...ex,'fog']});
+  if(s.lights!=='none'&&!ex.includes('truss'))add(RATES.extras.truss,['Gives your lights a professional rig','ලයිට් වලට ප්‍රොෆෙෂනල් රිග් එකක්'],{extras:[...ex,'truss']});
+  if((s.lights==='moving'||s.lights==='full')&&!ex.includes('laser'))add(RATES.extras.laser,['A night-time wow moment','රාත්‍රියට විශේෂ අත්දැකීමක්'],{extras:[...ex,'laser']});
+  if(s.crowd>100&&s.sound!=='l'&&s.sound!=='none')add(['Bigger sound system','විශාල සවුන්ඩ් සිස්ටම්'],['More guests need more sound','අමුත්තන් වැඩි නිසා සවුන්ඩ් වැඩි කරන්න'],{sound:LV.sound[LV.sound.indexOf(s.sound)+1]});
+  if(s.ledW>0&&s.ledW<6)add(['LED wall +2 m wider','LED වෝල් එක මීටර් 2ක් පළල්'],['Reads better from the back of the hall','ශාලාවේ පිටුපසට වුවද පැහැදිලියි'],{ledW:s.ledW+2});
+  const cur=quote().total,list=A.slice(0,3);
+  $('addons').innerHTML=list.length?list.map((a,i)=>{const d=priceOf({...snap0(),...a.cfg}).total-cur;return `<button class="chip ao" data-i="${i}">+ ${T(a.n)} · +${fmt(d)}<small>${T(a.why)}</small></button>`}).join(''):`<div class="note2">${state.lang==='si'?'ඔබේ සෙටප් එක දැනටමත් පරිපූර්ණයි.':'Your setup is already well-rounded.'}</div>`;
+  $('addons').querySelectorAll('.ao').forEach(b=>b.onclick=()=>{Object.assign(state,list[+b.dataset.i].cfg);refresh()});
+}
+function renderNext(){$('nextsteps').innerHTML=NEXT.map(n=>`<li><b>${state.lang==='si'?n[1]:n[0]}</b> · ${state.lang==='si'?n[3]:n[2]}</li>`).join('')}
+function refreshLite(){const q=quote();$('total').textContent=fmt(q.total);$('rng').textContent=T(UI.range)+': '+fmt(q.low)+' – '+fmt(q.high);
+  $('stats').innerHTML=[`${q.s.resW}×${q.s.resH} px`,`${q.s.kw.toFixed(1)} kW${q.s.kw>10?' · '+T(UI.gen):''}`,`${q.s.crew} ${T(UI.crew).toLowerCase()}`].map(x=>`<span>${x}</span>`).join('');
+  {const t=q.total,f=state.pay;$('paynote').textContent=f==='adv'?`${state.lang==='si'?'අද':'Today'} ${fmt(t*.3)} · ${state.lang==='si'?'ඉතිරිය':'Balance'} ${fmt(t*.7)}`:fmt(t);}
+  $('res').textContent=`${q.s.resW}×${q.s.resH} px · ${(state.ledW*state.ledH).toFixed(1)} m²`;$('lines').innerHTML=q.L.map(([n,v])=>`<div><span>${n}</span><span>${fmt(v)}</span></div>`).join('');
+  $('wa').href='https://wa.me/?text='+encodeURIComponent(summary()+'\n'+shareURL());history.replaceState(null,'',shareURL())}
+let pkgLock=false;
+const snap0=()=>({ledW:state.ledW,ledH:state.ledH,booth:state.booth,sound:state.sound,lights:state.lights,extras:[...state.extras]});
+function refresh(){
+  if(!pkgLock||!state.baseCfg){state.baseCfg=snap0();state.pk='sig'}pkgLock=false;
+  document.documentElement.lang=state.lang;$('side').classList.toggle('si',state.lang==='si');
+  document.querySelectorAll('[data-en]').forEach(e=>e.textContent=state.lang==='si'?e.dataset.si:e.dataset.en);
+  reg.forEach(([b,f])=>b.textContent=f());
+  $('wa').textContent=T(UI.wa);$('copy').textContent=T(UI.copy);$('shot').textContent=T(UI.shot);$('pdf').textContent=T(UI.pdf);
+  $('title').placeholder=state.lang==='si'?'ඉවෙන්ට් නම, උදා: නිමල් සහ කමනී':'Event name e.g. Nimal & Kamani';
+  $('ledW').value=state.ledW;$('ledH').value=state.ledH;$('stW').value=state.stW;$('crowd').value=state.crowd;$('title').value=state.title;$('date').value=state.date;
+  $('ledWo').textContent=state.ledW+' m';$('ledHo').textContent=state.ledH+' m';$('stWo').textContent=state.stW+' m';$('crowdo').textContent=state.crowd;
+  const on=(sel,fn)=>document.querySelectorAll(sel).forEach(b=>b.classList.toggle('on',fn(b)));
+  on('[data-g="booth"]',b=>b.dataset.k===state.booth);on('[data-g="sound"]',b=>b.dataset.k===state.sound);on('[data-g="lights"]',b=>b.dataset.k===state.lights);
+  on('[data-g="lmode"]',b=>b.dataset.k===state.lmode);on('[data-g="venue"]',b=>b.dataset.k===state.venue);on('[data-g="ledMode"]',b=>b.dataset.k===state.ledMode);
+  on('#extras .chip',b=>state.extras.includes(b.dataset.x));on('#colors .sw',b=>b.dataset.c===state.color);on('#scene .chip',b=>(b.dataset.s==='night')===state.night);
+  on('#tiers button',b=>+b.dataset.tier===state.tier);on('#view button',b=>b.dataset.m===effMode());on('#lang button',b=>b.dataset.l===state.lang);on('[data-auto]',()=>state.auto);
+  $('view').querySelectorAll('button').forEach(b=>b.disabled=state.tier===1);
+  document.querySelectorAll('section[data-t]').forEach(s=>s.classList.toggle('locked',state.tier<+s.dataset.t));
+  $('cams').style.display=(effMode()==='3d'&&state.tier>=2)?'flex':'none';
+  $('shot').classList.toggle('off',state.tier<2);$('pdf').classList.toggle('off',state.tier<3);
+  controls.enabled=effMode()==='3d';controls.autoRotate=state.auto&&effMode()==='3d';
+  cam=effMode()==='3d'?persp:ortho;renderPass.camera=cam;
+  bloom.strength=state.tier===1?0:(effNight()?.9:.12);
+  on('[data-g="pay"]',b=>b.dataset.k===state.pay);on('[data-g="pitch"]',b=>b.dataset.k===String(state.pitch));on('[data-g="days"]',b=>b.dataset.k==state.days);on('[data-g="zone"]',b=>b.dataset.k===state.zone);
+  document.querySelectorAll('section[data-step]').forEach(sec=>sec.style.display=(state.wiz&&+sec.dataset.step!==state.step)?'none':'');
+  on('#wiz button[data-step]',b=>+b.dataset.step===state.step);document.querySelectorAll('#wiz button[data-step]').forEach(b=>b.classList.toggle('done',+b.dataset.step<state.step));
+  $('wiz').querySelector('.free').style.display='';$('nav').style.display=state.wiz?'flex':'none';
+  $('back').textContent=T(UI.back);$('back').disabled=state.step===1;$('next').textContent=state.step===STEPS.length?T(UI.req):T(UI.next);
+  $('req').textContent=T(UI.req);$('tech').textContent=T(UI.tech);$('m_send').textContent=T(UI.send);$('m_x').textContent=T(UI.cancel);
+  $('m_name').placeholder=state.lang==='si'?'නම':'Name';$('m_phone').placeholder=state.lang==='si'?'දුරකථන / WhatsApp':'Phone / WhatsApp';$('m_email').placeholder=state.lang==='si'?'ඊමේල් (අවශ්‍ය නම්)':'Email (optional)';$('m_note').placeholder=state.lang==='si'?'ස්ථානය, සටහන්':'Venue, notes';
+  renderPkgs();renderAddons();renderNext();
+  refreshLite();build();resize();
+}
+$('copy').onclick=async()=>{try{await navigator.clipboard.writeText(shareURL());$('copy').textContent=T(UI.copied)}catch{}setTimeout(()=>$('copy').textContent=T(UI.copy),1500)};
+function snap(){composer.render();return canvas.toDataURL('image/png')}
+$('shot').onclick=()=>{if(state.tier<2)return toast(T(UI.lock)+' '+T(TIERN[2]));const a=document.createElement('a');a.href=snap();a.download='my-event-setup.png';a.click()};
+$('pdf').onclick=()=>{if(state.tier<3)return toast(T(UI.lock)+' '+T(TIERN[3]));const q=quote(),img=snap(),w=window.open('','_blank');if(!w)return;
+  w.document.write(`<ht`+`ml><head><title>${T(UI.my)}</title><style>body{font:15px system-ui,"Sinhala Sangam MN";margin:40px;color:#111}img{width:100%;border-radius:12px}table{width:100%;border-collapse:collapse;margin-top:18px}td{padding:8px 0;border-bottom:1px solid #ddd}td:last-child{text-align:right}h1{margin-bottom:4px}</style></head><body><h1>${T(UI.my)}</h1><div>${state.title||''} ${state.date||''}</div><br><img src="${img}"><table>${q.L.map(([n,v])=>`<tr><td>${n}</td><td>${fmt(v)}</td></tr>`).join('')}<tr><td><b>${T(UI.total)}</b></td><td><b>${fmt(q.low)} – ${fmt(q.high)}</b></td></tr></table><p style="color:#888;margin-top:24px">Estimate only · prices indicative</p><script>setTimeout(()=>print(),400)<\/script><\/body><\/html>`);w.document.close()};
+
+$('back').onclick=()=>{state.step=Math.max(1,state.step-1);refresh();$('side').scrollTop=0};
+$('next').onclick=()=>{if(state.step===STEPS.length)return openModal();state.step++;refresh();$('side').scrollTop=0;if(state.step===5)toCam('front')};
+function reqText(){return summary()+(state.title?'':'')+'\n'+shareURL()}
+function openModal(){$('m_form').style.display='flex';$('m_done').hidden=true;$('modal').hidden=false}
+$('req').onclick=openModal;$('m_x').onclick=()=>$('modal').hidden=true;
+$('m_send').onclick=()=>{const n=$('m_name').value.trim(),ph=$('m_phone').value.trim();if(!n||!ph)return toast(T(UI.need));
+  const d=new Date(),ref='QG-'+String(d.getFullYear()).slice(2)+String(d.getMonth()+1).padStart(2,'0')+String(d.getDate()).padStart(2,'0')+'-'+Math.random().toString(36).slice(2,6).toUpperCase();
+  const q=quote(),pk=T(variants().find(v=>v.id===state.pk).n),pay=T(PAY[state.pay]);
+  const lead={ref,n,ph,em:$('m_email').value,note:$('m_note').value,pk,pay,at:d.toISOString(),url:shareURL()};
+  try{const l=JSON.parse(localStorage.getItem('leads')||'[]');l.push(lead);localStorage.setItem('leads',JSON.stringify(l))}catch{}
+  const msg=`${reqText()}\n\nRef: ${ref}\nPackage: ${pk}\nPayment: ${pay}\n${n} · ${ph}${lead.em?' · '+lead.em:''}${lead.note?'\n'+lead.note:''}`;
+  const wa=`https://wa.me/${OWNER_WA}?text=${encodeURIComponent(msg)}`;window.open(wa,'_blank');
+  $('m_form').style.display='none';const dn=$('m_done');dn.hidden=false;const si=state.lang==='si';
+  dn.innerHTML=`<h3>${si?'ඉල්ලීම ලැබුණා ✓':'Request received ✓'}</h3><div class="ref">${ref}</div>
+   <div class="sum" style="margin:10px 0">${pk} · ${fmt(q.low)} – ${fmt(q.high)}<br>${pay}${state.date?'<br>'+state.date:''}</div>
+   <ol>${NEXT.map(x=>`<li><b>${si?x[1]:x[0]}</b> · ${si?x[3]:x[2]}</li>`).join('')}</ol>
+   <div class="row" style="margin-top:12px"><a class="btn" style="flex:1" href="${wa}" target="_blank" rel="noopener">${T(UI.wa)}</a><button class="btn alt" id="m_close">${si?'වසන්න':'Close'}</button></div>`;
+  $('m_close').onclick=()=>$('modal').hidden=true};
+$('tech').onclick=()=>window.open(`https://wa.me/${OWNER_WA}?text=${encodeURIComponent((state.lang==='si'?'මට මෙම සෙටප් එක ගැන තාක්ෂණ කණ්ඩායම සමඟ කතා කරන්න ඕන:\n':'I would like to talk to a technician about this setup:\n')+summary()+'\n'+shareURL())}`,'_blank');
+let touring=false;controls.addEventListener('start',()=>{touring=false;$('cap').style.opacity=0});
+function tour(){if(touring||effMode()!=='3d'||state.tier<2)return toast(T(UI.lock)+' '+T(TIERN[2]));touring=true;
+  const seq=[['front','Overview · your stage','ඔබේ ස්ටේජ් එක'],['side','Side profile','පැත්තෙන්'],['crowd','The guest view','අමුත්තන්ගේ දෘශ්‍යය'],['top','Floor plan','ඉහළින්'],['front','Ready to book','බුක් කරන්න සූදානම්']];let i=0;
+  const step=()=>{if(i>=seq.length||!touring){touring=false;$('cap').style.opacity=0;return}const q=seq[i++];toCam(q[0]);$('cap').textContent=state.lang==='si'?q[2]:q[1];$('cap').style.opacity=1;setTimeout(step,3300)};step()}
+function resize(){const w=canvas.clientWidth,h=canvas.clientHeight;if(!w||!h)return;renderer.setSize(w,h,false);composer.setSize(w,h);persp.aspect=w/h;persp.updateProjectionMatrix();frame()}
+addEventListener('resize',resize);
+
+/* ================= ANIMATION ================= */
+const clock=new THREE.Clock(),v3=new THREE.Vector3(),dummy=new THREE.Object3D(),rb=new THREE.Color();
+function loop(){
+  const t=clock.getElapsedTime(),beat=Math.pow(Math.abs(Math.sin(t*Math.PI*2.1)),6),flat=state.tier===1,lm=effLmode(),night=effNight();
+  drawLed(flat?0:t,flat?0:beat);
+  const base=new THREE.Color(state.color);
+  for(const b of beams){
+    const mv=b.moving&&!flat,a=Math.sin(t*1.2+b.i*.9);
+    b.pivot.rotation.z=mv?a*.55:0;b.pivot.rotation.x=mv?.2+Math.cos(t*.9+b.i)*.25:.32;
+    let k=1;if(!flat){if(lm==='pulse')k=.45+.55*beat+.15;else if(lm==='chase')k=Math.max(0,Math.sin(t*5-b.i*(6.28/b.n)*1.5))*1.1+.05;else if(lm==='rainbow')k=.9}
+    rb.copy(base);if(lm==='rainbow'&&!flat)rb.setHSL((t*.12+b.i/b.n)%1,.85,.55);
+    b.bm.uniforms.color.value.copy(rb);b.bm.uniforms.opacity.value=(night?.22:.05)*k;
+    b.lm.color.copy(rb).multiplyScalar(.4+1.4*k);
+    // floor pool
+    v3.set(0,-1,0).applyQuaternion(b.pivot.quaternion);const tt=(b.pivot.position.y-SH-.02)/-v3.y;
+    const px=b.pivot.position.x+v3.x*tt,pz=b.pivot.position.z+v3.z*tt,inS=Math.abs(px)<state.stW/2&&Math.abs(pz)<SD/2;
+    b.pool.visible=night&&inS;b.pool.position.set(px,SH+.02,pz);const sc=b.moving?3.2:2.4;b.pool.scale.set(sc,sc,1);b.pool.material.color.copy(rb).multiplyScalar(k);
+  }
+  for(const l of lasers){l.l.rotation.y=Math.sin(t*1.4+l.i*.7)*.9;l.l.rotation.x=.12+Math.cos(t*1.1+l.i*1.3)*.28;l.l.visible=night&&!flat}
+  for(const w of woofers)w.position.z+=((flat?0:beat*.03)-(w.userData.o||0));
+  for(const w of woofers)w.userData.o=flat?0:beat*.03;
+  const dj=G.userData.dj;if(dj&&!flat){dj.position.y=SH+1.05+beat*.03;dj.rotation.z=Math.sin(t*2.1*Math.PI)*.03}
+  if(crowd){for(let i=0;i<crowdData.length;i++){const d=crowdData[i],j=Math.abs(Math.sin(t*Math.PI*2.1+d.ph))*.1*(.5+beat);
+      dummy.position.set(d.x,.47*d.h+j,d.z);dummy.rotation.set(0,Math.PI,0);dummy.updateMatrix();crowd.cb.setMatrixAt(i,dummy.matrix);
+      dummy.position.y=1.12*d.h+j;dummy.updateMatrix();crowd.ch.setMatrixAt(i,dummy.matrix)}
+    crowd.cb.instanceMatrix.needsUpdate=crowd.ch.instanceMatrix.needsUpdate=true}
+  if(tween){persp.position.lerp(tween.p,.08);controls.target.lerp(tween.t,.08);if(persp.position.distanceTo(tween.p)<.05)tween=null}
+  controls.update();
+  // dimension label
+  if(state.ledW>0){const p=dimPos.clone().project(cam);const d=$('dim');d.style.display=p.z<1?'block':'none';d.style.left=((p.x+1)/2*canvas.clientWidth)+'px';d.style.top=((1-p.y)/2*canvas.clientHeight)+'px';d.textContent=`${state.ledW} m × ${state.ledH} m`}else $('dim').style.display='none';
+  composer.render();requestAnimationFrame(loop);
+}
+loadHash();refresh();toCam('front');$('load').style.opacity=0;setTimeout(()=>$('load').remove(),600);loop();
+</script>
+</body>
+</html>

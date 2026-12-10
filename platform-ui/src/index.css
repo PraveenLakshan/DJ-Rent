@@ -1,0 +1,189 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    background-color: #07090D;
+    color: #F3F5F9;
+    font-family: 'Inter', 'Noto Sans Sinhala', system-ui, sans-serif;
+  }
+
+  body {
+    overflow-x: hidden;
+    background-color: #07090D;
+  }
+
+  ::-webkit-scrollbar {
+    width: 5px;
+    height: 5px;
+  }
+  ::-webkit-scrollbar-track {
+    background: #090C12;
+  }
+  ::-webkit-scrollbar-thumb {
+    background: rgba(255, 255, 255, 0.12);
+    border-radius: 999px;
+  }
+  ::-webkit-scrollbar-thumb:hover {
+    background: rgba(255, 255, 255, 0.24);
+  }
+}
+
+.tabular-nums-mono {
+  font-family: 'JetBrains Mono', ui-monospace, monospace;
+  font-variant-numeric: tabular-nums;
+}
+
+.glass-studio {
+  background: rgba(10, 13, 20, 0.72);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08), 0 12px 32px rgba(0, 0, 0, 0.48);
+}
+
+.glass-capsule {
+  background: rgba(10, 13, 20, 0.65);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08), 0 10px 28px rgba(0, 0, 0, 0.42);
+}
+
+.control-well {
+  background: #121620;
+  border: 1px solid rgba(255, 255, 255, 0.07);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.04);
+}
+
+.studio-card {
+  background: #121620;
+  border: 1px solid rgba(255, 255, 255, 0.07);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.04);
+  transition: border-color 0.18s ease, background 0.18s ease, transform 0.18s ease;
+}
+
+.studio-card:hover {
+  border-color: rgba(255, 255, 255, 0.16);
+  background: #151A26;
+}
+
+.studio-card-active {
+  background: radial-gradient(circle at top right, rgba(255, 61, 87, 0.1), rgba(18, 22, 32, 0.96) 72%);
+  border: 1px solid rgba(255, 61, 87, 0.75);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06), 0 0 24px -12px rgba(255, 61, 87, 0.55);
+}
+
+.cta-crimson {
+  background: linear-gradient(135deg, #FF3D57 0%, #E11D48 100%);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.24), 0 8px 24px -6px rgba(255, 61, 87, 0.52);
+  transition: transform 0.16s ease, box-shadow 0.18s ease, filter 0.18s ease;
+}
+
+.cta-crimson:hover {
+  filter: brightness(1.06);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.3), 0 12px 30px -6px rgba(255, 61, 87, 0.68);
+}
+
+.cta-crimson:active {
+  transform: scale(0.985);
+}
+
+/* Precision hardware-style studio fader */
+input[type='range'].studio-slider {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 100%;
+  height: 4px;
+  border-radius: 999px;
+  background: linear-gradient(
+    90deg,
+    #FF3D57 0%,
+    #FF6B7D var(--slider-pct, 50%),
+    rgba(255, 255, 255, 0.1) var(--slider-pct, 50%),
+    rgba(255, 255, 255, 0.1) 100%
+  );
+  outline: none;
+  cursor: pointer;
+}
+
+input[type='range'].studio-slider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: #F8FAFC;
+  border: 1.5px solid rgba(11, 14, 20, 0.22);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.65), 0 0 0 1px rgba(255, 255, 255, 0.2);
+  transition: transform 0.14s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.14s ease;
+}
+
+input[type='range'].studio-slider::-webkit-slider-thumb:hover,
+input[type='range'].studio-slider:active::-webkit-slider-thumb {
+  transform: scale(1.16);
+  box-shadow: 0 3px 12px rgba(0, 0, 0, 0.78), 0 0 0 3px rgba(255, 61, 87, 0.22);
+}
+
+input[type='range'].studio-slider::-moz-range-thumb {
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: #F8FAFC;
+  border: 1.5px solid rgba(11, 14, 20, 0.22);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.65);
+  transition: transform 0.14s ease;
+}
+
+@keyframes beamSway {
+  0%, 100% {
+    transform: rotate(-10deg) scaleY(1);
+    opacity: 0.34;
+  }
+  50% {
+    transform: rotate(10deg) scaleY(1.06);
+    opacity: 0.54;
+  }
+}
+
+@keyframes eqPulse {
+  0%, 100% {
+    transform: scaleY(0.32);
+  }
+  50% {
+    transform: scaleY(1);
+  }
+}
+
+@keyframes stepSlideIn {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.animate-step-in {
+  animation: stepSlideIn 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.animate-beam-slow {
+  animation: beamSway 9s ease-in-out infinite;
+}
+
+.animate-beam-alt {
+  animation: beamSway 11.5s ease-in-out infinite reverse;
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}

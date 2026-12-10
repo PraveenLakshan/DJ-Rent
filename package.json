@@ -1,0 +1,10 @@
+{
+  "name": "dj-rental-proposals-and-platform",
+  "private": true,
+  "version": "1.0.0",
+  "scripts": {
+    "dev": "npm --prefix platform-ui run dev",
+    "build": "node scripts/vercel-build.mjs",
+    "preview": "npm --prefix platform-ui run preview"
+  }
+}

@@ -1,0 +1,501 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><title>Event Experience Platform: Client Proposal</title><style>
+@page{size:A4;margin:0}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0;background:#fff}
+body{font-family:-apple-system,"Helvetica Neue",Helvetica,Arial,sans-serif;color:#1a1f2b;font-size:9.6pt;line-height:1.45;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.page{width:210mm;height:297mm;position:relative;overflow:hidden;page-break-after:always;break-after:page;background:#fff}
+.page:last-child{page-break-after:auto;break-after:auto}
+.hdr{position:absolute;top:0;left:0;right:0;height:15mm;padding:6mm 18mm 0;display:flex;justify-content:space-between;font-size:7.5pt;letter-spacing:.12em;text-transform:uppercase;color:#6b7280}
+.hdr b{color:#ff3d57}
+.hdr:after{content:"";position:absolute;left:18mm;right:18mm;bottom:0;height:.4mm;background:#e5e7eb}
+.ftr{position:absolute;bottom:0;left:0;right:0;height:13mm;padding:4mm 18mm 0;display:flex;justify-content:space-between;font-size:7.5pt;color:#6b7280}
+.ftr:before{content:"";position:absolute;left:18mm;right:18mm;top:0;height:.4mm;background:#e5e7eb}
+.body{position:absolute;top:21mm;bottom:17mm;left:18mm;right:18mm;overflow:hidden}
+h1{font-size:21pt;margin:0 0 1mm;letter-spacing:-.01em;color:#0B0E14}
+.sec{font-size:8pt;letter-spacing:.18em;text-transform:uppercase;color:#ff3d57;font-weight:700;margin-bottom:1.5mm}
+.rule{height:.9mm;width:18mm;background:#ff3d57;margin:2.5mm 0 4.5mm}
+h2{font-size:11.5pt;margin:4.5mm 0 1.5mm;color:#0B0E14}
+h3{font-size:9.8pt;margin:3mm 0 1mm;color:#0B0E14}
+p{margin:0 0 2.2mm}
+ul{margin:0 0 2.5mm;padding-left:4.5mm}li{margin-bottom:.9mm}
+table{width:100%;border-collapse:collapse;margin:1.5mm 0 3mm;font-size:8.6pt}
+th{background:#0B0E14;color:#fff;text-align:left;padding:1.6mm 2.2mm;font-weight:600;font-size:8pt;letter-spacing:.02em}
+td{padding:1.5mm 2.2mm;border-bottom:.3mm solid #e5e7eb;vertical-align:top}
+tr:nth-child(even) td{background:#f8f9fb}
+.sm table{font-size:7.9pt}.sm td{padding:1.05mm 2mm}.sm th{padding:1.3mm 2mm}
+.note{font-size:7.8pt;color:#6b7280;font-style:italic}
+.call{border-left:1.2mm solid #ff3d57;background:#fff4f5;padding:2.5mm 3.5mm;margin:2.5mm 0 3mm;font-size:9.2pt}
+.grid{display:grid;gap:3mm}.g2{grid-template-columns:1fr 1fr}.g3{grid-template-columns:1fr 1fr 1fr}
+.card{border:.3mm solid #e1e4ea;border-radius:1.6mm;padding:3mm 3.4mm;background:#fafbfc}
+.card h3{margin-top:0}
+.card.rec{border:.5mm solid #ff3d57;background:#fff}
+.tag{display:inline-block;background:#ff3d57;color:#fff;font-size:6.8pt;padding:.4mm 2mm;border-radius:5mm;letter-spacing:.08em;text-transform:uppercase;font-weight:700}
+.big{font-size:17pt;font-weight:800;color:#0B0E14}
+.kpi{border-top:.8mm solid #ff3d57;background:#f4f5f8;padding:2.5mm 3mm}
+.kpi .n{font-size:15pt;font-weight:800;color:#0B0E14}.kpi .l{font-size:7.8pt;color:#555}
+code{font-family:Menlo,monospace;font-size:8pt;background:#f1f3f6;padding:.2mm 1mm;border-radius:.8mm}
+.pre{font-family:Menlo,monospace;font-size:7.8pt;background:#0B0E14;color:#e8eaf0;padding:3mm 3.5mm;border-radius:1.6mm;line-height:1.55;margin:1.5mm 0 3mm}
+.pre i{color:#ff7d8f;font-style:normal}
+/* cover & dividers */
+.dark{background:#0B0E14;color:#e8eaf0}
+.dark .hdr,.dark .ftr{color:#8a91a3}.dark .hdr:after,.dark .ftr:before{background:#232836}
+.cover .mid{position:absolute;left:22mm;right:22mm;top:78mm}
+.cover h1{color:#fff;font-size:34pt;line-height:1.1;letter-spacing:-.02em}
+.cover .lbl{font-size:8.5pt;letter-spacing:.3em;color:#ff3d57;text-transform:uppercase;font-weight:700}
+.cover .sub{color:#aeb4c4;font-size:12pt;margin-top:5mm;max-width:130mm}
+.cover .bar{width:22mm;height:1.2mm;background:#ff3d57;margin:8mm 0}
+.cover .meta{position:absolute;left:22mm;right:22mm;bottom:28mm;display:flex;justify-content:space-between;font-size:9pt;color:#aeb4c4;border-top:.3mm solid #2a3042;padding-top:5mm}
+.cover .meta b{display:block;color:#fff;font-size:10.5pt;margin-top:1mm}
+.glow{position:absolute;right:-40mm;top:-30mm;width:130mm;height:130mm;border-radius:50%;background:radial-gradient(circle,rgba(255,61,87,.28),rgba(255,61,87,0) 65%)}
+.si{font-family:"Sinhala Sangam MN","Noto Sans Sinhala",sans-serif;font-size:9.4pt;line-height:1.6}
+.si h2{font-family:"Sinhala Sangam MN",sans-serif}
+.gantt{position:relative;margin:1.5mm 0 3mm}
+.gr{display:flex;align-items:center;height:5.4mm;border-bottom:.2mm solid #eceef2;font-size:8pt}
+.gl{width:42mm;color:#333}.gc{flex:1;position:relative;height:100%}
+.gb{position:absolute;top:1.1mm;height:3.2mm;border-radius:1mm;background:#ff3d57}
+.gb.d{background:#0B0E14}.gb.l{background:#f19aa7}
+.gh{display:flex;font-size:7pt;color:#6b7280;margin-left:42mm}.gh span{flex:1;text-align:center;border-left:.2mm solid #e5e7eb}
+.sig{display:grid;grid-template-columns:1fr 1fr;gap:8mm;margin-top:4mm}
+.sig div{border-top:.35mm solid #0B0E14;padding-top:1.5mm;font-size:8.4pt;height:24mm}
+.ph{background:#fff3b0;padding:0 1mm;border-radius:.6mm}
+.y{color:#0a8a4a;font-weight:700}.n{color:#9aa0ae}
+svg text{font-family:-apple-system,Helvetica,Arial,sans-serif}
+
+.shot{width:100%;display:block;border-radius:2mm;border:.3mm solid #1f2430}
+.cap{font-size:7.6pt;color:#6b7280;margin:1mm 0 2.5mm}
+.lad{width:100%;border-collapse:collapse;margin:2mm 0}.lad td{padding:1.7mm 2mm;border-bottom:.3mm solid #eceef2;vertical-align:middle;background:#fff!important}
+.lad th{font-size:8pt}.lad .m{height:2.4mm;background:#e9ebf0;border-radius:1.2mm;overflow:hidden}.lad .m i{display:block;height:100%;background:#0B0E14}.lad .m i.r{background:#ff3d57}
+.lad small{display:block;color:#6b7280;font-size:7pt;margin-top:.6mm}
+.pc{border:.3mm solid #e1e4ea;border-radius:2mm;padding:3.5mm;background:#fafbfc;text-align:center;position:relative}
+.pc.rec{border:.6mm solid #ff3d57;background:#fff;box-shadow:0 0 0 1mm #fff1f3}
+.pc h3{margin:0 0 1mm;font-size:10pt}.pc .amt{font-size:19pt;font-weight:800;color:#0B0E14;letter-spacing:-.02em}
+.pc .mo{font-size:8.4pt;color:#ff3d57;font-weight:700;margin:.5mm 0}.pc .sub2{font-size:7.8pt;color:#555;line-height:1.45}
+.pc .flag{position:absolute;top:-2.6mm;left:50%;transform:translateX(-50%);background:#ff3d57;color:#fff;font-size:6.8pt;font-weight:700;letter-spacing:.1em;text-transform:uppercase;padding:.6mm 3mm;border-radius:5mm;white-space:nowrap}
+.pc hr{border:0;border-top:.3mm dashed #d6dae2;margin:2mm 0}
+.vs td.v{text-align:right;color:#9aa0ae;text-decoration:line-through;width:26mm}.vs td.t{text-align:right;font-weight:700;width:26mm;color:#0a8a4a}
+.vs tr.tot td{background:#0B0E14!important;color:#fff;font-weight:700;border:0}.vs tr.sv td{background:#eafaf1!important;font-weight:800;color:#0a6b3a}
+.bonus{border:.4mm dashed #ff3d57;background:#fff7f8;border-radius:2mm;padding:3mm 4mm;margin:2.5mm 0}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:4mm}.plus li::marker{content:"+  ";color:#ff3d57;font-weight:800}.plus{list-style:none;padding-left:4mm}
+.lock li::marker{content:"–  ";color:#9aa0ae}.lock{list-style:none;padding-left:4mm;color:#555}
+.side{display:grid;grid-template-columns:78mm 1fr;gap:4.5mm;align-items:start;margin-bottom:4.5mm}
+.side h3{margin:0 0 1mm}.side .lvl{font-size:7pt;letter-spacing:.14em;text-transform:uppercase;color:#ff3d57;font-weight:700}
+</style></head><body>
+<div class="page dark cover"><div class="glow"></div>
+<div class="mid"><div class="lbl">Client Proposal · December 2026</div><div class="bar"></div>
+<h1>Event Experience<br>Platform</h1>
+<div class="sub">A digital showroom, live stage configurator and instant quote engine for DJ, sound, lighting and LED-wall productions.</div></div>
+<div class="meta"><div>Prepared for<b>[Client Name]</b></div><div>Prepared by<b>Quinn Global (Pvt) Ltd</b></div><div>Valid for<b>14 days</b></div></div></div>
+<div class="page"><div class="hdr"><span><b>Quinn Global</b> · Event Experience Platform</span><span>Client Proposal · Dec 2026</span></div><div class="body"><div class="sec">Document control</div><h1>Document control & contents</h1><div class="rule"></div>
+<table><tr><th style="width:42mm">Item</th><th>Detail</th></tr>
+<tr><td>Document</td><td>Event Experience Platform: Client Proposal</td></tr>
+<tr><td>Prepared for</td><td><span class="ph">[Client Name]</span>, <span class="ph">[Client company / contact person]</span></td></tr>
+<tr><td>Prepared by</td><td>Quinn Global (Pvt) Ltd</td></tr>
+<tr><td>Version / date</td><td>1.0 · December 2026</td></tr>
+<tr><td>Validity</td><td>14 days from date of issue</td></tr>
+
+<tr><td>Currency</td><td>Sri Lankan Rupees (LKR). Domain and hosting are excluded and billed at cost.</td></tr></table>
+<h2>Contents</h2><div class="sm"><table style="margin-top:0"><tr><th>#</th><th>Section</th><th style="text-align:right">Page</th></tr><tr><td style="width:10mm"><b>1</b></td><td>Executive summary</td><td style="width:12mm;text-align:right">3</td></tr><tr><td style="width:10mm"><b>1A</b></td><td>Three plans, one growth path</td><td style="width:12mm;text-align:right">4</td></tr><tr><td style="width:10mm"><b>1B</b></td><td>Same event, three experiences</td><td style="width:12mm;text-align:right">5</td></tr><tr><td style="width:10mm"><b>1C</b></td><td>Professional · 3D Experience</td><td style="width:12mm;text-align:right">6</td></tr><tr><td style="width:10mm"><b>1D</b></td><td>Enterprise · Signature Platform</td><td style="width:12mm;text-align:right">7</td></tr><tr><td style="width:10mm"><b>1E</b></td><td>Your first booking pays for it</td><td style="width:12mm;text-align:right">8</td></tr><tr><td style="width:10mm"><b>1F</b></td><td>What Enterprise adds, and what it costs</td><td style="width:12mm;text-align:right">9</td></tr><tr><td style="width:10mm"><b>2</b></td><td>Your business &amp; objectives</td><td style="width:12mm;text-align:right">10</td></tr><tr><td style="width:10mm"><b>3</b></td><td>Market context &amp; opportunity</td><td style="width:12mm;text-align:right">11</td></tr><tr><td style="width:10mm"><b>4</b></td><td>Proposed solution overview</td><td style="width:12mm;text-align:right">12</td></tr><tr><td style="width:10mm"><b>5</b></td><td>Customer journey: before &amp; after</td><td style="width:12mm;text-align:right">13</td></tr><tr><td style="width:10mm"><b>6</b></td><td>Configurator deep-dive</td><td style="width:12mm;text-align:right">14</td></tr><tr><td style="width:10mm"><b>7</b></td><td>Quote engine &amp; pricing-rules model</td><td style="width:12mm;text-align:right">15</td></tr><tr><td style="width:10mm"><b>8</b></td><td>Admin &amp; content management</td><td style="width:12mm;text-align:right">16</td></tr><tr><td style="width:10mm"><b>9</b></td><td>Functional scope by tier</td><td style="width:12mm;text-align:right">17</td></tr><tr><td style="width:10mm"><b>10</b></td><td>Non-functional requirements</td><td style="width:12mm;text-align:right">18</td></tr><tr><td style="width:10mm"><b>11</b></td><td>Technology &amp; architecture</td><td style="width:12mm;text-align:right">19</td></tr><tr><td style="width:10mm"><b>12</b></td><td>Delivery plan &amp; timeline</td><td style="width:12mm;text-align:right">20</td></tr><tr><td style="width:10mm"><b>13</b></td><td>Investment &amp; payment schedule</td><td style="width:12mm;text-align:right">21</td></tr><tr><td style="width:10mm"><b>14</b></td><td>Business case &amp; ROI (illustrative)</td><td style="width:12mm;text-align:right">22</td></tr><tr><td style="width:10mm"><b>15</b></td><td>Risks, assumptions &amp; mitigations</td><td style="width:12mm;text-align:right">23</td></tr><tr><td style="width:10mm"><b>16</b></td><td>Governance, support, warranty, IP &amp; data</td><td style="width:12mm;text-align:right">24</td></tr><tr><td style="width:10mm"><b>17</b></td><td>Terms &amp; conditions · Acceptance</td><td style="width:12mm;text-align:right">25</td></tr></table></div>
+<p class="note">Market figures in this document are indicative market observations, to be validated with the client's own records. Projections are illustrative and are not guarantees.</p></div><div class="ftr"><span>Quinn Global · Confidential</span><span>Page 2 of 25</span></div></div>
+<div class="page"><div class="hdr"><span><b>Quinn Global</b> · Event Experience Platform</span><span>Client Proposal · Dec 2026</span></div><div class="body"><div class="sec">1 · Executive summary</div><h1>Executive summary</h1><div class="rule"></div>
+<p>Event clients today compare suppliers on WhatsApp photos and phone quotes. They cannot easily picture a stage, size an LED wall or know a price until days later. We propose an <b>Event Experience Platform</b>: a branded website where visitors explore your equipment, build their own stage in a guided configurator, see an itemised live quote and send it to you as a qualified lead.</p>
+<div class="grid g3" style="margin:3mm 0">
+<div class="kpi"><div class="n">6</div><div class="l">integrated modules, from showroom to insights</div></div>
+<div class="kpi"><div class="n">3</div><div class="l">tiers with staged payments, from LKR 75,000</div></div>
+<div class="kpi"><div class="n">3–10</div><div class="l">weeks delivery depending on tier</div></div></div>
+<h2>What you receive</h2>
+<ul><li><b>Digital showroom:</b> your DJ rigs, LED/TV walls, sound, lighting and booths with photos and video.</li>
+<li><b>Live stage configurator:</b> resizable LED wall, venue templates, light modes; 2D first, then a 3D preview.</li>
+<li><b>Rules-based quote engine:</b> itemised live quote with price ranges for complex builds.</li>
+<li><b>Admin content manager:</b> your team uploads photos/videos and manages items, prices and presets without a developer.</li>
+<li><b>Booking, payments and insights:</b> deposit capture, lead tracking and popular-configuration analytics.</li></ul>
+<h2>Three tiers, one growth path</h2>
+<table><tr><th>Tier</th><th>Focus</th><th>Duration</th><th>Investment (LKR)</th></tr>
+<tr><td><b>Foundation</b></td><td>2D configurator, showroom, quote, admin basics</td><td>3 weeks</td><td>75,000</td></tr>
+<tr><td><b>Professional 3D Experience</b> <span class="tag">Recommended</span></td><td>Adds 3D stage preview, content simulator, booking</td><td>6 weeks</td><td>185,000</td></tr>
+<tr><td><b>Enterprise Signature</b></td><td>Adds payments, bilingual, insights, advanced rules, branding polish</td><td>10 weeks</td><td>375,000</td></tr></table>
+<div class="call"><b>Why now:</b> a working prototype already exists (wizard, 3D stage, crowd, venues, light modes, LED content upload, English/Sinhala, shareable quote). The proposal turns it into a production, brand-ready, admin-managed product. Domain and hosting are billed separately at cost.</div>
+<p class="note">Outcomes depend on traffic, pricing and sales follow-up. No specific results are guaranteed; see section 14.</p></div><div class="ftr"><span>Quinn Global · Confidential</span><span>Page 3 of 25</span></div></div>
+<div class="page"><div class="hdr"><span><b>Quinn Global</b> · Event Experience Platform</span><span>Client Proposal · Dec 2026</span></div><div class="body"><div class="sec">1A · Plans at a glance</div><h1>Three plans, one growth path</h1><div class="rule"></div>
+<p>Every plan includes the showroom, a guided configurator, live pricing and an admin panel. What changes is how real the preview feels, how much of the sales process is automated, and how much you learn from customer behaviour.</p><table class="lad"><tr><th style="width:62mm">Capability</th><th>Foundation</th><th>Professional</th><th>Enterprise</th></tr><tr><td><b>Preview realism</b><small>Flat 2D · Live 3D · 3D with venues and light modes</small></td><td><div class="m"><i class="" style="width:40%"></i></div></td><td><div class="m"><i class="r" style="width:80%"></i></div></td><td><div class="m"><i class="" style="width:100%"></i></div></td></tr><tr><td><b>Customer self-service</b><small>Build-your-own package, LED sizing, presets</small></td><td><div class="m"><i class="" style="width:60%"></i></div></td><td><div class="m"><i class="r" style="width:80%"></i></div></td><td><div class="m"><i class="" style="width:100%"></i></div></td></tr><tr><td><b>Sales tools</b><small>Live quote · price range · lead capture · PDF quote</small></td><td><div class="m"><i class="" style="width:60%"></i></div></td><td><div class="m"><i class="r" style="width:80%"></i></div></td><td><div class="m"><i class="" style="width:100%"></i></div></td></tr><tr><td><b>Booking and payments</b><small>Date hold · online advance</small></td><td><div class="m"><i class="" style="width:20%"></i></div></td><td><div class="m"><i class="r" style="width:40%"></i></div></td><td><div class="m"><i class="" style="width:100%"></i></div></td></tr><tr><td><b>Admin and content control</b><small>Items, prices, photos, videos, presets</small></td><td><div class="m"><i class="" style="width:60%"></i></div></td><td><div class="m"><i class="r" style="width:80%"></i></div></td><td><div class="m"><i class="" style="width:100%"></i></div></td></tr><tr><td><b>Insights and optimisation</b><small>What customers choose, where they drop off</small></td><td><div class="m"><i class="" style="width:0%"></i></div></td><td><div class="m"><i class="r" style="width:40%"></i></div></td><td><div class="m"><i class="" style="width:100%"></i></div></td></tr><tr><td><b>Brand and experience polish</b><small>Motion, 3D scene, bilingual EN / SI</small></td><td><div class="m"><i class="" style="width:40%"></i></div></td><td><div class="m"><i class="r" style="width:80%"></i></div></td><td><div class="m"><i class="" style="width:100%"></i></div></td></tr></table><p class="cap">Relative depth of capability, illustrative scoring by Quinn Global. Longer bar means more depth.</p><div class="grid g3" style="margin-top:3mm">
+<div class="pc"><h3>Foundation</h3><div class="amt">LKR 75,000</div><div class="mo">Start with LKR 45,000</div><div class="sub2">3 weeks · flat 2D preview<br><b>Best for:</b> proving demand on a tight budget</div></div>
+<div class="pc rec"><span class="flag">Recommended · Best value</span><h3>Professional</h3><div class="amt">LKR 185,000</div><div class="mo">Start with LKR 74,000</div><div class="sub2">6 weeks · live 3D preview<br><b>Best for:</b> winning weddings and corporate events on experience</div></div>
+<div class="pc"><h3>Enterprise</h3><div class="amt">LKR 375,000</div><div class="mo">Start with LKR 112,500</div><div class="sub2">10 weeks · full commercial engine<br><b>Best for:</b> taking deposits online and scaling operations</div></div></div>
+<div class="call"><b>Not sure?</b> Start with Professional. If bookings take off, upgrade to Enterprise later and pay only the difference (LKR 190,000), not a second full build.</div></div><div class="ftr"><span>Quinn Global · Confidential</span><span>Page 4 of 25</span></div></div>
+<div class="page"><div class="hdr"><span><b>Quinn Global</b> · Event Experience Platform</span><span>Client Proposal · Dec 2026</span></div><div class="body"><div class="sec">1B · Plans compared visually</div><h1>Same event, three experiences</h1><div class="rule"></div>
+<p>The three screens below are real captures from the working prototype, showing the same 8 m × 3.5 m LED stage at each plan level.</p><div class="side"><img class="shot" src="assets/tier_1.png"><div><div class="lvl">Foundation</div><h3>2D · flat front view</h3><p style="margin-bottom:1.5mm"><b>The customer sees</b></p><ul><li>Front-on stage layout with LED wall size label</li><li>Pick DJ, sound and lights, live price</li><li>Fast, light, works on any phone</li></ul><p style="margin-bottom:0"><b>Why it matters:</b> a credible, instant visual quote with almost no technical risk.</p></div></div><div class="side"><img class="shot" src="assets/tier_2.png"><div><div class="lvl">Professional · recommended</div><h3>3D · live stage and crowd</h3><p style="margin-bottom:1.5mm"><b>The customer sees</b></p><ul><li>Rotate, zoom and fly through the stage</li><li>Moving light beams, crowd preview, LED screen shows their own event name</li><li>Camera views and an automatic tour</li></ul><p style="margin-bottom:0"><b>Why it matters:</b> customers feel the event before booking, so they decide faster and choose larger setups.</p></div></div><div class="side"><img class="shot" src="assets/tier_3.png"><div><div class="lvl">Enterprise</div><h3>3D · venues, light modes, colour themes</h3><p style="margin-bottom:1.5mm"><b>The customer sees</b></p><ul><li>Hall, hotel ballroom or outdoor venue</li><li>Light modes and colour themes, day and night</li><li>PDF quote, date hold, online deposit</li></ul><p style="margin-bottom:0"><b>Why it matters:</b> a complete booking engine that sells and collects for you around the clock.</p></div></div></div><div class="ftr"><span>Quinn Global · Confidential</span><span>Page 5 of 25</span></div></div>
+<div class="page"><div class="hdr"><span><b>Quinn Global</b> · Event Experience Platform</span><span>Client Proposal · Dec 2026</span></div><div class="body"><div class="sec">1C · Professional in depth</div><h1>Professional · 3D Experience</h1><div class="rule"></div>
+<img class="shot" style="height:80mm;object-fit:cover;object-position:50% 62%" src="assets/tier_2.png"><p class="cap">Prototype capture: live 3D stage with crowd preview, LED screen content and light beams.</p><div class="grid g3" style="margin:1mm 0 3mm"><div class="kpi"><div class="n">LKR 185,000</div><div class="l">start with LKR 74,000 today</div></div><div class="kpi"><div class="n">6 weeks</div><div class="l">kick-off to launch</div></div><div class="kpi"><div class="n">40 / 30 / 30</div><div class="l">milestone payments</div></div></div><div class="row2"><div><h2 style="margin-top:0">Everything in Foundation, plus</h2><ul class="plus"><li><b>Real-time 3D stage</b> with orbit, zoom and camera views</li><li><b>Crowd preview</b> up to 180 guests, scaled to the hall</li><li><b>LED content simulator:</b> event name, photo or video on the wall</li><li><b>Animated lighting</b> with moving heads and light pools</li><li><b>Quote engine upgrades:</b> price range, crew, transport, multi-day, power estimate</li><li><b>Lead capture</b> with WhatsApp hand-off and lead list</li><li><b>Booking request</b> with date hold</li><li><b>Bilingual</b> English and Sinhala interface</li><li>Automatic <b>2D fallback</b> on low-end phones</li></ul></div><div><h2 style="margin-top:0">Choose Professional if</h2><ul class="plus"><li>Your edge is how good your events look</li><li>Most buyers are couples and corporate planners who need to <i>see</i> it</li><li>You want fewer back-and-forth messages and faster quotes</li><li>You want a market-first feature competitors do not have</li></ul><h2>Held back for Enterprise</h2><ul class="lock"><li>Hotel, outdoor and extra venue templates</li><li>Light modes, colour themes, day and night</li><li>PDF quote export and booking calendar</li><li>Online deposit and insights dashboard</li></ul></div></div><div class="call"><b>Outcome to aim for:</b> one additional booking per month covers the full investment (illustrative, see section 14).</div></div><div class="ftr"><span>Quinn Global · Confidential</span><span>Page 6 of 25</span></div></div>
+<div class="page"><div class="hdr"><span><b>Quinn Global</b> · Event Experience Platform</span><span>Client Proposal · Dec 2026</span></div><div class="body"><div class="sec">1D · Enterprise in depth</div><h1>Enterprise · Signature Platform</h1><div class="rule"></div>
+<img class="shot" style="height:80mm;object-fit:cover;object-position:50% 62%" src="assets/tier_3.png"><p class="cap">Prototype capture: hotel ballroom venue, rainbow light mode, laser, large sound system and a 160-guest crowd.</p><div class="grid g3" style="margin:1mm 0 3mm"><div class="kpi"><div class="n">LKR 375,000</div><div class="l">start with LKR 112,500 today</div></div><div class="kpi"><div class="n">10 weeks</div><div class="l">kick-off to launch</div></div><div class="kpi"><div class="n">30/30/20/20</div><div class="l">four milestone payments</div></div></div><div class="row2"><div><h2 style="margin-top:0">Everything in Professional, plus</h2><ul class="plus"><li><b>Venue templates:</b> hall, hotel ballroom, outdoor and more</li><li><b>Light modes</b> (static, pulse, chase, rainbow) and colour themes</li><li><b>Day / night</b> scene for outdoor and daytime events</li><li><b>PDF quote</b> with a snapshot of the customer design</li><li><b>Booking calendar</b> and availability control</li><li><b>Online deposit</b> through a local payment gateway</li><li><b>Insights dashboard:</b> popular setups, drop-off, lead sources</li><li><b>Advanced pricing rules:</b> seasons, bundles, promotions</li><li><b>Roles, activity log</b> and branded emails</li><li>Advanced media manager and 4-hour training with video guides</li></ul></div><div><h2 style="margin-top:0">Choose Enterprise if</h2><ul class="plus"><li>You want deposits collected without a phone call</li><li>Double-booking and date holds waste your time today</li><li>You run many events and need staff roles and tracking</li><li>You want data to decide which packages to push</li><li>You see the platform as your main sales channel</li></ul><h2>What it changes</h2><table class="sm"><tr><th>Area</th><th>Professional</th><th>Enterprise</th></tr><tr><td>Deposit</td><td>Manual</td><td>Online</td></tr><tr><td>Dates</td><td>Hold request</td><td>Live calendar</td></tr><tr><td>Learning</td><td>Basic</td><td>Full insights</td></tr><tr><td>Venues</td><td>1</td><td>5+</td></tr></table></div></div><div class="call"><b>Upgrade path:</b> start with Professional and move to Enterprise any time, paying only the difference of LKR 190,000.</div></div><div class="ftr"><span>Quinn Global · Confidential</span><span>Page 7 of 25</span></div></div>
+<div class="page"><div class="hdr"><span><b>Quinn Global</b> · Event Experience Platform</span><span>Client Proposal · Dec 2026</span></div><div class="body"><div class="sec">1E · Investment at a glance</div><h1>Your first booking pays for it</h1><div class="rule"></div>
+<div class="grid g3">
+<div class="pc"><h3>Foundation</h3><div class="amt">LKR 75,000</div><div class="mo">Start with LKR 45,000</div><div class="sub2">≈ LKR 205 a day in year one<br>30% of one average booking*</div></div>
+<div class="pc rec"><span class="flag">Best value</span><h3>Professional</h3><div class="amt">LKR 185,000</div><div class="mo">Start with LKR 74,000</div><div class="sub2">≈ LKR 507 a day in year one<br>74% of one average booking*</div></div>
+<div class="pc"><h3>Enterprise</h3><div class="amt">LKR 375,000</div><div class="mo">Start with LKR 112,500</div><div class="sub2">≈ LKR 1,027 a day in year one<br>150% of one average booking*</div></div></div>
+<p class="cap">* Based on an illustrative average booking value of LKR 250,000, to be replaced with your real figure.</p>
+<h2>What you get for the price: Professional</h2><table class="vs sm"><tr><th>Professional: what is inside</th><th style="text-align:right">Standalone value</th><th style="text-align:right">You get</th></tr><tr><td>Digital showroom and catalogue</td><td class="v">40,000</td><td class="t">Included</td></tr><tr><td>2D configurator and live quote engine</td><td class="v">60,000</td><td class="t">Included</td></tr><tr><td>Real-time 3D stage preview</td><td class="v">70,000</td><td class="t">Included</td></tr><tr><td>Crowd, venue and lighting visuals</td><td class="v">30,000</td><td class="t">Included</td></tr><tr><td>LED content simulator</td><td class="v">15,000</td><td class="t">Included</td></tr><tr><td>Admin and media manager</td><td class="v">35,000</td><td class="t">Included</td></tr><tr><td>Bilingual English and Sinhala</td><td class="v">20,000</td><td class="t">Included</td></tr><tr><td>Training and launch support</td><td class="v">15,000</td><td class="t">Included</td></tr><tr class="tot"><td>Total indicative value</td><td style="text-align:right">285,000</td><td></td></tr><tr class="sv"><td>Your investment: LKR 185,000</td><td></td><td style="text-align:right">Save 100,000</td></tr></table>
+<div class="bonus"><b style="color:#ff3d57">Fast-start bonus.</b> Approve within the 14-day validity period and receive <b>the first 2 months of the Essential care plan free (LKR 15,000 value)</b> plus <b>one custom stage preset built for you (LKR 10,000 value)</b>.</div>
+<p class="note">Standalone values are indicative itemised build costs if each element were commissioned separately. Enterprise adds a further LKR 280,000 of indicative value on top of Professional for LKR 190,000 more (total indicative value LKR 565,000 for LKR 375,000).</p></div><div class="ftr"><span>Quinn Global · Confidential</span><span>Page 8 of 25</span></div></div>
+<div class="page"><div class="hdr"><span><b>Quinn Global</b> · Event Experience Platform</span><span>Client Proposal · Dec 2026</span></div><div class="body"><div class="sec">1F · Investment at a glance (Enterprise)</div><h1>What Enterprise adds, and what it costs</h1><div class="rule"></div>
+<p>Enterprise includes everything in Professional. The table below shows only the extra capability and its indicative standalone value.</p><table class="vs sm"><tr><th>Enterprise: added on top of Professional</th><th style="text-align:right">Standalone value</th><th style="text-align:right">You get</th></tr><tr><td>Venue templates, light modes, day and night</td><td class="v">45,000</td><td class="t">Included</td></tr><tr><td>PDF quote and booking calendar</td><td class="v">55,000</td><td class="t">Included</td></tr><tr><td>Online deposit payment integration</td><td class="v">60,000</td><td class="t">Included</td></tr><tr><td>Insights dashboard</td><td class="v">35,000</td><td class="t">Included</td></tr><tr><td>Advanced pricing rules</td><td class="v">30,000</td><td class="t">Included</td></tr><tr><td>Roles, activity log, branded emails</td><td class="v">25,000</td><td class="t">Included</td></tr><tr><td>Advanced media manager</td><td class="v">15,000</td><td class="t">Included</td></tr><tr><td>Extended training and video guides</td><td class="v">15,000</td><td class="t">Included</td></tr><tr class="tot"><td>Total indicative value</td><td style="text-align:right">280,000</td><td></td></tr><tr class="sv"><td>Your additional investment (375,000 minus 185,000): LKR 190,000</td><td></td><td style="text-align:right">Save 90,000</td></tr></table><h2>Pay for approved work only</h2><div class="grid g3"><div class="card"><h3>Milestone-based</h3><p>Each payment is released against a signed-off milestone with written acceptance criteria.</p></div><div class="card"><h3>Start small</h3><p>Begin with 30 to 40% and see the 3D demo before the next payment.</p></div><div class="card"><h3>Clear finish</h3><p>The final payment is due only at launch, after your sign-off.</p></div></div>
+<div class="call"><b>Decision made simple:</b> Foundation proves the idea, Professional wins customers on experience, Enterprise runs the whole sales process. Most clients with an events-led brand start at Professional.</div></div><div class="ftr"><span>Quinn Global · Confidential</span><span>Page 9 of 25</span></div></div>
+<div class="page"><div class="hdr"><span><b>Quinn Global</b> · Event Experience Platform</span><span>Client Proposal · Dec 2026</span></div><div class="body"><div class="sec">2 · Understanding</div><h1>Your business & objectives</h1><div class="rule"></div>
+<p>We understand <span class="ph">[Client Name]</span> as an event-production business in Sri Lanka supplying DJ services, TV and LED walls, sound, lighting and booths for weddings, corporate events, concerts and private functions. <i>The points below are our working understanding and will be confirmed in the discovery workshop.</i></p>
+<h2>Current situation (working understanding)</h2>
+<ul><li>Enquiries arrive by phone, WhatsApp and social media; quotes are prepared manually.</li>
+<li>Clients struggle to visualise LED-wall size, stage layout and lighting before booking.</li>
+<li>Equipment photos and videos are scattered across social channels rather than curated in one place.</li>
+<li>Pricing varies with venue, duration, crew and transport, which slows the quotation cycle.</li></ul>
+<h2>Business objectives</h2>
+<table><tr><th style="width:8mm">#</th><th>Objective</th><th>How the platform supports it</th></tr>
+<tr><td>1</td><td>Shorten time from enquiry to quote</td><td>Instant itemised live quote and price ranges</td></tr>
+<tr><td>2</td><td>Increase enquiry-to-booking conversion</td><td>Visual configurator builds confidence; dual CTA</td></tr>
+<tr><td>3</td><td>Capture and qualify leads</td><td>Save/send quote with contact details and event data</td></tr>
+<tr><td>4</td><td>Showcase equipment professionally</td><td>Digital showroom managed by your team</td></tr>
+<tr><td>5</td><td>Reduce manual back-and-forth</td><td>Rules-based pricing; technician confirms only the exceptions</td></tr>
+<tr><td>6</td><td>Differentiate from competitors</td><td>3D preview, LED content simulator, bilingual experience</td></tr></table>
+<h2>Target users</h2>
+<div class="grid g3"><div class="card"><h3>Event buyers</h3>Couples, corporate planners, venue managers who want clarity and speed.</div>
+<div class="card"><h3>Your sales team</h3>Receives qualified, itemised leads and follows up with confidence.</div>
+<div class="card"><h3>Your admin/ops staff</h3>Maintains catalogue, prices, media and bookings without code.</div></div>
+<h2>Success measures (to be agreed)</h2>
+<p>Quote requests per month · share of leads with complete event data · time-to-first-quote · enquiry-to-booking conversion · most-configured packages. Baselines will be set from your current records at kickoff.</p></div><div class="ftr"><span>Quinn Global · Confidential</span><span>Page 10 of 25</span></div></div>
+<div class="page"><div class="hdr"><span><b>Quinn Global</b> · Event Experience Platform</span><span>Client Proposal · Dec 2026</span></div><div class="body"><div class="sec">3 · Market context</div><h1>Market context & opportunity</h1><div class="rule"></div>
+<p>Event buyers increasingly expect to research, compare and shortlist online. Equipment hire pricing is also highly variable, which is exactly where an itemised, rules-based quote tool helps. The table summarises <b>indicative market observations, to be validated</b> against the client's own rates and current supplier quotes.</p>
+<table><tr><th>Category</th><th>Indicative range (LKR)</th><th>Notes</th></tr>
+<tr><td>LED wall hire: medium, indoor</td><td>60,000 – 150,000 / day</td><td>Depends on size and pixel pitch</td></tr>
+<tr><td>LED wall hire: large, indoor fine-pitch</td><td>170,000 – 350,000+ / day</td><td>Fine pitch costs more per m²</td></tr>
+<tr><td>LED wall hire: outdoor</td><td>200,000 – 500,000+ / day</td><td>Brightness, weatherproofing, rigging</td></tr>
+<tr><td>Sound hire: full band rig</td><td>30,000 – 80,000+ / event</td><td>Scales with venue and crowd size</td></tr>
+<tr><td>Par lights</td><td>1,000 – 3,000 each</td><td>Per fixture per event</td></tr>
+<tr><td>Moving heads</td><td>~4,000+ each</td><td>Premium fixtures cost more</td></tr>
+<tr><td>Fog / haze machine</td><td>3,000 – 5,000</td><td>Per unit</td></tr>
+<tr><td>Technician / operator</td><td>12,000 – 25,000 / day</td><td>Role and experience dependent</td></tr>
+<tr><td>Multi-day hire</td><td>15% – 30% discount from day 2</td><td>Common practice, varies by supplier</td></tr>
+<tr><td>Transport (Colombo)</td><td>8,000 – 18,000</td><td>Outstation costs more</td></tr></table>
+<p class="note">Source: indicative market observations compiled by Quinn Global; not a published price list. To be validated before being used in pricing rules.</p>
+<h2>Opportunity</h2>
+<ul><li><b>Price opacity:</b> wide ranges make buyers hesitant; an itemised live quote builds trust early.</li>
+<li><b>Visual uncertainty:</b> buyers cannot judge LED-wall scale in a venue; 2D/3D previews remove guesswork.</li>
+<li><b>Speed:</b> the first supplier to give a clear quote often wins the conversation.</li>
+<li><b>Lead quality:</b> a saved configuration tells your team size, date, venue and budget before the first call.</li></ul>
+<h2>Configurator best practices we apply</h2>
+<table><tr><th>Practice</th><th>In this platform</th></tr>
+<tr><td>Guided wizard</td><td>Step-by-step flow: event, venue, stage, lighting, sound, extras</td></tr>
+<tr><td>Preset templates</td><td>Wedding, corporate, concert, DJ night starting points</td></tr>
+<tr><td>Content simulator</td><td>Upload a visual to preview it on the LED wall</td></tr>
+<tr><td>Price range for complex builds</td><td>Shown as a range until a technician confirms</td></tr>
+<tr><td>Save / send quote</td><td>Lead capture by email, WhatsApp link or PDF</td></tr>
+<tr><td>Dual CTA</td><td>"Confirm quote" or "Talk to a technician"</td></tr>
+<tr><td>3D performance</td><td>Low-poly assets with automatic 2D fallback</td></tr></table></div><div class="ftr"><span>Quinn Global · Confidential</span><span>Page 11 of 25</span></div></div>
+<div class="page"><div class="hdr"><span><b>Quinn Global</b> · Event Experience Platform</span><span>Client Proposal · Dec 2026</span></div><div class="body"><div class="sec">4 · Solution</div><h1>Proposed solution overview</h1><div class="rule"></div>
+<p>The platform is a single branded web application made of six modules that share one catalogue and one pricing model, so what a visitor sees, what they are quoted and what your team delivers always stay in sync.</p>
+<svg viewBox="0 0 700 150" width="100%" xmlns="http://www.w3.org/2000/svg">
+<defs><marker id="a" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8z" fill="#ff3d57"/></marker></defs>
+<rect x="5" y="45" width="110" height="60" rx="8" fill="#0B0E14"/><text x="60" y="72" fill="#fff" font-size="12" text-anchor="middle" font-weight="700">Visitor</text><text x="60" y="90" fill="#aeb4c4" font-size="9" text-anchor="middle">web / mobile</text>
+<line x1="115" y1="75" x2="160" y2="75" stroke="#ff3d57" stroke-width="2" marker-end="url(#a)"/>
+<rect x="165" y="10" width="370" height="130" rx="10" fill="#fff4f5" stroke="#ff3d57" stroke-width="1.5"/>
+<text x="350" y="30" font-size="10" fill="#ff3d57" text-anchor="middle" font-weight="700" letter-spacing="2">EVENT EXPERIENCE PLATFORM</text>
+<g font-size="10" text-anchor="middle" fill="#0B0E14" font-weight="600">
+<rect x="180" y="42" width="105" height="38" rx="6" fill="#fff" stroke="#d6d9e0"/><text x="232" y="65">Showroom</text>
+<rect x="297" y="42" width="105" height="38" rx="6" fill="#fff" stroke="#d6d9e0"/><text x="350" y="65">Configurator</text>
+<rect x="414" y="42" width="105" height="38" rx="6" fill="#fff" stroke="#d6d9e0"/><text x="466" y="65">Quote engine</text>
+<rect x="180" y="92" width="105" height="38" rx="6" fill="#fff" stroke="#d6d9e0"/><text x="232" y="115">Admin CMS</text>
+<rect x="297" y="92" width="105" height="38" rx="6" fill="#fff" stroke="#d6d9e0"/><text x="350" y="115">Booking / pay</text>
+<rect x="414" y="92" width="105" height="38" rx="6" fill="#fff" stroke="#d6d9e0"/><text x="466" y="115">Insights</text></g>
+<line x1="535" y1="75" x2="575" y2="75" stroke="#ff3d57" stroke-width="2" marker-end="url(#a)"/>
+<rect x="580" y="45" width="115" height="60" rx="8" fill="#0B0E14"/><text x="637" y="72" fill="#fff" font-size="12" text-anchor="middle" font-weight="700">Your team</text><text x="637" y="90" fill="#aeb4c4" font-size="9" text-anchor="middle">leads, bookings</text></svg>
+<div class="grid g3" style="margin-top:3mm"><div class="card"><div style="color:#ff3d57;font-weight:800;font-size:13pt">1</div><h3>Digital Showroom</h3><span style="font-size:8.5pt">Catalogue of rigs, walls, sound, lighting, booths</span></div><div class="card"><div style="color:#ff3d57;font-weight:800;font-size:13pt">2</div><h3>Stage Configurator</h3><span style="font-size:8.5pt">Wizard, resizable LED wall, 2D then 3D</span></div><div class="card"><div style="color:#ff3d57;font-weight:800;font-size:13pt">3</div><h3>Quote Engine</h3><span style="font-size:8.5pt">Rules-based itemised live quote</span></div><div class="card"><div style="color:#ff3d57;font-weight:800;font-size:13pt">4</div><h3>Admin Content Manager</h3><span style="font-size:8.5pt">Upload media, manage items, prices, presets</span></div><div class="card"><div style="color:#ff3d57;font-weight:800;font-size:13pt">5</div><h3>Booking & Payments</h3><span style="font-size:8.5pt">Hold dates, deposits, confirmations</span></div><div class="card"><div style="color:#ff3d57;font-weight:800;font-size:13pt">6</div><h3>Insights</h3><span style="font-size:8.5pt">Leads, popular configs, conversion funnel</span></div></div>
+<h2>How the modules work together</h2>
+<ol style="padding-left:5mm;margin:0"><li>Your admin publishes equipment, media, prices and presets once.</li>
+<li>The visitor explores the showroom and launches the configurator from any item or preset.</li>
+<li>Every choice updates the 2D/3D scene and the live quote at the same time.</li>
+<li>The visitor saves the quote, shares it, books a technician call or confirms the quote.</li>
+<li>Your team receives the full configuration with contact details and takes the final decision on complex builds.</li>
+<li>Insights show which configurations and price points attract the most interest.</li></ol>
+<div class="call"><b>Design principle:</b> the platform assists your sales team; it does not replace them. Complex builds show a price <b>range</b> and invite a technician conversation.</div>
+<h2>Brand &amp; experience</h2>
+<p>Dark, premium look suited to nightlife and live events, with a light theme for corporate buyers where required. All visuals use your own logo, photography and tone of voice.</p></div><div class="ftr"><span>Quinn Global · Confidential</span><span>Page 12 of 25</span></div></div>
+<div class="page"><div class="hdr"><span><b>Quinn Global</b> · Event Experience Platform</span><span>Client Proposal · Dec 2026</span></div><div class="body"><div class="sec">5 · Customer journey</div><h1>Customer journey: before & after</h1><div class="rule"></div>
+<table><tr><th style="width:30mm">Stage</th><th>Today (typical)</th><th>With the platform</th></tr>
+<tr><td><b>Discover</b></td><td>Scrolls social posts; photos hard to compare</td><td>Curated showroom with filters, photos and video</td></tr>
+<tr><td><b>Understand</b></td><td>Asks via WhatsApp what an LED wall looks like</td><td>Resizes a wall, previews content and venue in 2D/3D</td></tr>
+<tr><td><b>Price</b></td><td>Waits hours or days for a manual quote</td><td>Sees itemised live quote or range immediately</td></tr>
+<tr><td><b>Decide</b></td><td>Unsure what is included or what changes cost</td><td>Adds or removes items and sees the effect instantly</td></tr>
+<tr><td><b>Enquire</b></td><td>Long chat to repeat date, venue, guests</td><td>Saves quote; team receives full event data</td></tr>
+<tr><td><b>Book</b></td><td>Manual advance payment arrangements</td><td>Confirm quote, pay deposit online (Enterprise)</td></tr>
+<tr><td><b>Follow-up</b></td><td>Lost in chat history</td><td>Lead and configuration stored for the sales team</td></tr></table>
+<h2>Journey flow</h2>
+<svg viewBox="0 0 700 90" width="100%" xmlns="http://www.w3.org/2000/svg"><defs><marker id="b" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8z" fill="#ff3d57"/></marker></defs>
+<g font-size="10" font-weight="600" text-anchor="middle">
+<rect x="2" y="25" width="90" height="40" rx="6" fill="#0B0E14"/><text x="47" y="49" fill="#fff">Explore</text>
+<rect x="125" y="25" width="90" height="40" rx="6" fill="#0B0E14"/><text x="170" y="49" fill="#fff">Configure</text>
+<rect x="248" y="25" width="90" height="40" rx="6" fill="#0B0E14"/><text x="293" y="49" fill="#fff">Live quote</text>
+<rect x="371" y="25" width="90" height="40" rx="6" fill="#ff3d57"/><text x="416" y="49" fill="#fff">Save / send</text>
+<rect x="494" y="5" width="100" height="30" rx="6" fill="#fff" stroke="#ff3d57"/><text x="544" y="24" fill="#0B0E14">Confirm quote</text>
+<rect x="494" y="50" width="100" height="30" rx="6" fill="#fff" stroke="#ff3d57"/><text x="544" y="69" fill="#0B0E14">Talk to technician</text>
+<rect x="625" y="25" width="73" height="40" rx="6" fill="#0B0E14"/><text x="661" y="49" fill="#fff">Booking</text></g>
+<g stroke="#ff3d57" stroke-width="2" marker-end="url(#b)"><line x1="92" y1="45" x2="123" y2="45"/><line x1="215" y1="45" x2="246" y2="45"/><line x1="338" y1="45" x2="369" y2="45"/><line x1="461" y1="40" x2="492" y2="22"/><line x1="461" y1="50" x2="492" y2="65"/><line x1="594" y1="22" x2="623" y2="40"/><line x1="594" y1="65" x2="623" y2="50"/></g></svg>
+<h2>Persona example (illustrative)</h2>
+<div class="card"><p style="margin:0"><b>A wedding planner</b> picks "Wedding Reception" preset, selects a hotel ballroom template, sets a 4 m × 2.25 m LED wall, adds warm lighting and a DJ booth, uploads the couple's monogram to preview it on the wall, sees an itemised total, and sends the quote to your team with the event date, in a few minutes instead of several message exchanges.</p></div>
+<h2>Staff journey</h2>
+<ul><li>Receives notification with itemised quote, configuration screenshot and contact details.</li>
+<li>Reviews flagged items (outstation, rigging, very large walls) and replies with a confirmed figure.</li>
+<li>Marks the lead as won/lost so insights improve over time.</li></ul></div><div class="ftr"><span>Quinn Global · Confidential</span><span>Page 13 of 25</span></div></div>
+<div class="page"><div class="hdr"><span><b>Quinn Global</b> · Event Experience Platform</span><span>Client Proposal · Dec 2026</span></div><div class="body"><div class="sec">6 · Configurator</div><h1>Configurator deep-dive</h1><div class="rule"></div>
+<div class="sm"><h2 style="margin-top:0">Wizard steps</h2>
+<table><tr><th style="width:8mm">#</th><th style="width:34mm">Step</th><th>What the visitor does</th></tr>
+<tr><td>1</td><td>Event type</td><td>Wedding, corporate, concert, DJ night, private party; loads a preset template</td></tr>
+<tr><td>2</td><td>Venue &amp; date</td><td>Selects venue template (indoor hall, ballroom, outdoor, club); guest count; date</td></tr>
+<tr><td>3</td><td>Stage &amp; LED wall</td><td>Chooses stage size, wall width/height, pixel pitch</td></tr>
+<tr><td>4</td><td>Sound &amp; lighting</td><td>Selects sound rig and light fixtures; picks light mode</td></tr>
+<tr><td>5</td><td>Content</td><td>Uploads image/video to preview on the LED wall</td></tr>
+<tr><td>6</td><td>Extras &amp; crew</td><td>DJ booth, fog, technicians, transport zone</td></tr>
+<tr><td>7</td><td>Review &amp; send</td><td>Itemised quote or range; save, share, confirm or talk to a technician</td></tr></table>
+<div class="grid g2"><div>
+<h3>LED-wall sizing &amp; pixel pitch</h3>
+<ul><li>Width and height in metres or panel count (snap to panel size).</li>
+<li>Pixel pitch options (for example P2.6, P3.9, P4.8); finer pitch suits close viewing and increases cost.</li>
+<li>Guidance such as recommended minimum viewing distance by pitch.</li>
+<li>Area (m²), resolution, weight and power draw calculated automatically.</li></ul>
+<h3>2D vs 3D</h3>
+<ul><li><b>2D (Foundation):</b> top-down and front layouts; fast, works on any device.</li>
+<li><b>3D (Professional+):</b> orbit around stage, crowd, venue and lighting; low-poly for speed with automatic 2D fallback on weak devices.</li></ul>
+<h3>Venue templates</h3>
+<ul><li>Pre-modelled dimensions for typical hotel halls, ballrooms, outdoor lawns and clubs; admin can add more.</li></ul></div>
+<div><h3>Light modes</h3>
+<ul><li>Presets such as warm wedding wash, club strobe, concert colour sweep, corporate neutral.</li>
+<li>Preview only; items billed are the fixtures required.</li></ul>
+<h3>Content upload &amp; simulator</h3>
+<ul><li>Visitor uploads an image or short video; shown on the wall with correct aspect ratio.</li>
+<li>Warnings for low resolution or wrong aspect ratio.</li>
+<li>Uploads are used for preview only unless the visitor chooses to send them.</li></ul>
+<h3>Price range for complex builds</h3>
+<ul><li>Walls above a size threshold, outdoor builds or rigging show a range.</li></ul>
+<h3>Power &amp; crew estimate</h3>
+<ul><li>Total power in kW and suggested generator/phase note; indicative crew count from rules.</li></ul>
+<h3>Lead capture</h3>
+<ul><li>Name, phone/WhatsApp, email, date; shareable link and PDF of the quote.</li>
+<li>Dual CTA: <b>Confirm quote</b> or <b>Talk to a technician</b>.</li></ul></div></div></div></div><div class="ftr"><span>Quinn Global · Confidential</span><span>Page 14 of 25</span></div></div>
+<div class="page"><div class="hdr"><span><b>Quinn Global</b> · Event Experience Platform</span><span>Client Proposal · Dec 2026</span></div><div class="body"><div class="sec">7 · Quote engine</div><h1>Quote engine & pricing-rules model</h1><div class="rule"></div>
+<p>Quotes are produced by transparent rules over your own catalogue. The engine is only as accurate as the rates you supply; we configure the model, you own the numbers.</p>
+<h2>What the client must supply</h2>
+<table><tr><th style="width:55mm">Input</th><th>Detail</th></tr>
+<tr><td>Rate card per item</td><td>Day rate for each LED panel size/pitch, sound rig, light fixture, booth, fog etc.</td></tr>
+<tr><td>Crew rules</td><td>Technician rates and how many are needed per setup size</td></tr>
+<tr><td>Transport zones</td><td>Price per zone (Colombo, suburbs, outstation)</td></tr>
+<tr><td>Multi-day discount</td><td>% off from day 2 (if applied)</td></tr>
+<tr><td>Power rules</td><td>Watts per panel/fixture and generator thresholds</td></tr>
+<tr><td>Range thresholds</td><td>When a build shows a range and the range width (for example ±15%)</td></tr>
+<tr><td>Taxes &amp; terms</td><td>Whether VAT applies, deposit %, validity of quotes</td></tr>
+<tr><td>Photos / video / specs</td><td>For every catalogue item</td></tr></table>
+<h2>Formula examples (illustrative numbers)</h2>
+<div class="pre">LED wall = panels × panel_day_rate × days<br>
+<i>e.g.</i> 4 m × 2.25 m wall, 0.5 m panels = 8 × 4.5 = 36 panels<br>
+Wall cost = 36 × <i>rate_per_panel</i> × day_factor<br><br>
+Day factor = 1 + (days − 1) × (1 − multi_day_discount)<br>
+<i>e.g.</i> 2 days at 20% discount → factor = 1.8<br><br>
+Lighting = Σ (fixture_qty × fixture_rate)<br>
+Crew = technicians_required × tech_day_rate × days<br>
+Transport = zone_price<br>
+Subtotal = wall + sound + lighting + extras + crew + transport<br>
+Total = Subtotal × (1 + tax_rate)</div>
+<h2>Price-range logic</h2>
+<ul><li>If any rule marks the build as <b>complex</b> (wall area above threshold, outdoor, rigging, outstation, more than N days), the engine shows <b>Low – High</b> instead of a single number: Low = Total × (1 − r), High = Total × (1 + r).</li>
+<li>The quote states clearly which lines drive the range and invites a technician to confirm.</li>
+<li>Standard builds show a single itemised figure that the client can confirm.</li></ul>
+<h2>Itemised output</h2>
+<p>Each quote shows line, quantity, days, unit price and subtotal; total or range; validity period; assumptions; and the configuration summary. It can be saved, shared by link or exported as PDF.</p>
+<p class="note">Formula numbers are for explanation only and are not recommended prices.</p></div><div class="ftr"><span>Quinn Global · Confidential</span><span>Page 15 of 25</span></div></div>
+<div class="page"><div class="hdr"><span><b>Quinn Global</b> · Event Experience Platform</span><span>Client Proposal · Dec 2026</span></div><div class="body"><div class="sec">8 · Admin</div><h1>Admin & content management</h1><div class="rule"></div>
+<p>A secure admin area lets your team run the platform day to day without developer help.</p>
+<div class="grid g2">
+<div class="card"><h3>Media library</h3><ul><li>Upload photos and videos by drag-and-drop.</li><li>Automatic resizing and web-optimised copies.</li><li>Tag media to items, events or categories.</li><li>Reorder, feature, hide or delete.</li></ul></div>
+<div class="card"><h3>Catalogue management</h3><ul><li>Add or edit equipment: name, description, specs, images, video.</li><li>Set day rates, stock quantity and availability.</li><li>Group into categories and packages.</li><li>Publish or save as draft.</li></ul></div>
+<div class="card"><h3>Presets &amp; venues</h3><ul><li>Create event presets (for example Wedding Reception, Concert).</li><li>Define default wall size, lights and sound.</li><li>Add venue templates with dimensions.</li></ul></div>
+<div class="card"><h3>Pricing rules</h3><ul><li>Edit rates, crew, transport and discounts.</li><li>Set complexity thresholds and range width.</li><li>Preview effects before publishing (Enterprise).</li></ul></div>
+<div class="card"><h3>Leads &amp; bookings</h3><ul><li>List of saved quotes with contact details.</li><li>Status: new, contacted, quoted, won, lost.</li><li>Notes, export to CSV.</li></ul></div>
+<div class="card"><h3>Users &amp; access</h3><ul><li>Admin and staff roles.</li><li>Secure sign-in; activity log (Enterprise).</li><li>Password reset and session control.</li></ul></div></div>
+<h2>Content workflow</h2>
+<svg viewBox="0 0 700 60" width="100%" xmlns="http://www.w3.org/2000/svg"><defs><marker id="c" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8z" fill="#ff3d57"/></marker></defs>
+<g font-size="10" font-weight="600" text-anchor="middle"><rect x="2" y="12" width="120" height="36" rx="6" fill="#0B0E14"/><text x="62" y="34" fill="#fff">Upload media</text>
+<rect x="165" y="12" width="120" height="36" rx="6" fill="#0B0E14"/><text x="225" y="34" fill="#fff">Attach to item</text>
+<rect x="328" y="12" width="120" height="36" rx="6" fill="#0B0E14"/><text x="388" y="34" fill="#fff">Set price</text>
+<rect x="491" y="12" width="95" height="36" rx="6" fill="#0B0E14"/><text x="538" y="34" fill="#fff">Preview</text>
+<rect x="615" y="12" width="83" height="36" rx="6" fill="#ff3d57"/><text x="656" y="34" fill="#fff">Publish</text></g>
+<g stroke="#ff3d57" stroke-width="2" marker-end="url(#c)"><line x1="122" y1="30" x2="163" y2="30"/><line x1="285" y1="30" x2="326" y2="30"/><line x1="448" y1="30" x2="489" y2="30"/><line x1="586" y1="30" x2="613" y2="30"/></g></svg>
+<p>Changes published in admin appear on the live site without redeployment. Video uploads are subject to the agreed size limits; very large videos should be linked from a video host.</p></div><div class="ftr"><span>Quinn Global · Confidential</span><span>Page 16 of 25</span></div></div>
+<div class="page"><div class="hdr"><span><b>Quinn Global</b> · Event Experience Platform</span><span>Client Proposal · Dec 2026</span></div><div class="body"><div class="sec">9 · Scope</div><h1>Functional scope by tier</h1><div class="rule"></div><div class="sm">
+<table><tr><th>Capability</th><th style="width:25mm;text-align:center">Foundation</th><th style="width:25mm;text-align:center">Professional</th><th style="width:25mm;text-align:center">Enterprise</th></tr><tr><td>Digital showroom (catalogue, photos, video)</td><td style="text-align:center"><span class="y">✓</span></td><td style="text-align:center"><span class="y">✓</span></td><td style="text-align:center"><span class="y">✓</span></td></tr><tr><td>Responsive design (mobile / tablet / desktop)</td><td style="text-align:center"><span class="y">✓</span></td><td style="text-align:center"><span class="y">✓</span></td><td style="text-align:center"><span class="y">✓</span></td></tr><tr><td>Guided configurator wizard</td><td style="text-align:center"><span class="y">✓</span></td><td style="text-align:center"><span class="y">✓</span></td><td style="text-align:center"><span class="y">✓</span></td></tr><tr><td>Event presets / templates</td><td style="text-align:center">3</td><td style="text-align:center">6</td><td style="text-align:center">12</td></tr><tr><td>Venue templates (hall, ballroom, outdoor, more)</td><td style="text-align:center">1</td><td style="text-align:center">1</td><td style="text-align:center">5+</td></tr><tr><td>Resizable LED wall + pixel-pitch guidance</td><td style="text-align:center"><span class="y">✓</span></td><td style="text-align:center"><span class="y">✓</span></td><td style="text-align:center"><span class="y">✓</span></td></tr><tr><td>2D stage layout preview</td><td style="text-align:center"><span class="y">✓</span></td><td style="text-align:center"><span class="y">✓</span></td><td style="text-align:center"><span class="y">✓</span></td></tr><tr><td>3D stage preview (Three.js, orbit)</td><td style="text-align:center"><span class="n">–</span></td><td style="text-align:center"><span class="y">✓</span></td><td style="text-align:center"><span class="y">✓</span></td></tr><tr><td>Crowd &amp; venue 3D visualisation</td><td style="text-align:center"><span class="n">–</span></td><td style="text-align:center"><span class="y">✓</span></td><td style="text-align:center"><span class="y">✓</span></td></tr><tr><td>Light modes and colour themes, day / night</td><td style="text-align:center"><span class="n">–</span></td><td style="text-align:center">Pulse only</td><td style="text-align:center">4+ modes</td></tr><tr><td>LED content upload / simulator</td><td style="text-align:center"><span class="n">–</span></td><td style="text-align:center"><span class="y">✓</span></td><td style="text-align:center"><span class="y">✓</span></td></tr><tr><td>Live itemised quote</td><td style="text-align:center"><span class="y">✓</span></td><td style="text-align:center"><span class="y">✓</span></td><td style="text-align:center"><span class="y">✓</span></td></tr><tr><td>Price-range logic for complex builds</td><td style="text-align:center"><span class="n">–</span></td><td style="text-align:center"><span class="y">✓</span></td><td style="text-align:center"><span class="y">✓</span></td></tr><tr><td>Power &amp; crew estimate</td><td style="text-align:center"><span class="n">–</span></td><td style="text-align:center"><span class="y">✓</span></td><td style="text-align:center"><span class="y">✓</span></td></tr><tr><td>Save / share quote, PDF export</td><td style="text-align:center"><span class="y">✓</span></td><td style="text-align:center"><span class="y">✓</span></td><td style="text-align:center"><span class="y">✓</span></td></tr><tr><td>Lead capture + dual CTA</td><td style="text-align:center"><span class="y">✓</span></td><td style="text-align:center"><span class="y">✓</span></td><td style="text-align:center"><span class="y">✓</span></td></tr><tr><td>Admin: manage items, prices, presets</td><td style="text-align:center"><span class="y">✓</span></td><td style="text-align:center"><span class="y">✓</span></td><td style="text-align:center"><span class="y">✓</span></td></tr><tr><td>Admin: photo / video upload manager</td><td style="text-align:center">Basic</td><td style="text-align:center"><span class="y">✓</span></td><td style="text-align:center">Advanced</td></tr><tr><td>Lead list &amp; status tracking</td><td style="text-align:center"><span class="n">–</span></td><td style="text-align:center"><span class="y">✓</span></td><td style="text-align:center"><span class="y">✓</span></td></tr><tr><td>Booking request &amp; date hold</td><td style="text-align:center"><span class="n">–</span></td><td style="text-align:center"><span class="y">✓</span></td><td style="text-align:center"><span class="y">✓</span></td></tr><tr><td>Online deposit payment gateway</td><td style="text-align:center"><span class="n">–</span></td><td style="text-align:center"><span class="n">–</span></td><td style="text-align:center"><span class="y">✓</span></td></tr><tr><td>Bilingual English / Sinhala</td><td style="text-align:center"><span class="n">–</span></td><td style="text-align:center"><span class="y">✓</span></td><td style="text-align:center"><span class="y">✓</span></td></tr><tr><td>Insights dashboard (leads, popular configs)</td><td style="text-align:center"><span class="n">–</span></td><td style="text-align:center">Basic</td><td style="text-align:center"><span class="y">✓</span></td></tr><tr><td>Advanced pricing rules (seasonal, bundles)</td><td style="text-align:center"><span class="n">–</span></td><td style="text-align:center"><span class="n">–</span></td><td style="text-align:center"><span class="y">✓</span></td></tr><tr><td>Roles, activity log, branded emails</td><td style="text-align:center"><span class="n">–</span></td><td style="text-align:center"><span class="n">–</span></td><td style="text-align:center"><span class="y">✓</span></td></tr><tr><td>2D fallback for low-end devices</td><td style="text-align:center"><span class="n">–</span></td><td style="text-align:center"><span class="y">✓</span></td><td style="text-align:center"><span class="y">✓</span></td></tr><tr><td>Training session &amp; documentation</td><td style="text-align:center">1 hr</td><td style="text-align:center">2 hrs</td><td style="text-align:center">4 hrs + video guides</td></tr><tr><td>Delivery timeline</td><td style="text-align:center">3 wks</td><td style="text-align:center">6 wks</td><td style="text-align:center">10 wks</td></tr></table></div>
+<p class="note">✓ included · – not included. Numbers show included quantities. Items outside this matrix are handled through change control (section 16). The client supplies rate cards, photos, video and brand assets.</p></div><div class="ftr"><span>Quinn Global · Confidential</span><span>Page 17 of 25</span></div></div>
+<div class="page"><div class="hdr"><span><b>Quinn Global</b> · Event Experience Platform</span><span>Client Proposal · Dec 2026</span></div><div class="body"><div class="sec">10 · Non-functional</div><h1>Non-functional requirements</h1><div class="rule"></div>
+<table><tr><th style="width:32mm">Area</th><th>Requirement / approach</th></tr>
+<tr><td><b>Performance</b></td><td>Target first meaningful page load under 3 s on a typical 4G connection for showroom pages; images served in modern formats and lazy-loaded; 3D models low-poly and compressed; configurator interactions respond within about 100–200 ms on mainstream devices. Targets are verified with Lighthouse on delivery.</td></tr>
+<tr><td><b>3D fallback</b></td><td>Device capability check; automatic switch to 2D preview if WebGL or performance is insufficient.</td></tr>
+<tr><td><b>Mobile</b></td><td>Mobile-first layout; touch controls for orbit/zoom; large tap targets; wizard designed for one-handed use.</td></tr>
+<tr><td><b>Security</b></td><td>HTTPS everywhere; hashed passwords and secure sessions for admin; input validation and upload type/size checks; least-privilege roles; payment card data handled only by the certified payment gateway (never stored by us); regular dependency updates.</td></tr>
+<tr><td><b>Privacy &amp; data</b></td><td>Lead data stored in the client's controlled environment; consent notice on forms; deletion on request; alignment with Sri Lanka's Personal Data Protection Act principles (confirm with client's legal advisor).</td></tr>
+<tr><td><b>Accessibility</b></td><td>Keyboard-navigable wizard, sufficient colour contrast, text alternatives for key media, reduced-motion option; target WCAG 2.1 AA for core flows (3D canvas provides 2D/text alternative).</td></tr>
+<tr><td><b>SEO</b></td><td>Server-rendered showroom pages, clean URLs, meta tags, Open Graph previews for shared quotes/items, sitemap, structured data for services.</td></tr>
+<tr><td><b>Bilingual</b></td><td>English and Sinhala interface (Enterprise); Unicode fonts; language switch persists; content fields in both languages in admin.</td></tr>
+<tr><td><b>Browser support</b></td><td>Latest two versions of Chrome, Safari, Edge and Firefox; iOS Safari and Android Chrome. WebGL required for 3D, with 2D fallback.</td></tr>
+<tr><td><b>Reliability</b></td><td>Daily backups of database and media; monitoring and uptime alerts (Care plans); graceful error pages.</td></tr>
+<tr><td><b>Maintainability</b></td><td>Typed codebase, documented components, content-driven rules so rates change without code.</td></tr>
+<tr><td><b>Scalability</b></td><td>Static/edge delivery for showroom; stateless services; media on object storage and CDN.</td></tr></table>
+<p class="note">Targets are engineering objectives measured at delivery; real-world speed also depends on the visitor's device and network.</p></div><div class="ftr"><span>Quinn Global · Confidential</span><span>Page 18 of 25</span></div></div>
+<div class="page"><div class="hdr"><span><b>Quinn Global</b> · Event Experience Platform</span><span>Client Proposal · Dec 2026</span></div><div class="body"><div class="sec">11 · Technology</div><h1>Technology & architecture</h1><div class="rule"></div>
+<svg viewBox="0 0 700 215" width="100%" xmlns="http://www.w3.org/2000/svg"><defs><marker id="d" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8z" fill="#ff3d57"/></marker></defs>
+<g font-size="10" font-weight="600" text-anchor="middle">
+<rect x="5" y="10" width="140" height="50" rx="7" fill="#0B0E14"/><text x="75" y="32" fill="#fff">Visitor browser</text><text x="75" y="48" fill="#aeb4c4" font-size="8.5">React · R3F / Three.js</text>
+<rect x="5" y="150" width="140" height="50" rx="7" fill="#0B0E14"/><text x="75" y="172" fill="#fff">Admin user</text><text x="75" y="188" fill="#aeb4c4" font-size="8.5">Headless admin UI</text>
+<rect x="215" y="60" width="150" height="90" rx="9" fill="#fff4f5" stroke="#ff3d57" stroke-width="1.5"/><text x="290" y="85" fill="#ff3d57" letter-spacing="1.5">NEXT.JS APP</text><text x="290" y="104" fill="#0B0E14" font-size="9">Server-rendered pages</text><text x="290" y="119" fill="#0B0E14" font-size="9">API routes · quote engine</text><text x="290" y="134" fill="#0B0E14" font-size="9">Auth · validation</text>
+<rect x="440" y="5" width="115" height="45" rx="7" fill="#fff" stroke="#d6d9e0"/><text x="497" y="32" fill="#0B0E14">Database</text>
+<rect x="440" y="62" width="115" height="45" rx="7" fill="#fff" stroke="#d6d9e0"/><text x="497" y="89" fill="#0B0E14">Media storage + CDN</text>
+<rect x="440" y="119" width="115" height="45" rx="7" fill="#fff" stroke="#d6d9e0"/><text x="497" y="146" fill="#0B0E14">Payment gateway</text>
+<rect x="440" y="176" width="115" height="35" rx="7" fill="#fff" stroke="#d6d9e0"/><text x="497" y="198" fill="#0B0E14">Email / WhatsApp link</text>
+<rect x="590" y="62" width="105" height="45" rx="7" fill="#0B0E14"/><text x="642" y="89" fill="#fff">Analytics</text></g>
+<g stroke="#ff3d57" stroke-width="2" marker-end="url(#d)"><line x1="145" y1="40" x2="215" y2="85"/><line x1="145" y1="175" x2="215" y2="130"/><line x1="365" y1="90" x2="438" y2="30"/><line x1="365" y1="105" x2="438" y2="85"/><line x1="365" y1="120" x2="438" y2="140"/><line x1="365" y1="135" x2="438" y2="192"/><line x1="555" y1="85" x2="588" y2="85"/></g></svg>
+<table><tr><th style="width:36mm">Layer</th><th>Choice</th><th>Why</th></tr>
+<tr><td>Front end</td><td>Next.js + React + TypeScript</td><td>SEO-friendly rendering, fast navigation, large talent pool</td></tr>
+<tr><td>3D</td><td>Three.js via React Three Fiber</td><td>Industry-standard WebGL, reusable low-poly stage assets</td></tr>
+<tr><td>Quote engine</td><td>Server-side rules module, data-driven</td><td>Rates editable in admin; same logic for web and PDF</td></tr>
+<tr><td>Admin</td><td>Headless admin with role-based access</td><td>Non-technical content updates; decoupled from the public site</td></tr>
+<tr><td>Data</td><td>Managed relational database; object storage for media</td><td>Reliable, backed up, portable</td></tr>
+<tr><td>Hosting</td><td>Managed cloud/edge platform (final choice at kickoff)</td><td>HTTPS, CDN, automatic scaling; hosting billed at cost</td></tr>
+<tr><td>Payments</td><td>Local gateway supported in Sri Lanka (Enterprise)</td><td>Card data handled by the gateway; provider to be confirmed</td></tr></table>
+<h2>Environments &amp; delivery</h2>
+<ul><li>Staging site for client review; production release after acceptance.</li><li>Source control with automated build checks.</li><li>Source code and content are delivered to the client under the IP terms in section 16.</li></ul>
+<p class="note">The prototype (wizard, 3D stage, crowd, venues, light modes, LED upload, EN/SI, shareable quote) informs the build; production code is rebuilt to the standards above.</p></div><div class="ftr"><span>Quinn Global · Confidential</span><span>Page 19 of 25</span></div></div>
+<div class="page"><div class="hdr"><span><b>Quinn Global</b> · Event Experience Platform</span><span>Client Proposal · Dec 2026</span></div><div class="body"><div class="sec">12 · Delivery</div><h1>Delivery plan & timeline</h1><div class="rule"></div>
+<h3 style="margin-top:0">Foundation: 3 weeks</h3><div class="gantt"><div class="gh"><span>W1</span><span>W2</span><span>W3</span></div><div class="gr"><div class="gl">Discovery &amp; rate card</div><div class="gc"><div class="gb d" style="left:0.0%;width:23.333333333333332%"></div></div></div><div class="gr"><div class="gl">UX &amp; visual design</div><div class="gc"><div class="gb " style="left:16.666666666666664%;width:33.33333333333333%"></div></div></div><div class="gr"><div class="gl">Build 2D configurator</div><div class="gc"><div class="gb " style="left:33.33333333333333%;width:46.666666666666664%"></div></div></div><div class="gr"><div class="gl">Showroom &amp; admin basics</div><div class="gc"><div class="gb " style="left:50.0%;width:36.66666666666667%"></div></div></div><div class="gr"><div class="gl">Test &amp; launch</div><div class="gc"><div class="gb d" style="left:80.0%;width:20.000000000000004%"></div></div></div></div>
+<h3>Professional 3D Experience: 6 weeks</h3><div class="gantt"><div class="gh"><span>W1</span><span>W2</span><span>W3</span><span>W4</span><span>W5</span><span>W6</span></div><div class="gr"><div class="gl">Discovery &amp; rate card</div><div class="gc"><div class="gb d" style="left:0.0%;width:16.666666666666664%"></div></div></div><div class="gr"><div class="gl">UX &amp; visual design</div><div class="gc"><div class="gb " style="left:8.333333333333332%;width:25.0%"></div></div></div><div class="gr"><div class="gl">2D configurator + quote</div><div class="gc"><div class="gb " style="left:25.0%;width:33.33333333333333%"></div></div></div><div class="gr"><div class="gl">3D scene &amp; simulator</div><div class="gc"><div class="gb l" style="left:41.66666666666667%;width:41.66666666666667%"></div></div></div><div class="gr"><div class="gl">Admin, leads, booking</div><div class="gc"><div class="gb " style="left:50.0%;width:33.33333333333333%"></div></div></div><div class="gr"><div class="gl">Test, training, launch</div><div class="gc"><div class="gb d" style="left:83.33333333333334%;width:16.666666666666664%"></div></div></div></div>
+<h3>Enterprise Signature: 10 weeks</h3><div class="gantt"><div class="gh"><span>W1</span><span>W2</span><span>W3</span><span>W4</span><span>W5</span><span>W6</span><span>W7</span><span>W8</span><span>W9</span><span>W10</span></div><div class="gr"><div class="gl">Discovery &amp; rate card</div><div class="gc"><div class="gb d" style="left:0.0%;width:10.0%"></div></div></div><div class="gr"><div class="gl">UX &amp; visual design</div><div class="gc"><div class="gb " style="left:5.0%;width:20.0%"></div></div></div><div class="gr"><div class="gl">Configurator + quote</div><div class="gc"><div class="gb " style="left:20.0%;width:30.0%"></div></div></div><div class="gr"><div class="gl">3D, venues, light modes</div><div class="gc"><div class="gb l" style="left:30.0%;width:40.0%"></div></div></div><div class="gr"><div class="gl">Admin &amp; advanced rules</div><div class="gc"><div class="gb " style="left:40.0%;width:40.0%"></div></div></div><div class="gr"><div class="gl">Payments &amp; bilingual</div><div class="gc"><div class="gb " style="left:60.0%;width:30.0%"></div></div></div><div class="gr"><div class="gl">Insights, QA, training</div><div class="gc"><div class="gb d" style="left:80.0%;width:20.0%"></div></div></div></div>
+<h2>Milestones &amp; acceptance criteria</h2>
+<table><tr><th style="width:36mm">Milestone</th><th>Deliverable</th><th>Acceptance criteria</th></tr>
+<tr><td>M1 · Kickoff</td><td>Scope, rate-card template, content checklist</td><td>Signed scope; client supplies rate card and assets</td></tr>
+<tr><td>M2 · Design</td><td>UX flow and visual designs</td><td>Written design approval (one consolidated feedback round)</td></tr>
+<tr><td>M3 · Core build</td><td>Configurator and quote on staging</td><td>Quotes match client sample calculations</td></tr>
+<tr><td>M4 · Full build</td><td>All tier features on staging</td><td>Scope matrix items demonstrated; no open critical defects</td></tr>
+<tr><td>M5 · Launch</td><td>Production release and training</td><td>Client sign-off; admin can publish content unaided</td></tr></table>
+<p class="note">Timelines start after the deposit is received and the client has supplied rate cards and core assets. Client delays in feedback or content extend the schedule by the same period. Indicative bars shown; exact dates are fixed at kickoff.</p></div><div class="ftr"><span>Quinn Global · Confidential</span><span>Page 20 of 25</span></div></div>
+<div class="page"><div class="hdr"><span><b>Quinn Global</b> · Event Experience Platform</span><span>Client Proposal · Dec 2026</span></div><div class="body"><div class="sec">13 · Investment</div><h1>Investment & payment schedule</h1><div class="rule"></div>
+<div class="grid g3">
+<div class="card"><h3>Foundation</h3><div class="big">LKR 75,000</div><div class="note" style="margin-bottom:2mm">3 weeks</div>
+<table style="font-size:8pt"><tr><th>Stage</th><th>%</th><th>LKR</th></tr><tr><td>Kickoff</td><td>60</td><td>45,000</td></tr><tr><td>Launch</td><td>40</td><td>30,000</td></tr></table></div>
+<div class="card rec"><span class="tag">Recommended</span><h3 style="margin-top:1.5mm">Professional 3D</h3><div class="big">LKR 185,000</div><div class="note" style="margin-bottom:2mm">6 weeks</div>
+<table style="font-size:8pt"><tr><th>Stage</th><th>%</th><th>LKR</th></tr><tr><td>Kickoff</td><td>40</td><td>74,000</td></tr><tr><td>Staging M4</td><td>30</td><td>55,500</td></tr><tr><td>Launch</td><td>30</td><td>55,500</td></tr></table></div>
+<div class="card"><h3>Enterprise Signature</h3><div class="big">LKR 375,000</div><div class="note" style="margin-bottom:2mm">10 weeks</div>
+<table style="font-size:8pt"><tr><th>Stage</th><th>%</th><th>LKR</th></tr><tr><td>Kickoff</td><td>30</td><td>112,500</td></tr><tr><td>Design M2</td><td>30</td><td>112,500</td></tr><tr><td>Staging M4</td><td>20</td><td>75,000</td></tr><tr><td>Launch</td><td>20</td><td>75,000</td></tr></table></div></div>
+<h2>Care plans (optional, monthly)</h2>
+<table><tr><th>Plan</th><th>LKR / month</th><th>Includes</th></tr>
+<tr><td><b>Essential</b></td><td>7,500</td><td>Uptime monitoring, security updates, backups, small content fixes</td></tr>
+<tr><td><b>Business</b></td><td>15,000</td><td>Essential + monthly improvements, rate/preset updates, performance review</td></tr>
+<tr><td><b>Priority</b></td><td>25,000</td><td>Business + priority response, additional change hours, quarterly insights review</td></tr></table>
+<p class="note">Response targets and hours per plan are set out in section 16.</p>
+<h2>What is excluded</h2>
+<ul><li><b>Domain and hosting</b>: billed at cost, paid by the client or re-billed without mark-up.</li>
+<li>Third-party fees: payment gateway charges, SMS/WhatsApp provider costs, paid stock media or fonts.</li>
+<li>Professional photography/videography and 3D modelling of custom equipment beyond the agreed set.</li>
+<li>Content entry for the full catalogue (client supplies; data-entry support can be quoted).</li>
+<li>Taxes (such as VAT), where applicable, are added to the stated prices.</li>
+<li>Work outside the scope matrix, handled via change control.</li></ul></div><div class="ftr"><span>Quinn Global · Confidential</span><span>Page 21 of 25</span></div></div>
+<div class="page"><div class="hdr"><span><b>Quinn Global</b> · Event Experience Platform</span><span>Client Proposal · Dec 2026</span></div><div class="body"><div class="sec">14 · Business case</div><h1>Business case & ROI (illustrative)</h1><div class="rule"></div>
+<div class="call"><b>Important:</b> the figures below are <b>illustrative assumptions</b>, not forecasts or guarantees. Please replace them with your real numbers in the discovery workshop.</div>
+<h2>Assumptions</h2>
+<table><tr><th>Assumption</th><th>Value</th></tr>
+<tr><td>Enquiries per month</td><td>40</td></tr>
+<tr><td>Current conversion rate</td><td>15% → 6 bookings</td></tr>
+<tr><td>Conversion with platform (assumed)</td><td>20% → 8 bookings</td></tr>
+<tr><td>Average booking value</td><td>LKR 250,000</td></tr></table>
+<div class="grid g3" style="margin:3mm 0">
+<div class="kpi"><div class="n">+2</div><div class="l">additional bookings per month (8 − 6)</div></div>
+<div class="kpi"><div class="n">LKR 500,000</div><div class="l">additional monthly revenue (2 × 250,000)</div></div>
+<div class="kpi"><div class="n">1 booking</div><div class="l">break-even on Professional (185,000 &lt; 250,000)</div></div></div>
+<h2>Break-even view (revenue basis)</h2>
+<table><tr><th>Tier</th><th>Investment (LKR)</th><th>Additional bookings to cover cost*</th></tr>
+<tr><td>Foundation</td><td>75,000</td><td>1 booking</td></tr>
+<tr><td>Professional</td><td>185,000</td><td>1 booking</td></tr>
+<tr><td>Enterprise</td><td>375,000</td><td>2 bookings</td></tr></table>
+<p class="note">*Compares investment with the average booking value of LKR 250,000 as revenue. Actual profitability depends on your margin on each booking, which should be applied to get a true payback figure. Care plan, domain and hosting costs are additional.</p>
+<h2>Sensitivity (illustrative)</h2>
+<table><tr><th>Conversion rises from 15% to…</th><th>Bookings / month</th><th>Extra bookings</th><th>Extra revenue / month (LKR)</th></tr>
+<tr><td>16%</td><td>6.4</td><td>0.4</td><td>100,000</td></tr>
+<tr><td>18%</td><td>7.2</td><td>1.2</td><td>300,000</td></tr>
+<tr><td>20%</td><td>8.0</td><td>2.0</td><td>500,000</td></tr></table>
+<h2>Other benefits (not quantified)</h2>
+<ul><li>Staff time saved on routine quotes.</li><li>Better lead data and follow-up discipline.</li><li>A stronger, more credible brand presence online.</li><li>Insights on which packages and price points attract interest.</li></ul></div><div class="ftr"><span>Quinn Global · Confidential</span><span>Page 22 of 25</span></div></div>
+<div class="page"><div class="hdr"><span><b>Quinn Global</b> · Event Experience Platform</span><span>Client Proposal · Dec 2026</span></div><div class="body"><div class="sec">15 · Risks</div><h1>Risks, assumptions & mitigations</h1><div class="rule"></div>
+<h2 style="margin-top:0">Risk register</h2>
+<table><tr><th style="width:8mm">#</th><th style="width:44mm">Risk</th><th style="width:14mm">Impact</th><th>Mitigation</th></tr>
+<tr><td>1</td><td>Rate card or catalogue data delayed</td><td>High</td><td>Template provided at kickoff; schedule starts when data is supplied</td></tr>
+<tr><td>2</td><td>Quotes perceived as binding when complex</td><td>High</td><td>Price ranges, clear wording, technician confirmation CTA</td></tr>
+<tr><td>3</td><td>3D too heavy for low-end phones</td><td>Med</td><td>Low-poly assets, device check, 2D fallback</td></tr>
+<tr><td>4</td><td>Scope creep during design</td><td>Med</td><td>Scope matrix, one consolidated feedback round per milestone, change control</td></tr>
+<tr><td>5</td><td>Large video uploads strain storage/bandwidth</td><td>Med</td><td>Size limits, compression, external video hosting option</td></tr>
+<tr><td>6</td><td>Payment gateway onboarding takes longer than expected</td><td>Med</td><td>Start merchant application at kickoff; Enterprise timeline allows buffer</td></tr>
+<tr><td>7</td><td>Low visitor traffic limits benefit</td><td>Med</td><td>SEO foundations; promote link on social media, QR codes and quotes</td></tr>
+<tr><td>8</td><td>Data privacy or misuse of uploaded content</td><td>Med</td><td>Consent notice, upload validation, retention rules, deletion on request</td></tr>
+<tr><td>9</td><td>Key person unavailable on either side</td><td>Low</td><td>Named contacts and deputies; shared documentation</td></tr>
+<tr><td>10</td><td>Browser/device inconsistencies</td><td>Low</td><td>Defined support matrix and device testing before launch</td></tr></table>
+<h2>Assumptions</h2>
+<ul><li>The client nominates one decision-maker who gives consolidated feedback within 3 working days.</li>
+<li>The client supplies rate cards, logos, photographs/videos and venue dimensions or accepts standard templates.</li>
+<li>Prices in this proposal assume the scope matrix; the number of presets and venue templates is as listed.</li>
+<li>Domain and hosting accounts are set up by or with the client early in the project.</li>
+<li>The prototype is a reference; production work does not reuse its code without review.</li>
+<li>Estimated crew, power and price figures are guidance and are confirmed by the client's technicians.</li>
+<li>Market observations are indicative and validated by the client before use in pricing rules.</li></ul>
+<h2>Dependencies on the client</h2>
+<p>Timely access to branding and content · decisions at milestones · availability for a 2-hour discovery workshop and UAT · merchant account details for payments (Enterprise).</p></div><div class="ftr"><span>Quinn Global · Confidential</span><span>Page 23 of 25</span></div></div>
+<div class="page"><div class="hdr"><span><b>Quinn Global</b> · Event Experience Platform</span><span>Client Proposal · Dec 2026</span></div><div class="body"><div class="sec">16 · Governance</div><h1>Governance, support, warranty, IP & data</h1><div class="rule"></div>
+<div class="grid g2"><div>
+<h2 style="margin-top:0">Governance</h2>
+<ul><li>Single project lead at Quinn Global and a nominated client contact.</li>
+<li>Weekly progress update (short written summary and demo link).</li>
+<li>Staging link for review at each milestone.</li>
+<li>Decisions and approvals recorded in writing (email is sufficient).</li></ul>
+<h2>Change control</h2>
+<ol style="padding-left:5mm;margin:0 0 2mm"><li>Change request logged in writing.</li><li>Quinn Global assesses effort, cost and schedule impact within 3 working days.</li><li>Work proceeds only after written approval.</li><li>Approved changes are billed as additional work.</li></ol>
+<h2>Warranty</h2>
+<ul><li>30 days after launch for defects against the agreed scope, fixed at no charge.</li>
+<li>Excludes changes caused by third-party services, client edits outside the admin, or new requirements.</li></ul></div>
+<div>
+<h2 style="margin-top:0">Support &amp; SLA (care plans)</h2>
+<table style="font-size:8pt"><tr><th>Plan</th><th>Support hours</th><th>First response (indicative)</th></tr>
+<tr><td>Essential</td><td>Mon–Fri business hours</td><td>2 working days</td></tr>
+<tr><td>Business</td><td>Mon–Fri business hours</td><td>1 working day</td></tr>
+<tr><td>Priority</td><td>Extended hours, Mon–Sat</td><td>4 business hours</td></tr></table>
+<p class="note">Targets to be confirmed in a service agreement. Without a care plan, support after the warranty period is charged per request.</p>
+<h2>Intellectual property</h2>
+<ul><li>On full payment, the client owns the delivered custom code, designs and content created for the project.</li>
+<li>Quinn Global retains ownership of pre-existing tools, libraries and know-how, with a licence for the client to use them within the delivered product.</li>
+<li>Open-source components remain under their own licences.</li>
+<li>Quinn Global may reference the project in its portfolio only with client consent.</li></ul>
+<h2>Data ownership &amp; confidentiality</h2>
+<ul><li>All leads, catalogue data, media and pricing rules belong to the client.</li>
+<li>Data export (CSV and media archive) is available on request.</li>
+<li>Both parties keep the other's confidential information confidential.</li>
+<li>Personal data is processed only to deliver and support the platform.</li></ul></div></div></div><div class="ftr"><span>Quinn Global · Confidential</span><span>Page 24 of 25</span></div></div>
+<div class="page"><div class="hdr"><span><b>Quinn Global</b> · Event Experience Platform</span><span>Client Proposal · Dec 2026</span></div><div class="body"><div class="sec">17 · Terms</div><h1>Terms & conditions · Acceptance</h1><div class="rule"></div>
+<ol style="padding-left:5mm;font-size:8.6pt;margin:0">
+<li><b>Validity.</b> This proposal is valid for 14 days from the date of issue.</li>
+<li><b>Prices.</b> All prices are in LKR and exclude domain, hosting, third-party fees and applicable taxes.</li>
+<li><b>Payment.</b> Payments follow the schedule for the selected tier. Work begins on receipt of the first payment. Invoices are due within 7 days unless otherwise agreed.</li>
+<li><b>Late payment.</b> Quinn Global may pause work on overdue invoices; timelines extend accordingly.</li>
+<li><b>Client responsibilities.</b> Timely supply of content, approvals and access; accuracy and legality of supplied content and rates.</li>
+<li><b>Acceptance.</b> Each milestone is deemed accepted if no written defect report is received within 5 working days of delivery, or when used live.</li>
+<li><b>Estimates.</b> Quotes generated by the platform are estimates based on client-defined rules and do not constitute a binding offer unless confirmed by the client's staff.</li>
+<li><b>No guarantee of results.</b> Business outcomes such as enquiries or bookings depend on factors outside our control and are not guaranteed.</li>
+<li><b>Cancellation.</b> If the client cancels, work completed to date is invoiced; payments for completed milestones are non-refundable.</li>
+<li><b>Liability.</b> Liability is limited to the fees paid under this proposal; neither party is liable for indirect or consequential loss.</li>
+<li><b>Confidentiality, IP and data.</b> As set out in section 16.</li>
+<li><b>Governing law.</b> The laws of Sri Lanka apply; parties will first try to resolve disputes in good faith.</li>
+<li><b>Entire agreement.</b> This proposal, once accepted, together with any signed change requests forms the agreement. A formal contract may be issued on request.</li></ol>
+<h2>Acceptance</h2>
+<table style="margin-bottom:1mm"><tr><th>Option selected (tick one)</th><th>Payment option</th></tr>
+<tr><td>☐ Foundation (LKR 75,000) &nbsp;☐ Professional 3D (LKR 185,000) &nbsp;☐ Enterprise (LKR 375,000)</td><td>☐ Staged milestone payments</td></tr>
+<tr><td>Care plan: ☐ None ☐ Essential ☐ Business ☐ Priority</td><td>Start date: <span class="ph">[to be agreed]</span></td></tr></table>
+<div class="sig"><div><b>For Quinn Global (Pvt) Ltd</b><br><br>Name: <span class="ph">[Authorised signatory]</span><br>Date:</div>
+<div><b>For <span class="ph">[Client Name]</span></b><br><br>Name: <span class="ph">[Authorised signatory]</span><br>Date:</div></div></div><div class="ftr"><span>Quinn Global · Confidential</span><span>Page 25 of 25</span></div></div>
+
+</body></html>
