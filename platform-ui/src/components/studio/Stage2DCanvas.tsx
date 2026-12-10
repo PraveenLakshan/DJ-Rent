@@ -755,13 +755,140 @@ export const Stage2DCanvas = forwardRef<StageCanvasHandle, Stage2DCanvasProps>(
           const bY = stageTopY - bH;
 
           if (showDjRef.current) {
-            g.fillStyle = '#1B2334';
+            const djBeat = Math.pow(Math.abs(Math.sin(timeSec * Math.PI * 2.1)), 4);
+            const djSway = Math.sin(timeSec * Math.PI * 2.1) * 0.035 * ppm;
+            const djBob = djBeat * 0.028 * ppm;
+            const hypeLeft = Math.sin(timeSec * 0.85) > 0.2;
+            const djCx = cx + djSway;
+            const shoulderY = bY - 0.44 * ppm - djBob;
+            const headY = bY - 0.66 * ppm - djBob;
+            const headR = 0.145 * ppm;
+
+            g.save();
+            // Tailored DJ jacket torso
+            const suitCol = isWeddingPlan ? '#1E2538' : '#151B2B';
+            g.fillStyle = suitCol;
             g.beginPath();
-            g.roundRect(cx - 0.28 * ppm, bY - 0.48 * ppm, 0.56 * ppm, 0.5 * ppm, 8);
+            g.moveTo(djCx - 0.3 * ppm, bY + 2);
+            g.quadraticCurveTo(djCx - 0.32 * ppm, shoulderY + 0.02 * ppm, djCx - 0.22 * ppm, shoulderY - 0.03 * ppm);
+            g.lineTo(djCx + 0.22 * ppm, shoulderY - 0.03 * ppm);
+            g.quadraticCurveTo(djCx + 0.32 * ppm, shoulderY + 0.02 * ppm, djCx + 0.3 * ppm, bY + 2);
+            g.closePath();
             g.fill();
+            g.strokeStyle = rgba(accent, 0.5);
+            g.lineWidth = 1.2;
+            g.stroke();
+
+            // Crisp shirt V-collar
+            g.fillStyle = '#F3EFE6';
             g.beginPath();
-            g.arc(cx, bY - 0.64 * ppm, 0.155 * ppm, 0, Math.PI * 2);
+            g.moveTo(djCx - 0.07 * ppm, shoulderY - 0.02 * ppm);
+            g.lineTo(djCx + 0.07 * ppm, shoulderY - 0.02 * ppm);
+            g.lineTo(djCx, shoulderY + 0.15 * ppm);
+            g.closePath();
             g.fill();
+
+            // Articulated DJ Arms (Right mixing on decks, Left mixing or pumping overhead!)
+            g.lineCap = 'round';
+            g.lineJoin = 'round';
+            // Right arm -> mixing on console
+            const rShX = djCx + 0.25 * ppm;
+            const rElX = djCx + 0.36 * ppm + Math.sin(timeSec * 4.2) * 0.03 * ppm;
+            const rElY = bY - 0.16 * ppm;
+            const rHandX = djCx + 0.26 * ppm + Math.cos(timeSec * 4.2) * 0.04 * ppm;
+            const rHandY = bY - 0.02 * ppm;
+            g.strokeStyle = suitCol;
+            g.lineWidth = Math.max(4, 0.1 * ppm);
+            g.beginPath();
+            g.moveTo(rShX, shoulderY + 0.04 * ppm);
+            g.lineTo(rElX, rElY);
+            g.stroke();
+            g.strokeStyle = '#C98C62';
+            g.lineWidth = Math.max(3, 0.075 * ppm);
+            g.beginPath();
+            g.moveTo(rElX, rElY);
+            g.lineTo(rHandX, rHandY);
+            g.stroke();
+
+            // Left arm -> hype pump overhead or mixing
+            const lShX = djCx - 0.25 * ppm;
+            if (hypeLeft) {
+              const pump = Math.sin(timeSec * Math.PI * 4.2) * 0.09 * ppm;
+              const lElX = djCx - 0.42 * ppm;
+              const lElY = shoulderY - 0.16 * ppm + pump * 0.5;
+              const lHandX = djCx - 0.47 * ppm + Math.sin(timeSec * 3.1) * 0.04 * ppm;
+              const lHandY = headY - 0.26 * ppm + pump;
+              g.strokeStyle = suitCol;
+              g.lineWidth = Math.max(4, 0.1 * ppm);
+              g.beginPath();
+              g.moveTo(lShX, shoulderY + 0.04 * ppm);
+              g.lineTo(lElX, lElY);
+              g.stroke();
+              g.strokeStyle = '#C98C62';
+              g.lineWidth = Math.max(3, 0.075 * ppm);
+              g.beginPath();
+              g.moveTo(lElX, lElY);
+              g.lineTo(lHandX, lHandY);
+              g.stroke();
+              g.fillStyle = '#C98C62';
+              g.beginPath();
+              g.arc(lHandX, lHandY, Math.max(2.5, 0.045 * ppm), 0, Math.PI * 2);
+              g.fill();
+            } else {
+              const lElX = djCx - 0.36 * ppm - Math.cos(timeSec * 3.8) * 0.03 * ppm;
+              const lElY = bY - 0.16 * ppm;
+              const lHandX = djCx - 0.24 * ppm + Math.sin(timeSec * 3.8) * 0.04 * ppm;
+              const lHandY = bY - 0.02 * ppm;
+              g.strokeStyle = suitCol;
+              g.lineWidth = Math.max(4, 0.1 * ppm);
+              g.beginPath();
+              g.moveTo(lShX, shoulderY + 0.04 * ppm);
+              g.lineTo(lElX, lElY);
+              g.stroke();
+              g.strokeStyle = '#C98C62';
+              g.lineWidth = Math.max(3, 0.075 * ppm);
+              g.beginPath();
+              g.moveTo(lElX, lElY);
+              g.lineTo(lHandX, lHandY);
+              g.stroke();
+            }
+
+            // Neck & Head (warm realistic skin tone)
+            g.fillStyle = '#B87A50';
+            g.fillRect(djCx - 0.055 * ppm, headY + headR * 0.72, 0.11 * ppm, 0.12 * ppm);
+            g.fillStyle = '#C98C62';
+            g.beginPath();
+            g.ellipse(djCx, headY, headR * 0.92, headR * 1.06, 0, 0, Math.PI * 2);
+            g.fill();
+
+            // Styled short dark hair
+            g.fillStyle = '#171210';
+            g.beginPath();
+            g.arc(djCx, headY - headR * 0.15, headR * 0.98, Math.PI * 1.04, Math.PI * 1.96);
+            g.closePath();
+            g.fill();
+
+            // Studio Over-Ear DJ Headphones + glowing accent rings
+            g.strokeStyle = isWeddingPlan ? '#E5B96F' : '#94A3B8';
+            g.lineWidth = Math.max(2, 0.034 * ppm);
+            g.beginPath();
+            g.arc(djCx, headY - headR * 0.05, headR * 1.15, Math.PI * 1.08, Math.PI * 1.92);
+            g.stroke();
+            for (const s of [-1, 1]) {
+              g.fillStyle = '#111724';
+              g.beginPath();
+              g.roundRect(
+                djCx + s * headR * 0.92 - 0.035 * ppm,
+                headY - 0.05 * ppm,
+                0.07 * ppm,
+                0.13 * ppm,
+                3,
+              );
+              g.fill();
+              g.fillStyle = accent;
+              g.fillRect(djCx + s * headR * 1.02 - 1, headY - 0.02 * ppm, 2, 0.07 * ppm);
+            }
+            g.restore();
           }
 
           g.fillStyle = isWeddingPlan ? '#F2EAE0' : '#0E131F';
@@ -855,60 +982,711 @@ export const Stage2DCanvas = forwardRef<StageCanvasHandle, Stage2DCanvasProps>(
         }
       };
 
-      const drawClean2DCrowd = (
+      const draw2DDanceFloor = (
+        g: CanvasRenderingContext2D,
+        w: number,
+        h: number,
+        floorY: number,
+        stageW: number,
+        presetId: StageConfig['presetId'],
+        accent: string,
+        night: boolean,
+        timeSec: number,
+      ) => {
+        const bandH = h - floorY;
+        if (bandH < 36) return null;
+
+        const cx = w / 2;
+        const yTop = floorY + 5;
+        const yBot = h - 4;
+        const topHalfW = Math.min(w * 0.33, Math.max(stageW * 0.45, w * 0.21));
+        const botHalfW = Math.min(w * 0.46, topHalfW * 1.48);
+        const beat = Math.pow(Math.abs(Math.sin(timeSec * Math.PI * 2.1)), 4);
+        const isWedding = presetId === 'Wedding';
+        const isCorp = presetId === 'Corporate';
+
+        // Helper mapping normalized dance floor coords (u in [-1, 1], v in [0, 1]) to screen perspective
+        const mapPt = (u: number, v: number): [number, number] => {
+          const pv = Math.pow(Math.max(0, Math.min(1, v)), 1.24);
+          const y = yTop + (yBot - yTop) * pv;
+          const halfW = topHalfW + (botHalfW - topHalfW) * pv;
+          return [cx + u * halfW, y];
+        };
+
+        // Soft ambient glow halo beneath dance floor
+        g.save();
+        const halo = g.createRadialGradient(
+          cx,
+          (yTop + yBot) * 0.52,
+          12,
+          cx,
+          (yTop + yBot) * 0.52,
+          botHalfW * 1.12,
+        );
+        halo.addColorStop(0, rgba(accent, night ? 0.28 + beat * 0.1 : 0.14));
+        halo.addColorStop(1, 'rgba(0,0,0,0)');
+        g.fillStyle = halo;
+        g.fillRect(0, floorY, w, bandH);
+
+        // Beveled outer ramp border trapezoid
+        const pad = 7;
+        g.beginPath();
+        g.moveTo(cx - topHalfW - pad * 0.65, yTop - 1.5);
+        g.lineTo(cx + topHalfW + pad * 0.65, yTop - 1.5);
+        g.lineTo(cx + botHalfW + pad, yBot + 2);
+        g.lineTo(cx - botHalfW - pad, yBot + 2);
+        g.closePath();
+        g.fillStyle = isWedding ? '#C89E54' : '#334155';
+        g.fill();
+
+        // Main dance floor clip path
+        g.beginPath();
+        g.moveTo(cx - topHalfW, yTop);
+        g.lineTo(cx + topHalfW, yTop);
+        g.lineTo(cx + botHalfW, yBot);
+        g.lineTo(cx - botHalfW, yBot);
+        g.closePath();
+        g.save();
+        g.clip();
+
+        const cols = 8;
+        const rows = 5;
+
+        if (isWedding) {
+          const baseG = g.createLinearGradient(0, yTop, 0, yBot);
+          baseG.addColorStop(0, night ? '#DDD0BA' : '#F4ECE0');
+          baseG.addColorStop(0.55, night ? '#EDE3D2' : '#FAF5EC');
+          baseG.addColorStop(1, night ? '#D4C3A7' : '#EAE0CE');
+          g.fillStyle = baseG;
+          g.fillRect(cx - botHalfW - 4, yTop - 2, botHalfW * 2 + 8, yBot - yTop + 4);
+
+          // Glossy Ivory-Champagne Perspective Acrylic Panels
+          for (let r = 0; r < rows; r++) {
+            const v0 = r / rows;
+            const v1 = (r + 1) / rows;
+            for (let c = 0; c < cols; c++) {
+              const u0 = -1 + (c / cols) * 2;
+              const u1 = -1 + ((c + 1) / cols) * 2;
+              const [x00, y00] = mapPt(u0, v0);
+              const [x10, y10] = mapPt(u1, v0);
+              const [x11, y11] = mapPt(u1, v1);
+              const [x01, y01] = mapPt(u0, v1);
+              g.fillStyle = (r + c) % 2 === 0 ? 'rgba(255, 252, 245, 0.34)' : 'rgba(202, 174, 130, 0.2)';
+              g.beginPath();
+              g.moveTo(x00, y00);
+              g.lineTo(x10, y10);
+              g.lineTo(x11, y11);
+              g.lineTo(x01, y01);
+              g.closePath();
+              g.fill();
+            }
+          }
+
+          // Champagne gold tile grout grid
+          g.strokeStyle = 'rgba(180, 140, 76, 0.42)';
+          g.lineWidth = 1;
+          g.beginPath();
+          for (let c = 1; c < cols; c++) {
+            const u = -1 + (c / cols) * 2;
+            const [x0, y0] = mapPt(u, 0);
+            const [x1, y1] = mapPt(u, 1);
+            g.moveTo(x0, y0);
+            g.lineTo(x1, y1);
+          }
+          for (let r = 1; r < rows; r++) {
+            const v = r / rows;
+            const [x0, y0] = mapPt(-1, v);
+            const [x1, y1] = mapPt(1, v);
+            g.moveTo(x0, y0);
+            g.lineTo(x1, y1);
+          }
+          g.stroke();
+
+          // Subtle Perspective Wedding Center Crest Rings
+          const [ccx, ccy] = mapPt(0, 0.48);
+          g.strokeStyle = rgba(accent, 0.55 + beat * 0.2);
+          g.lineWidth = 1.6;
+          const rx = (topHalfW + botHalfW) * 0.14;
+          const ry = (yBot - yTop) * 0.15;
+          g.beginPath();
+          g.ellipse(ccx - rx * 0.22, ccy, rx, ry, 0, 0, Math.PI * 2);
+          g.stroke();
+          g.beginPath();
+          g.ellipse(ccx + rx * 0.22, ccy, rx, ry, 0, 0, Math.PI * 2);
+          g.stroke();
+
+          // Twinkling Starlight LED Diodes across Acrylic Floor
+          for (let i = 0; i < 48; i++) {
+            const su = -0.9 + (((i * 197 + 23) % 941) / 941) * 1.8;
+            const sv = 0.08 + (((i * 131 + 59) % 887) / 887) * 0.86;
+            const [sx, sy] = mapPt(su, sv);
+            const tw = 0.25 + 0.75 * Math.pow(0.5 + 0.5 * Math.sin(timeSec * (2.3 + (i % 4) * 0.5) + i * 1.7), 2);
+            const rDot = (1.3 + sv * 1.4) * (0.8 + tw * 0.6);
+            const sg = g.createRadialGradient(sx, sy, 0.2, sx, sy, rDot * 2.4);
+            sg.addColorStop(0, `rgba(255, 252, 236, ${0.95 * tw})`);
+            sg.addColorStop(0.5, `rgba(255, 224, 150, ${0.48 * tw})`);
+            sg.addColorStop(1, 'rgba(255, 224, 150, 0)');
+            g.fillStyle = sg;
+            g.beginPath();
+            g.arc(sx, sy, rDot * 2.4, 0, Math.PI * 2);
+            g.fill();
+          }
+        } else if (isCorp) {
+          g.fillStyle = '#0F182A';
+          g.fillRect(cx - botHalfW - 4, yTop - 2, botHalfW * 2 + 8, yBot - yTop + 4);
+          for (let r = 0; r < rows; r++) {
+            const v0 = r / rows;
+            const v1 = (r + 1) / rows;
+            for (let c = 0; c < cols; c++) {
+              const u0 = -1 + (c / cols) * 2;
+              const u1 = -1 + ((c + 1) / cols) * 2;
+              const [x00, y00] = mapPt(u0, v0);
+              const [x10, y10] = mapPt(u1, v0);
+              const [x11, y11] = mapPt(u1, v1);
+              const [x01, y01] = mapPt(u0, v1);
+              const dist = Math.hypot((u0 + u1) * 0.5, (v0 + v1) * 0.5 - 0.5);
+              const pulse = 0.5 + 0.5 * Math.sin(timeSec * 1.9 - dist * 6.5);
+              g.fillStyle = (r + c) % 2 === 0 ? '#16233A' : '#111C30';
+              g.strokeStyle = rgba(accent, 0.22 + pulse * 0.24 + beat * 0.14);
+              g.lineWidth = 1.1;
+              g.beginPath();
+              g.moveTo(x00, y00);
+              g.lineTo(x10, y10);
+              g.lineTo(x11, y11);
+              g.lineTo(x01, y01);
+              g.closePath();
+              g.fill();
+              g.stroke();
+            }
+          }
+        } else {
+          // Interactive Beat-Synced LED Matrix Dance Floor (Club / Baila & Concert)
+          g.fillStyle = '#080C18';
+          g.fillRect(cx - botHalfW - 4, yTop - 2, botHalfW * 2 + 8, yBot - yTop + 4);
+          for (let r = 0; r < rows; r++) {
+            const v0 = r / rows;
+            const v1 = (r + 1) / rows;
+            for (let c = 0; c < cols; c++) {
+              const u0 = -1 + (c / cols) * 2;
+              const u1 = -1 + ((c + 1) / cols) * 2;
+              const [x00, y00] = mapPt(u0, v0);
+              const [x10, y10] = mapPt(u1, v0);
+              const [x11, y11] = mapPt(u1, v1);
+              const [x01, y01] = mapPt(u0, v1);
+              const dist = Math.hypot((u0 + u1) * 0.5, (v0 + v1) * 0.5 - 0.5);
+              const wave = 0.5 + 0.5 * Math.sin(timeSec * 3.8 - dist * 8.5 + (r + c) * 0.5);
+              const glow = Math.min(1, 0.2 + wave * 0.52 + beat * 0.34);
+              const altCyan = (r + c) % 2 === 1 && presetId === 'DJNight';
+              const tileCol = (a: number) => (altCyan ? `rgba(34, 211, 238, ${a})` : rgba(accent, a));
+              g.fillStyle = tileCol(0.16 + glow * 0.42);
+              g.strokeStyle = tileCol(0.38 + glow * 0.48);
+              g.lineWidth = 1.2;
+              g.beginPath();
+              g.moveTo(x00, y00);
+              g.lineTo(x10, y10);
+              g.lineTo(x11, y11);
+              g.lineTo(x01, y01);
+              g.closePath();
+              g.fill();
+              g.stroke();
+            }
+          }
+        }
+
+        // Glossy specular floor sheen
+        const sheen = g.createLinearGradient(cx - botHalfW, yTop, cx + botHalfW, yBot);
+        sheen.addColorStop(0, 'rgba(255,255,255,0.14)');
+        sheen.addColorStop(0.45, 'rgba(255,255,255,0.03)');
+        sheen.addColorStop(1, 'rgba(255,255,255,0.08)');
+        g.fillStyle = sheen;
+        g.fillRect(cx - botHalfW, yTop, botHalfW * 2, yBot - yTop);
+        g.restore();
+
+        // Glowing Neon Perimeter Frame around Dance Floor
+        g.save();
+        g.shadowColor = accent;
+        g.shadowBlur = 10;
+        g.strokeStyle = rgba(accent, 0.92);
+        g.lineWidth = 2.2;
+        g.beginPath();
+        g.moveTo(cx - topHalfW, yTop);
+        g.lineTo(cx + topHalfW, yTop);
+        g.lineTo(cx + botHalfW, yBot);
+        g.lineTo(cx - botHalfW, yBot);
+        g.closePath();
+        g.stroke();
+        g.restore();
+
+        g.restore();
+        return { mapPt, yTop, yBot, topHalfW, botHalfW };
+      };
+
+      const drawRealistic2DCrowd = (
         g: CanvasRenderingContext2D,
         w: number,
         h: number,
         floorY: number,
         crowdCount: number,
+        presetId: StageConfig['presetId'],
         accent: string,
         timeSec: number,
+        dfGeom: {
+          mapPt: (u: number, v: number) => [number, number];
+          yTop: number;
+          yBot: number;
+          topHalfW: number;
+          botHalfW: number;
+        } | null,
       ) => {
         if (crowdCount <= 0) return;
 
         const bandH = h - floorY;
         if (bandH < 44) return;
 
-        const visiblePeople = Math.min(44, Math.max(8, Math.round(crowdCount / 4.2)));
-        const rows = crowdCount <= 60 ? 1 : 2;
+        const skinTones = ['#D69E76', '#C28559', '#A66B43', '#E3B490', '#8E5835', '#B87C52'];
+        const hairTones = ['#141110', '#231A15', '#2F2018', '#1A161A', '#3B281C'];
+        const maleOutfits =
+          presetId === 'Wedding'
+            ? ['#1E273B', '#2C2630', '#1E2F2F', '#322A24', '#DBD1C2', '#263147']
+            : presetId === 'Corporate'
+              ? ['#1B263B', '#273042', '#1F3452', '#2E3545', '#CBD5E1']
+              : ['#1C2233', '#2E1E32', '#1E2E42', '#3B232C', '#E2E8F0', '#27293D'];
+        const femaleOutfits =
+          presetId === 'Wedding'
+            ? ['#A31D36', '#D49A45', '#1D6E5A', '#6E2859', '#E9DAC2', '#C74C60', '#265680', '#B85E2F']
+            : presetId === 'Corporate'
+              ? ['#1E3A5F', '#80253D', '#264653', '#3D3157', '#CBB99F', '#2B3A54']
+              : ['#E11D48', '#2563EB', '#9333EA', '#0EA5E9', '#F59E0B', '#F1F5F9', '#EC4899'];
 
-        for (let row = 0; row < rows; row++) {
-          const perRow = Math.ceil(visiblePeople / rows);
-          const rowBaseY = h + (row === 0 ? 10 : 18);
-          const figScale = row === 0 ? Math.min(1, bandH / 120) * 0.78 : Math.min(1, bandH / 120) * 0.94;
-          const headR = 9.5 * figScale;
-          const shoulderW = 28 * figScale;
-          const bodyH = 44 * figScale;
+        const tempo = presetId === 'Wedding' ? 4.4 : presetId === 'Corporate' ? 4.6 : 5.7;
+        const beat = Math.pow(Math.abs(Math.sin(timeSec * Math.PI * 2.1)), 4);
 
-          for (let i = 0; i < perRow; i++) {
-            const frac = (i + 0.5 + (row * 0.37 + Math.sin(i * 3.1) * 0.14)) / perRow;
-            const px = Math.max(16, Math.min(w - 16, frac * w));
-            const hVar = 0.88 + ((i * 37 + row * 19) % 10) * 0.024;
-            const bob = Math.sin(timeSec * 2.4 + i * 0.9 + row) * 1.4;
-            const topHeadY = rowBaseY - bodyH * hVar - headR * 2.1 + bob;
-            if (topHeadY < floorY + 6) continue;
+        type Dancer2D = {
+          footX: number;
+          footY: number;
+          scale: number;
+          isFemale: boolean;
+          hasSkirt: boolean;
+          skin: string;
+          hair: string;
+          outfit: string;
+          pants: string;
+          style: 'baila' | 'handsUp' | 'clap' | 'wave' | 'couple' | 'groove';
+          phase: number;
+          speed: number;
+          coupleDir?: number;
+          onFloor: boolean;
+        };
 
-            const fillCol = row === 0 ? '#1C2538' : '#121826';
-            g.fillStyle = fillCol;
-            g.strokeStyle = rgba(accent, row === 0 ? 0.34 : 0.2);
-            g.lineWidth = 1;
+        const dancers: Dancer2D[] = [];
+        const baseScale = Math.min(1.12, Math.max(0.58, bandH / 165));
 
+        // 1. Active Full-Body Dancers ON the Illuminated Dance Floor
+        if (dfGeom) {
+          const floorCount = Math.min(20, Math.max(6, Math.round(crowdCount / 7.5)));
+          const coupleCount =
+            presetId === 'Wedding'
+              ? Math.min(4, Math.floor(floorCount / 3))
+              : presetId === 'Corporate'
+                ? Math.min(2, Math.floor(floorCount / 4))
+                : 1;
+
+          // Place dancing couples nicely spread across the dance floor
+          for (let cp = 0; cp < coupleCount; cp++) {
+            const cu = -0.68 + ((cp + 0.5) / Math.max(1, coupleCount)) * 1.36 + Math.sin(cp * 4.3) * 0.08;
+            const cv = 0.28 + ((cp * 37) % 10) * 0.045;
+            const phase = cp * 1.85;
+            const swayU = Math.sin(timeSec * tempo * 0.45 + phase) * 0.025;
+            const sep = 0.085;
+            for (let side = 0; side < 2; side++) {
+              const dir = side === 0 ? -1 : 1;
+              const isFemale = side === 1;
+              const [fx, fy] = dfGeom.mapPt(cu + dir * sep + swayU, cv);
+              const idx = cp * 2 + side;
+              dancers.push({
+                footX: fx,
+                footY: fy,
+                scale: baseScale * (0.58 + cv * 0.42),
+                isFemale,
+                hasSkirt: isFemale,
+                skin: skinTones[(idx * 5 + 1) % skinTones.length],
+                hair: hairTones[(idx * 3) % hairTones.length],
+                outfit: isFemale
+                  ? femaleOutfits[(idx * 3 + 1) % femaleOutfits.length]
+                  : maleOutfits[(idx * 2) % maleOutfits.length],
+                pants: '#171C28',
+                style: 'couple',
+                phase,
+                speed: 0.9,
+                coupleDir: -dir, // lean/reach toward partner
+                onFloor: true,
+              });
+            }
+          }
+
+          // Place energetic Baila / Hands-Up / Wave / Clap dancers on the dance floor
+          const soloCount = Math.max(4, floorCount - coupleCount * 2);
+          const styles: Dancer2D['style'][] =
+            presetId === 'Wedding'
+              ? ['baila', 'wave', 'clap', 'handsUp', 'baila']
+              : presetId === 'Corporate'
+                ? ['clap', 'wave', 'baila', 'groove', 'handsUp']
+                : ['handsUp', 'baila', 'wave', 'baila', 'clap', 'handsUp'];
+
+          for (let i = 0; i < soloCount; i++) {
+            const row = i % 2;
+            const slot = Math.floor(i / 2);
+            const perRow = Math.ceil(soloCount / 2);
+            const rawU = -0.82 + ((slot + 0.5 + (row * 0.28 - 0.14)) / Math.max(1, perRow)) * 1.64;
+            const u = Math.max(-0.88, Math.min(0.88, rawU + Math.sin(i * 5.7) * 0.06));
+            const v = row === 0 ? 0.34 + ((i * 23) % 10) * 0.026 : 0.64 + ((i * 19) % 10) * 0.022;
+            const [fx, fy] = dfGeom.mapPt(u, v);
+            const isFemale = (i + row) % 2 === 1;
+            const idx = i + 17;
+            dancers.push({
+              footX: fx,
+              footY: fy,
+              scale: baseScale * (0.58 + v * 0.44),
+              isFemale,
+              hasSkirt: isFemale && (presetId === 'Wedding' || i % 3 !== 0),
+              skin: skinTones[(idx * 7) % skinTones.length],
+              hair: hairTones[(idx * 5) % hairTones.length],
+              outfit: isFemale
+                ? femaleOutfits[(idx * 3) % femaleOutfits.length]
+                : maleOutfits[(idx * 3 + 1) % maleOutfits.length],
+              pants: '#171D2B',
+              style: styles[i % styles.length],
+              phase: i * 1.37 + row * 0.8,
+              speed: 0.92 + (i % 4) * 0.07,
+              onFloor: true,
+            });
+          }
+        }
+
+        // 2. Flanking Audience Guests along Left & Right Edges outside the dance floor
+        const flankCount = Math.min(18, Math.max(4, Math.round(crowdCount / 10)));
+        for (let i = 0; i < flankCount; i++) {
+          const isLeft = i % 2 === 0;
+          const k = Math.floor(i / 2);
+          const perSide = Math.ceil(flankCount / 2);
+          const depthT = (k + 0.4) / Math.max(1, perSide);
+          const footY = floorY + bandH * (0.36 + depthT * 0.68);
+          const edgeHalfW = dfGeom
+            ? dfGeom.topHalfW + (dfGeom.botHalfW - dfGeom.topHalfW) * Math.min(1, depthT)
+            : w * 0.3;
+          const availSide = Math.max(24, w / 2 - edgeHalfW - 14);
+          const sideFrac = 0.25 + (((i * 29) % 10) / 10) * 0.68;
+          const footX = isLeft
+            ? Math.max(18, w / 2 - edgeHalfW - availSide * sideFrac)
+            : Math.min(w - 18, w / 2 + edgeHalfW + availSide * sideFrac);
+          const isFemale = i % 3 === 1;
+          const idx = i + 41;
+          dancers.push({
+            footX,
+            footY,
+            scale: baseScale * (0.64 + depthT * 0.48),
+            isFemale,
+            hasSkirt: isFemale,
+            skin: skinTones[(idx * 3) % skinTones.length],
+            hair: hairTones[(idx * 7) % hairTones.length],
+            outfit: isFemale
+              ? femaleOutfits[(idx * 2) % femaleOutfits.length]
+              : maleOutfits[(idx * 2 + 1) % maleOutfits.length],
+            pants: '#131824',
+            style: i % 4 === 0 ? 'wave' : i % 3 === 0 ? 'clap' : 'groove',
+            phase: i * 1.15,
+            speed: 0.88 + (i % 3) * 0.08,
+            onFloor: false,
+          });
+        }
+
+        // Sort back-to-front for natural depth overlap
+        dancers.sort((a, b) => a.footY - b.footY);
+
+        for (let i = 0; i < dancers.length; i++) {
+          const d = dancers[i];
+          const sc = d.scale;
+          const ph = timeSec * tempo * d.speed + d.phase;
+          const halfPh = ph * 0.5;
+
+          const bounce =
+            d.style === 'handsUp'
+              ? Math.abs(Math.sin(ph)) * (5.2 + beat * 3.5) * sc
+              : d.style === 'baila'
+                ? Math.abs(Math.sin(ph)) * (4.4 + beat * 2.8) * sc
+                : d.style === 'couple'
+                  ? Math.abs(Math.sin(halfPh)) * (2.6 + beat * 1.8) * sc
+                  : Math.abs(Math.sin(ph)) * (2.4 + beat * 2.0) * sc;
+
+          const hipSway =
+            d.style === 'baila'
+              ? Math.sin(halfPh) * 5.2 * sc
+              : d.style === 'couple'
+                ? Math.sin(halfPh) * 3.4 * sc
+                : Math.sin(halfPh) * 2.4 * sc;
+
+          const torsoLean =
+            d.style === 'baila'
+              ? Math.sin(halfPh) * 0.14
+              : d.style === 'couple'
+                ? (d.coupleDir ?? 1) * 0.07 + Math.sin(halfPh) * 0.08
+                : Math.sin(halfPh) * 0.06;
+
+          const fx = d.footX + hipSway * 0.45;
+          const fy = d.footY;
+
+          // Proportions (full height ~ 78 * sc)
+          const legH = 33 * sc;
+          const torsoH = 26 * sc;
+          const headR = 6.8 * sc;
+          const shW = (d.isFemale ? 11.2 : 13.4) * sc;
+          const hipW = (d.isFemale ? 10.6 : 9.4) * sc;
+          const hipY = fy - legH - bounce;
+          const shY = hipY - torsoH;
+          const shX = fx + torsoLean * torsoH;
+          const headX = shX + torsoLean * 8 * sc;
+          const headY = shY - headR * 1.48;
+
+          // Contact Shadow on Dance Floor / Venue Floor
+          g.fillStyle = d.onFloor ? 'rgba(10, 12, 20, 0.34)' : 'rgba(5, 8, 15, 0.42)';
+          g.beginPath();
+          g.ellipse(fx, fy + 1.5 * sc, 12.5 * sc, 3.6 * sc, 0, 0, Math.PI * 2);
+          g.fill();
+
+          // Legs or Flowing Dress/Saree Skirt
+          const stepL = Math.sin(halfPh) * (d.style === 'baila' ? 3.8 : 2.1) * sc;
+          const stepR = -stepL;
+          g.lineCap = 'round';
+          g.lineJoin = 'round';
+
+          if (d.hasSkirt) {
+            // Subtle shoes peeking beneath skirt
+            g.fillStyle = '#1B1819';
             g.beginPath();
-            g.roundRect(
-              px - (shoulderW * hVar) / 2,
-              topHeadY + headR * 1.95,
-              shoulderW * hVar,
-              bodyH * hVar + 18,
-              [14 * figScale, 14 * figScale, 0, 0],
-            );
+            g.ellipse(fx - 4.2 * sc, fy - 1.2 * sc + Math.max(0, stepL * 0.35), 3.4 * sc, 1.8 * sc, 0, 0, Math.PI * 2);
+            g.ellipse(fx + 4.2 * sc, fy - 1.2 * sc + Math.max(0, stepR * 0.35), 3.4 * sc, 1.8 * sc, 0, 0, Math.PI * 2);
             g.fill();
+
+            // Flared swaying evening dress / saree skirt
+            const hemSway = hipSway * 0.7;
+            const skirtGrad = g.createLinearGradient(fx - hipW, hipY, fx + hipW, fy);
+            skirtGrad.addColorStop(0, d.outfit);
+            skirtGrad.addColorStop(1, '#111622');
+            g.fillStyle = skirtGrad;
+            g.beginPath();
+            g.moveTo(fx - hipW * 0.78, hipY - 2 * sc);
+            g.lineTo(fx + hipW * 0.78, hipY - 2 * sc);
+            g.quadraticCurveTo(fx + hipW * 1.28 + hemSway * 0.5, hipY + legH * 0.52, fx + hipW * 1.42 + hemSway, fy - 2.5 * sc);
+            g.quadraticCurveTo(fx + hemSway * 0.6, fy + 1.2 * sc, fx - hipW * 1.42 + hemSway, fy - 2.5 * sc);
+            g.quadraticCurveTo(fx - hipW * 1.28 + hemSway * 0.5, hipY + legH * 0.52, fx - hipW * 0.78, hipY - 2 * sc);
+            g.closePath();
+            g.fill();
+            g.strokeStyle = rgba(accent, 0.28);
+            g.lineWidth = 0.8;
             g.stroke();
-
+          } else {
+            // Articulated trousers + shoes stepping to the rhythm
+            g.strokeStyle = d.pants;
+            g.lineWidth = Math.max(3.2, 6.2 * sc);
             g.beginPath();
-            g.arc(px, topHeadY + headR, headR * hVar, 0, Math.PI * 2);
-            g.fill();
+            g.moveTo(fx - 4.4 * sc, hipY);
+            g.lineTo(fx - 5.2 * sc + stepL * 0.45, fy - 1.5 * sc - Math.max(0, -stepL * 0.45));
+            g.moveTo(fx + 4.4 * sc, hipY);
+            g.lineTo(fx + 5.2 * sc + stepR * 0.45, fy - 1.5 * sc - Math.max(0, -stepR * 0.45));
             g.stroke();
           }
+
+          // Compute Articulated 2-Segment Arm Targets for Each Dance Move!
+          const lShX = shX - shW * 0.92;
+          const rShX = shX + shW * 0.92;
+          const armY = shY + 3.5 * sc;
+          let lElX = lShX - 4 * sc;
+          let lElY = armY + 11 * sc;
+          let lHnX = lElX - 2 * sc;
+          let lHnY = lElY + 10 * sc;
+          let rElX = rShX + 4 * sc;
+          let rElY = armY + 11 * sc;
+          let rHnX = rElX + 2 * sc;
+          let rHnY = rElY + 10 * sc;
+
+          if (d.style === 'handsUp') {
+            const pL = Math.sin(ph) * 5.2 * sc;
+            const pR = Math.sin(ph + 0.4) * 5.2 * sc;
+            lElX = lShX - 8 * sc;
+            lElY = armY - 9 * sc + pL * 0.4;
+            lHnX = lShX - 6 * sc + Math.sin(halfPh) * 3 * sc;
+            lHnY = headY - 14 * sc + pL;
+            rElX = rShX + 8 * sc;
+            rElY = armY - 9 * sc + pR * 0.4;
+            rHnX = rShX + 6 * sc + Math.sin(halfPh) * 3 * sc;
+            rHnY = headY - 14 * sc + pR;
+          } else if (d.style === 'baila') {
+            const sw = Math.sin(ph);
+            const sw2 = Math.cos(halfPh);
+            lElX = lShX - (8 + sw2 * 3.5) * sc;
+            lElY = armY + (6 - sw * 5) * sc;
+            lHnX = lElX + (5 + sw * 4.5) * sc;
+            lHnY = lElY - (7 + sw * 4) * sc;
+            rElX = rShX + (8 - sw2 * 3.5) * sc;
+            rElY = armY + (6 + sw * 5) * sc;
+            rHnX = rElX - (5 - sw * 4.5) * sc;
+            rHnY = rElY - (7 - sw * 4) * sc;
+          } else if (d.style === 'wave') {
+            const raiseRight = i % 2 === 0;
+            const waveX = Math.sin(halfPh) * 7.5 * sc;
+            if (raiseRight) {
+              rElX = rShX + 7 * sc + waveX * 0.35;
+              rElY = armY - 9 * sc;
+              rHnX = rShX + 5 * sc + waveX;
+              rHnY = headY - 15 * sc;
+              lElX = lShX - 6 * sc;
+              lElY = armY + 9 * sc;
+              lHnX = lShX - 1.5 * sc;
+              lHnY = hipY - 2 * sc;
+            } else {
+              lElX = lShX - 7 * sc + waveX * 0.35;
+              lElY = armY - 9 * sc;
+              lHnX = lShX - 5 * sc + waveX;
+              lHnY = headY - 15 * sc;
+              rElX = rShX + 6 * sc;
+              rElY = armY + 9 * sc;
+              rHnX = rShX + 1.5 * sc;
+              rHnY = hipY - 2 * sc;
+            }
+          } else if (d.style === 'clap') {
+            const cl = Math.pow(0.5 + 0.5 * Math.sin(ph), 2);
+            lElX = lShX - 6.5 * sc;
+            lElY = armY + 7 * sc;
+            lHnX = shX - (6.5 - cl * 5.2) * sc;
+            lHnY = armY + 1 * sc;
+            rElX = rShX + 6.5 * sc;
+            rElY = armY + 7 * sc;
+            rHnX = shX + (6.5 - cl * 5.2) * sc;
+            rHnY = armY + 1 * sc;
+          } else if (d.style === 'couple') {
+            const dir = d.coupleDir ?? 1;
+            if (dir > 0) {
+              // Reach right arm toward partner on the right
+              rElX = rShX + 6 * sc;
+              rElY = armY + 4 * sc;
+              rHnX = rShX + 12 * sc;
+              rHnY = armY - 2 * sc + Math.sin(halfPh) * 2.5 * sc;
+              lElX = lShX - 5 * sc;
+              lElY = armY + 9 * sc;
+              lHnX = lShX - 1 * sc;
+              lHnY = hipY - 3 * sc;
+            } else {
+              // Reach left arm toward partner on the left
+              lElX = lShX - 6 * sc;
+              lElY = armY + 4 * sc;
+              lHnX = lShX - 12 * sc;
+              lHnY = armY - 2 * sc + Math.sin(halfPh) * 2.5 * sc;
+              rElX = rShX + 5 * sc;
+              rElY = armY + 9 * sc;
+              rHnX = rShX + 1 * sc;
+              rHnY = hipY - 3 * sc;
+            }
+          } else {
+            // Relaxed spectator groove
+            const sw = Math.sin(halfPh) * 3.5 * sc;
+            lElX = lShX - 4.5 * sc;
+            lElY = armY + 10 * sc;
+            lHnX = lElX + sw * 0.4;
+            lHnY = lElY + 8 * sc - Math.abs(sw) * 0.4;
+            rElX = rShX + 4.5 * sc;
+            rElY = armY + 10 * sc;
+            rHnX = rElX - sw * 0.4;
+            rHnY = rElY + 8 * sc - Math.abs(sw) * 0.4;
+          }
+
+          // Draw Upper Arms & Forearms (sleeveless for some dresses, jacket sleeves for suits!)
+          const sleeveless = d.isFemale && i % 3 !== 0;
+          const upperCol = sleeveless ? d.skin : d.outfit;
+          const foreCol = d.isFemale || presetId === 'DJNight' || presetId === 'Concert' ? d.skin : d.outfit;
+
+          g.strokeStyle = upperCol;
+          g.lineWidth = Math.max(2.6, 5.0 * sc);
+          g.beginPath();
+          g.moveTo(lShX, armY);
+          g.lineTo(lElX, lElY);
+          g.moveTo(rShX, armY);
+          g.lineTo(rElX, rElY);
+          g.stroke();
+
+          g.strokeStyle = foreCol;
+          g.lineWidth = Math.max(2.2, 4.1 * sc);
+          g.beginPath();
+          g.moveTo(lElX, lElY);
+          g.lineTo(lHnX, lHnY);
+          g.moveTo(rElX, rElY);
+          g.lineTo(rHnX, rHnY);
+          g.stroke();
+
+          // Hands
+          g.fillStyle = d.skin;
+          g.beginPath();
+          g.arc(lHnX, lHnY, Math.max(1.5, 2.3 * sc), 0, Math.PI * 2);
+          g.arc(rHnX, rHnY, Math.max(1.5, 2.3 * sc), 0, Math.PI * 2);
+          g.fill();
+
+          // Sculpted Shaded Torso with Stage Rim-Light Highlight
+          const torsoGrad = g.createLinearGradient(shX - shW, shY, shX + shW, hipY);
+          torsoGrad.addColorStop(0, d.outfit);
+          torsoGrad.addColorStop(1, '#121826');
+          g.fillStyle = torsoGrad;
+          g.beginPath();
+          g.moveTo(shX - shW, shY + 3.5 * sc);
+          g.quadraticCurveTo(shX, shY - 2.2 * sc, shX + shW, shY + 3.5 * sc);
+          g.lineTo(fx + hipW * 0.85, hipY + 1 * sc);
+          g.lineTo(fx - hipW * 0.85, hipY + 1 * sc);
+          g.closePath();
+          g.fill();
+          g.strokeStyle = rgba(accent, d.onFloor ? 0.45 : 0.28);
+          g.lineWidth = 1;
+          g.stroke();
+
+          // Neck & Head (warm realistic skin tone)
+          g.fillStyle = d.skin;
+          g.fillRect(headX - 2.4 * sc, shY - 4.2 * sc, 4.8 * sc, 5.2 * sc);
+          g.beginPath();
+          g.ellipse(headX, headY, headR * 0.92, headR * 1.05, torsoLean * 0.6, 0, Math.PI * 2);
+          g.fill();
+
+          // Varied Realistic Hairstyles (viewed from behind / 3/4 toward stage!)
+          g.fillStyle = d.hair;
+          if (d.isFemale) {
+            if (i % 3 === 0) {
+              // Festive Updo Bun + Sleek Crown
+              g.beginPath();
+              g.arc(headX, headY - headR * 0.1, headR * 1.02, 0, Math.PI * 2);
+              g.fill();
+              g.beginPath();
+              g.arc(headX, headY - headR * 1.05, headR * 0.48, 0, Math.PI * 2);
+              g.fill();
+            } else {
+              // Flowing Wavy Shoulder-Length Hair
+              g.beginPath();
+              g.arc(headX, headY - headR * 0.12, headR * 1.04, Math.PI * 0.95, Math.PI * 2.05);
+              g.lineTo(headX + headR * 1.18, shY + 5.5 * sc);
+              g.quadraticCurveTo(headX, shY + 8.5 * sc, headX - headR * 1.18, shY + 5.5 * sc);
+              g.closePath();
+              g.fill();
+            }
+          } else {
+            // Styled Short Back-View Hair
+            g.beginPath();
+            g.arc(headX, headY - headR * 0.16, headR * 1.02, Math.PI * 0.92, Math.PI * 2.08);
+            g.quadraticCurveTo(headX, headY + headR * 0.55, headX - headR * 0.98, headY + headR * 0.12);
+            g.closePath();
+            g.fill();
+          }
+
+          // Subtle Stage Rim-Light Glint on Crown of Hair
+          g.strokeStyle = rgba(accent, d.onFloor ? 0.58 : 0.34);
+          g.lineWidth = 1.1;
+          g.beginPath();
+          g.arc(headX, headY - headR * 0.14, headR * 1.04, Math.PI * 1.18, Math.PI * 1.82);
+          g.stroke();
         }
       };
 
@@ -925,8 +1703,8 @@ export const Stage2DCanvas = forwardRef<StageCanvasHandle, Stage2DCanvasProps>(
         const totalWorldH = trussTopM + 2.6;
 
         const padX = w * 0.08;
-        const padTop = h * 0.14;
-        const floorY = Math.round(h * 0.75);
+        const padTop = h * 0.13;
+        const floorY = Math.round(h * 0.69);
         const ppm = Math.min((w - padX * 2) / totalWorldW, (floorY - padTop) / totalWorldH);
         const cx = w / 2;
 
@@ -958,10 +1736,13 @@ export const Stage2DCanvas = forwardRef<StageCanvasHandle, Stage2DCanvasProps>(
           ctx.clip();
           ctx.translate(0, floorY * 2);
           ctx.scale(1, -0.5);
-          ctx.globalAlpha = night ? 0.32 : 0.18;
+          ctx.globalAlpha = night ? 0.24 : 0.15;
           ctx.drawImage(stageBuf, 0, 0);
           ctx.restore();
         }
+
+        // Illuminated Perspective Dance Floor right in front of the stage!
+        const dfGeom = draw2DDanceFloor(ctx, w, h, floorY, stageW, cfg.presetId, cfg.color, night, timeSec);
 
         ctx.drawImage(stageBuf, 0, 0);
 
@@ -1000,7 +1781,7 @@ export const Stage2DCanvas = forwardRef<StageCanvasHandle, Stage2DCanvasProps>(
           ctx.fillText(label, cx, arrowY);
         }
 
-        drawClean2DCrowd(ctx, w, h, floorY, cfg.crowd, cfg.color, timeSec);
+        drawRealistic2DCrowd(ctx, w, h, floorY, cfg.crowd, cfg.presetId, cfg.color, timeSec, dfGeom);
       };
 
       /** Crisp Luxury Light-Mode Architectural CAD Top-Down Floorplan! */
@@ -1138,9 +1919,47 @@ export const Stage2DCanvas = forwardRef<StageCanvasHandle, Stage2DCanvasProps>(
           }
         }
 
-        const crowdTop = stageTopY + stageD + 1.4 * ppm;
-        const crowdW = Math.min(w - padX * 2, (cfg.stW + 4) * ppm);
-        const crowdH = Math.max(48, h - crowdTop - padY * 0.85);
+        // Dedicated Illuminated Dance Floor Footprint directly in front of the Stage
+        const dfWM = Math.min(cfg.stW + 0.8, Math.max(6.2, cfg.stW * 0.92));
+        const dfDM = 5.0;
+        const dfW = dfWM * ppm;
+        const dfH = dfDM * ppm;
+        const dfTop = stageTopY + stageD + 0.5 * ppm;
+        const dfLeft = cx - dfW / 2;
+
+        ctx.fillStyle = cfg.presetId === 'Wedding' ? '#FFFBF0' : '#EFF6FF';
+        ctx.strokeStyle = cfg.presetId === 'Wedding' ? '#D97706' : '#0284C7';
+        ctx.lineWidth = 1.8;
+        ctx.fillRect(dfLeft, dfTop, dfW, dfH);
+        ctx.strokeRect(dfLeft, dfTop, dfW, dfH);
+
+        // Modular Dance Floor Panel Grid
+        const tileCols = 8;
+        const tileRows = 5;
+        ctx.strokeStyle = cfg.presetId === 'Wedding' ? 'rgba(217, 119, 6, 0.2)' : 'rgba(2, 132, 199, 0.16)';
+        ctx.lineWidth = 0.8;
+        ctx.beginPath();
+        for (let c = 1; c < tileCols; c++) {
+          const tx = dfLeft + (c / tileCols) * dfW;
+          ctx.moveTo(tx, dfTop);
+          ctx.lineTo(tx, dfTop + dfH);
+        }
+        for (let r = 1; r < tileRows; r++) {
+          const ty = dfTop + (r / tileRows) * dfH;
+          ctx.moveTo(dfLeft, ty);
+          ctx.lineTo(dfLeft + dfW, ty);
+        }
+        ctx.stroke();
+
+        ctx.font = '700 9px "JetBrains Mono", monospace';
+        ctx.fillStyle = cfg.presetId === 'Wedding' ? '#B45309' : '#0369A1';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(`DANCE FLOOR · ${dfWM.toFixed(1)}m × ${dfDM.toFixed(1)}m`, cx, dfTop + 11);
+
+        const crowdTop = dfTop + dfH + 0.45 * ppm;
+        const crowdW = Math.min(w - padX * 2, (cfg.stW + 4.4) * ppm);
+        const crowdH = Math.max(42, h - crowdTop - padY * 0.85);
         ctx.fillStyle = 'rgba(255,255,255,0.7)';
         ctx.strokeStyle = '#CBD5E1';
         ctx.setLineDash([5, 4]);
@@ -1149,8 +1968,26 @@ export const Stage2DCanvas = forwardRef<StageCanvasHandle, Stage2DCanvasProps>(
         ctx.setLineDash([]);
 
         if (cfg.crowd > 0) {
+          // Dancers on Dance Floor
+          const dfGuests = Math.min(Math.round(cfg.crowd * 0.42), 36);
+          const dfCols = Math.max(6, Math.round(dfW / 22));
+          for (let i = 0; i < dfGuests; i++) {
+            const r = Math.floor(i / dfCols);
+            const c = i % dfCols;
+            const dx = dfLeft + 14 + (c / Math.max(1, dfCols - 1)) * (dfW - 28) + Math.sin(i * 2.7) * 4;
+            const dy = dfTop + 24 + r * 16 + Math.cos(i * 3.1) * 3;
+            if (dy < dfTop + dfH - 10) {
+              ctx.fillStyle = cfg.presetId === 'Wedding' ? '#D97706' : '#E11D48';
+              ctx.beginPath();
+              ctx.arc(dx, dy, 3.2, 0, Math.PI * 2);
+              ctx.fill();
+            }
+          }
+
+          // Surrounding Audience Guests
+          const outerGuests = Math.max(0, cfg.crowd - dfGuests);
           const cols = Math.max(10, Math.round(crowdW / 16));
-          for (let i = 0; i < cfg.crowd; i++) {
+          for (let i = 0; i < outerGuests; i++) {
             const r = Math.floor(i / cols);
             const c = i % cols;
             const dx = cx - crowdW / 2 + 12 + (c / Math.max(1, cols - 1)) * (crowdW - 24);
@@ -1198,13 +2035,10 @@ export const Stage2DCanvas = forwardRef<StageCanvasHandle, Stage2DCanvasProps>(
         if (modeRef.current === 'top') {
           drawTopFloorplan(w, h);
         } else {
-          drawFrontElevation(w, h, tierRef.current === 1 ? 0 : timeSec);
+          drawFrontElevation(w, h, timeSec);
         }
 
-        const needsContinuousLoop =
-          modeRef.current === 'front' &&
-          (tierRef.current >= 2 ||
-            Boolean(mediaRef.current?.isVideo && configRef.current.ledMode === 'custom'));
+        const needsContinuousLoop = modeRef.current === 'front';
 
         if (needsContinuousLoop) {
           rafId = requestAnimationFrame(renderFrame);
