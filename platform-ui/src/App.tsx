@@ -1,10 +1,17 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { DemoClosedScreen } from './components/DemoClosedScreen';
 import { Navbar } from './components/Navbar';
 import { QuoteModal } from './components/studio/QuoteModal';
 import { StageStudio } from './components/studio/StageStudio';
 import { DEFAULT_CONFIG } from './data/presets';
 import { calculateQuote, decodeConfigFromHash, encodeConfigToHash } from './engine/quoteEngine';
 import { DemoTier, Lang, StageConfig } from './types/configurator';
+
+/**
+ * Set to true to display the "Proposal Demo Closed / Client Approved" landing page
+ * to public visitors. Internal team can still access the live studio via `?preview=quinn`.
+ */
+const DEMO_CLOSED = true;
 
 interface ToastState {
   message: string;
@@ -46,6 +53,11 @@ function readInitialStudioState(): {
 
 export const App: React.FC = () => {
   const initialState = useMemo(() => readInitialStudioState(), []);
+  const allowInternalPreview = useMemo(() => {
+    if (typeof window === 'undefined') return false;
+    return new URLSearchParams(window.location.search).get('preview') === 'quinn';
+  }, []);
+
   const [lang, setLang] = useState<Lang>(initialState.lang);
   const [tier, setTier] = useState<DemoTier>(initialState.tier);
   const [config, setConfig] = useState<StageConfig>(initialState.config);
@@ -113,6 +125,10 @@ export const App: React.FC = () => {
 
   const quote = useMemo(() => calculateQuote(config), [config]);
   const shareUrl = useMemo(() => encodeConfigToHash(config, tier, lang), [config, tier, lang]);
+
+  if (DEMO_CLOSED && !allowInternalPreview) {
+    return <DemoClosedScreen initialLang={lang} />;
+  }
 
   return (
     <div className="min-h-screen bg-[#F7F8FB] text-[#0B101D]">
